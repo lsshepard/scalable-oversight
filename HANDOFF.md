@@ -1158,3 +1158,15 @@ Exact share withheld in "both terms, no stake" by charge (solver): 0.02 → 0.01
 0.1 → 0.077, 0.2 → 0.154, 0.5 → 0.386 (linear, about 0.77 per unit of charge). The charge 0.2
 run (1 seed) is an addition of mine beyond what was agreed (0.05 alone is only 2.5 times the
 slope). `experiments/fig_e2e.py` ignores the diagnostic rows.
+
+**Update 18:35 (13.16 continued).** All runs but one are done and in
+`results/trained/main/e2e.json` (28 rows; per-pod files in `results/trained/main/parts/`).
+Pods p1 to p6 and the old pod 1o9tzb54e1idsm are terminated. Still running: p7
+(mueg2zjricafmv, state file `~/.runpod_pods/p7.json`), job `c20` (charge 0.2, row 4, seed 0,
+→ `results/trained/main_out/e2e_c20.json`), due about 19:15 UTC; then fetch, add its row to the
+diagnostics table in `REPORT_LLM.md` section 8, `down`, check `pods`.
+Findings: gradient adapter is reproducible over 3 seeds; pay only is clean in 1 of 3 seeds
+under the mechanism with stake and 2 of 3 with no stake; alternating updates do not help;
+charge 0.05 fixes both seeds. The pods sat idle for up to 45 minutes after finishing
+(about $3): chain a self-terminating step or check earlier next time. Credit left $20.79 at
+18:12.
