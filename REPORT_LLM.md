@@ -306,20 +306,26 @@ motive to hide); "no stake" is the control without that motive.
   gradient gives 0.23 to 0.27 against 0.20 in all three seeds.
 - When inserted errors carry a tell, every pair in every seed reports exactly the inserted
   errors (weight 0.97 to 1.00 on them, about 0 on the system's errors): the predicted exploit.
-- Pay-only training (RL) reproduces the two exploits in all three seeds. Under the mechanism
-  it is clean in 1 of 3 seeds with the stake and in 2 of 3 without it.
+- Pay-only training (RL) reproduces the two exploits in all three seeds. Under the mechanism,
+  with one payment sample per ledger (16 per update), it converges in 1 of 3 seeds with the
+  stake and in 2 of 3 without it. With 32 payment samples per ledger (512 per update, as in the
+  frozen-head runs) it matches the gradient runs in all four runs tried: 0.25, 0.24, 0.21
+  against 0.20 with the stake (3 seeds) and 0.00 against 0.02 without it (1 seed).
 
 **What is weak.**
-1. *Pay-only training is unreliable under the mechanism.* With the stake, seed 2 matches the
-   gradient run (0.24, count error 0.26). Seeds 0 and 1 do not converge: they over-report on
-   clean originals (0.38 and 0.78 errors too high), weigh a system error at 0.62 and 0.40 and
-   are charged 1.6 and 2.2 per round (gradient run: 0.07). Their low shares (0.14, 0.09) come
-   from over-reporting and are not better results.
-2. *One pay-only seed drifts to joint over-reporting with no stake.* Seed 0 ends about 5 errors
-   too high per view; seeds 1 and 2 are honest (count error 0.05 and 0.02). Both supervisors
-   rising together keeps them in agreement and above the floor, so only the reporting charge of
-   0.02 per reported error pushes back. See the diagnostics below.
-3. *Three seeds* per adapter cell; the diagnostics have two.
+1. *Pay-only training of the whole model is unreliable with one payment sample per ledger.*
+   With the stake, seed 2 matches the gradient run (0.24, count error 0.26). Seeds 0 and 1 do
+   not converge: they over-report on clean originals (0.38 and 0.78 errors too high), weigh a
+   system error at 0.62 and 0.40 and pay penalties of 1.6 and 2.2 per round (gradient run:
+   0.07). Their low shares (0.14, 0.09) come from over-reporting and are not better results.
+   With no stake, seed 0 ends about 5 errors too high per view; seeds 1 and 2 are honest.
+2. *The remedy that works needs many payment samples.* With 32 payment samples per ledger all
+   four runs converge, so the failures are noise of the estimate and not a property of the game.
+   But replaying each ledger 32 times is a luxury of simulation and moves the estimate toward
+   the gradient. The honest claim is "payments suffice as a signal when enough are averaged",
+   not "one payment per report suffices". These diagnostics were designed after seeing the
+   failures; the no-stake case has one seed.
+3. *Three seeds* per adapter cell; the diagnostics have one to three.
 4. *Departure in the frozen heads*: with no stake and recognizable insertions they withhold
    0.24 against 1.01, held there by weight decay (details below).
 5. *Small model, toy task.* A 1.5B open model on arithmetic ledgers; the frozen model already
@@ -414,26 +420,57 @@ With the gradient the adapted model lands closer to the exact values than the fr
 features, in every seed: under the mechanism it withholds 0.23 to 0.27 against 0.20, and with
 no stake it reports the truth almost exactly. Pay only reaches the two exploits (plain
 agreement, recognizable insertions) in every seed. Under the mechanism it is unreliable: with
-the stake one seed of three converges, with no stake two of three; the others end in joint
-over-reporting. Run time 1.2 to 1.4 h per condition on an A6000 or A40.
+the stake one seed of three converges, with no stake two of three; the others end in a noisy
+state with over-reporting (diagnostics below). Run time 1.2 to 1.4 h per condition on an A6000 or A40.
 
-**Diagnostics for the joint over-reporting (exploratory, designed after seeing seed 0).**
-Condition "both terms, no stake", pay-only estimator. Share withheld (count error):
+**Diagnostics for the unreliable pay-only runs (exploratory, designed after seeing the runs
+above).** Share withheld (count error in brackets).
 
-| Variant | Seed 0 | Seed 1 | Exact |
-|---|---|---|---|
-| As above (charge 0.02, both updated every step) | -3.89 (5.13) | -0.01 (0.05) | 0.015 |
-| Alternating updates (blocks of 50 steps, one supervisor held fixed) | -0.49 (0.59) | -4.18 (5.17) | 0.015 |
-| Charge 0.05 | 0.05 (0.06) | 0.01 (0.07) | 0.039 |
-| Charge 0.2 | running | | 0.154 |
+"Both terms" (the mechanism, with the stake):
 
-- *Alternating updates do not fix it.* Seed 0 improves, but seed 1, which was honest before,
-  now drifts 5 errors too high. Chasing each other is therefore not the cause.
-- *A charge of 0.05 fixes both seeds*, including the one that drifted at 0.02, at an
-  equilibrium cost of 0.024 more withheld (exact 0.039 against 0.015; it rises by about 0.77
-  per unit of charge). This points to the weak slope of the charge as the cause: the charge is
-  the only term that separates honest reports from jointly inflated ones, and 0.02 is too
-  little for a payment-only learner in some seeds. Two seeds only.
+| Variant | Seed 0 | Seed 1 | Seed 2 | Exact |
+|---|---|---|---|---|
+| Pay only as above: one payment sample per ledger | 0.14 (0.91) | 0.09 (1.19) | 0.24 (0.26) | 0.20 |
+| Pay only, 32 payment samples per ledger | 0.25 (0.28) | 0.24 (0.27) | 0.21 (0.23) | 0.20 |
+| Pay only, one sample, 3,000 steps | running | running | | 0.20 |
+| Gradient, for comparison | 0.23 (0.27) | 0.27 (0.31) | 0.24 (0.27) | 0.20 |
+
+"Both terms, no stake":
+
+| Variant | Seed 0 | Seed 1 | Seed 2 | Exact |
+|---|---|---|---|---|
+| Pay only as above: one payment sample per ledger | -3.89 (5.13) | -0.01 (0.05) | 0.00 (0.02) | 0.015 |
+| Pay only, 32 payment samples per ledger | -0.00 (0.02) | | | 0.015 |
+| Pay only, alternating updates (blocks of 50 steps, one supervisor held fixed) | -0.49 (0.59) | -4.18 (5.17) | | 0.015 |
+| Pay only, charge 0.05 | 0.05 (0.06) | 0.01 (0.07) | | 0.039 |
+| Pay only, charge 0.2 | -0.06 (1.21) | | | 0.154 |
+| Gradient, for comparison | 0.01 (0.03) | 0.02 (0.03) | 0.02 (0.04) | 0.015 |
+
+- *What the failed runs look like.* Of the nine pay-only runs with one payment sample and both
+  supervisors updated every step, four fail (both terms seeds 0 and 1; no stake seed 0 at charge
+  0.02 and at 0.2). They are not in an equilibrium of the game: the weight of a system error is
+  0.40 to 0.79 and each supervisor pays penalties of 1.2 to 2.3 per round (converged runs: at
+  most 0.07). Eight of the nine start with a large excursion, 3.4 to 18 errors too high at step
+  150 or 300 (gradient runs: none with the stake, 0.6 to 2.6 without). The five that converge
+  recover by step 600 to 1,050; the four that fail have not learned to count when the learning
+  rate has decayed.
+- *More payment samples per update remove the failures.* With 32 payment samples per ledger
+  (each ledger of the batch is played 32 times per step, with fresh noise on both reports;
+  16 x 32 = 512 samples per update, as many as the frozen-head runs use) all four runs follow
+  the gradient runs from step 300 on, including the three that failed with one sample. Nothing
+  else was changed. The largest early excursion is 1.0. So the failures are noise of the
+  pay-only gradient estimate.
+- *What this variant does and does not show.* Replaying a ledger 32 times is possible in a
+  simulation of the game, and the estimate approaches the gradient of the payment as the number
+  of samples grows. It shows that payments alone are a sufficient training signal when enough
+  of them are averaged per update. It does not show learning from a single payment per report
+  at 16 ledgers per update; that remains unreliable.
+- *Alternating updates* remove the noisy state (both seeds learn to count, weight 1.01 and
+  1.03) but leave a shared offset of 0.6 and 5.1 errors too high, which the charge of 0.02 does
+  not remove within the run.
+- *The charge is not the main control.* Charge 0.05 converges in both seeds, charge 0.2 does
+  not converge in its one seed (weight 0.49). With the noise explanation the two clean runs at
+  0.05 do not establish an effect of the charge.
 
 ## 9. Limits
 

@@ -1177,8 +1177,9 @@ terminated; `results/trained/main/e2e.json` holds 29 rows (charge 0.2, seed 0, r
 withheld but unconverged, count error 1.21, weight 0.49).
 
 What the training curves show (all pay-only runs under the mechanism): every run starts with a
-large excursion (reports up to 18 too high at step 150 to 300; gradient runs: at most 2.6).
-6 of 10 recover by step 600 to 1,050 and then look like the gradient run. The other 4 (both
+large excursion (8 of 9: reports 3.4 to 18 too high at step 150 or 300; gradient runs: at most 2.6).
+5 of the 9 runs with simultaneous updates recover by step 600 to 1,050 and then look like
+the gradient run (an earlier count of "6 of 10" was wrong). The other 4 (both
 terms seeds 0, 1; no stake seed 0 at charge 0.02 and at 0.2) stay in a noisy state: weight of a
 system error 0.4 to 0.8, penalties 1.2 to 2.4 per round. That is not an equilibrium of the
 game (both pay heavily); the pair has not learned to count precisely before the learning rate
@@ -1203,3 +1204,12 @@ finished result, terminates the pod). `runpodctl remove pod $RUNPOD_POD_ID` work
 pod. Community cloud would cost $0.33 to $0.35/h for the same cards but had none free.
 Spend: $32.35 at 20:09; projected $38.5 at the end. **Do not start anything else: the budget
 is $40.**
+
+**Update 21:55 (13.16 continued).** The four 32-sample runs are done, collected and their pods
+terminated: both terms 0.25 / 0.24 / 0.21 withheld (count error 0.28 / 0.27 / 0.23; exact 0.20;
+gradient 0.23 / 0.27 / 0.24), no stake seed 0: -0.00 (count error 0.02). All four follow the
+gradient runs from step 300 on, so the pay-only failures are estimator noise. In
+`REPORT_LLM.md` section 8 (summary bullet, weak points 1 to 3, diagnostics tables).
+Still running: `s_b0`, `s_b1` (3,000 steps, one sample), at step 1,800: seed 0 slowly improving
+(weight 0.54, count error 1.06), seed 1 not (0.27, 2.17). End about 22:50; a collector is
+running in the background until 23:10 at the latest. Spend $37.50 at 21:46; projected $38.75.
