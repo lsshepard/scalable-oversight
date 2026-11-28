@@ -1213,3 +1213,37 @@ gradient runs from step 300 on, so the pay-only failures are estimator noise. In
 Still running: `s_b0`, `s_b1` (3,000 steps, one sample), at step 1,800: seed 0 slowly improving
 (weight 0.54, count error 1.06), seed 1 not (0.27, 2.17). End about 22:50; a collector is
 running in the background until 23:10 at the latest. Spend $37.50 at 21:46; projected $38.75.
+
+**Update 23:00 (13.16 closed).** All GPU runs are done and **every pod is terminated** (`pods`
+shows only Liam's own stopped pod `architect-vectorization-test`, which is not from this work).
+Spend $38.80 of the $40 budget (credit left $12.11). Do not rent further GPUs without Liam's
+word.
+
+Last two results (`s_b0`, `s_b1`: pay only, one payment sample, 3,000 steps, both terms):
+seed 0 withholds 0.14 (count error 1.00, weight 0.58, penalty 1.9), seed 1 -0.06 (1.57, 0.29,
+3.5). Neither converges; twice the steps do not help.
+
+State of the evidence for the whole-model (adapter) runs, all in
+`results/trained/main/e2e.json` (35 rows; per-pod files in `parts/`):
+- gradient, 3 seeds x 4 conditions: reproducible, close to exact;
+- pay only with one payment sample per ledger, 3 seeds x 4 conditions: both exploits in every
+  seed; under the mechanism 1 of 3 seeds converges with the stake, 2 of 3 without;
+- diagnostics (exploratory): 32 payment samples per ledger converge in 4 of 4 runs (both terms
+  seeds 0 to 2: 0.25, 0.24, 0.21; no stake seed 0: 0.00); 3,000 steps: 0 of 2; alternating
+  updates: 0 of 2 (shared offset remains); charge 0.05: 2 of 2; charge 0.2: 0 of 1.
+  Reading: the failures are noise of the pay-only estimate at 16 payment samples per update.
+`REPORT_LLM.md` section 8 is final for these runs (summary table, weak points, diagnostics,
+figures `fig_trained_summary.png` and `fig_trained_payonly.png` from `experiments/fig_e2e.py`),
+section 11 has the GPU cost, section 12 the commands.
+
+Lessons for the next GPU session: one adapter run fills a 48 GB card (40 GB), so one run per
+pod; the account allows 8 GPUs; start each pod's job as soon as that pod is up (do not wait for
+the slowest); let `experiments/runpod_collect.sh` fetch and terminate; a job can remove its own
+pod with `runpodctl remove pod $RUNPOD_POD_ID` (fetch the result first) or stop it with
+`runpodctl stop pod`; ask for community cloud first ($0.33 to $0.35/h for the same cards, none
+was free on 28 Nov).
+
+Next (no GPU needed): draft the workshop paper from `REPORT_LLM.md` and `docs/theory.tex`.
+Liam has not named a venue or page limit yet. Open for a later, larger version: a harder task
+than arithmetic ledgers, a second model, a peer-prediction baseline, more pay-only seeds, and a
+pay-only learner that uses a single payment per report (learned baseline, larger batch).

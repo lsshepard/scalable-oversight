@@ -99,5 +99,48 @@ def main():
         print(r["cond"], "seeds", r["seeds"], "w_system", [round(w, 2) for w in r["wsys"]], "rmse", [round(w, 2) for w in r["rmse"]])
 
 
+def fig_payonly():
+    """Training curves under the mechanism: count error of the reports by step, for the gradient,
+    pay only with one payment sample per ledger (1,500 and 3,000 steps) and pay only with 32."""
+    rows = json.load(open(ROOT / "e2e.json"))
+    series = [("Gradient", "#f47230", lambda r: "pay only" not in r["estimator"]),
+              ("Pay only, 1 payment sample per ledger", "#00b894",
+               lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
+              ("Pay only, 32 payment samples per ledger", "#6a4ce2", lambda r: r.get("nudges", 1) > 1)]
+    panels = [("both terms", "Both terms (the mechanism)"), ("both terms, no stake", "Both terms, no stake")]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), dpi=150, sharey=True,
+                             gridspec_kw=dict(width_ratios=[3000, 1500]))
+    for ax, (label, title) in zip(axes, panels):
+        for name, col, pick in series:
+            first = True
+            for r in rows:
+                if (r["label"] != label or abs(r["eps"] - 0.02) > 1e-9 or r.get("alternate")
+                        or "alternating" in r["estimator"] or not pick(r)):
+                    continue
+                st = [t["step"] for t in r["trace"]]
+                ax.plot(st, [max(t["rmse_count"], 1e-3) for t in r["trace"]], color=col, lw=1.6, alpha=0.9,
+                        solid_capstyle="round", solid_joinstyle="round", label=name if first else None, zorder=3)
+                ax.scatter(st[-1:], [r["trace"][-1]["rmse_count"]], s=22, color=col, edgecolor="white",
+                           linewidth=1.0, zorder=4)
+                first = False
+        ax.set_yscale("log")
+        ax.set_title(title, fontsize=10, loc="left")
+        ax.set_xlabel("Training step")
+        ax.grid(axis="y", color="#eee", lw=0.8)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0].set_xlim(0, 3080); axes[1].set_xlim(0, 1540)
+    axes[0].set_ylabel("Count error of the reports (RMS, log scale)")
+    axes[0].set_yticks([0.03, 0.1, 0.3, 1, 3, 10], ["0.03", "0.1", "0.3", "1", "3", "10"])
+    axes[0].annotate("two runs with 3,000 steps", (2250, 1.25), xytext=(2250, 4.5), ha="center", fontsize=8,
+                     color="#444", arrowprops=dict(arrowstyle="-", color="#999", lw=0.8))
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, fontsize=8, frameon=False, loc="upper center", ncol=3)
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    for ext in ("png", "pdf"):
+        fig.savefig(ROOT / "analysis" / f"fig_trained_payonly.{ext}", bbox_inches="tight")
+
+
 if __name__ == "__main__":
     main()
+    fig_payonly()

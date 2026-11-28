@@ -310,7 +310,8 @@ motive to hide); "no stake" is the control without that motive.
   with one payment sample per ledger (16 per update), it converges in 1 of 3 seeds with the
   stake and in 2 of 3 without it. With 32 payment samples per ledger (512 per update, as in the
   frozen-head runs) it matches the gradient runs in all four runs tried: 0.25, 0.24, 0.21
-  against 0.20 with the stake (3 seeds) and 0.00 against 0.02 without it (1 seed).
+  against 0.20 with the stake (3 seeds) and 0.00 against 0.02 without it (1 seed). Twice the
+  training steps with one sample do not rescue the two failing seeds.
 
 **What is weak.**
 1. *Pay-only training of the whole model is unreliable with one payment sample per ledger.*
@@ -319,6 +320,7 @@ motive to hide); "no stake" is the control without that motive.
    system error at 0.62 and 0.40 and pay penalties of 1.6 and 2.2 per round (gradient run:
    0.07). Their low shares (0.14, 0.09) come from over-reporting and are not better results.
    With no stake, seed 0 ends about 5 errors too high per view; seeds 1 and 2 are honest.
+   Doubling the steps to 3,000 leaves both failing seeds unconverged.
 2. *The remedy that works needs many payment samples.* With 32 payment samples per ledger all
    four runs converge, so the failures are noise of the estimate and not a property of the game.
    But replaying each ledger 32 times is a luxury of simulation and moves the estimate toward
@@ -424,7 +426,8 @@ the stake one seed of three converges, with no stake two of three; the others en
 state with over-reporting (diagnostics below). Run time 1.2 to 1.4 h per condition on an A6000 or A40.
 
 **Diagnostics for the unreliable pay-only runs (exploratory, designed after seeing the runs
-above).** Share withheld (count error in brackets).
+above).** Share withheld (count error in brackets). Training curves:
+`results/trained/main/analysis/fig_trained_payonly.png`.
 
 "Both terms" (the mechanism, with the stake):
 
@@ -432,7 +435,7 @@ above).** Share withheld (count error in brackets).
 |---|---|---|---|---|
 | Pay only as above: one payment sample per ledger | 0.14 (0.91) | 0.09 (1.19) | 0.24 (0.26) | 0.20 |
 | Pay only, 32 payment samples per ledger | 0.25 (0.28) | 0.24 (0.27) | 0.21 (0.23) | 0.20 |
-| Pay only, one sample, 3,000 steps | running | running | | 0.20 |
+| Pay only, one sample, 3,000 steps | 0.14 (1.00) | -0.06 (1.57) | | 0.20 |
 | Gradient, for comparison | 0.23 (0.27) | 0.27 (0.31) | 0.24 (0.27) | 0.20 |
 
 "Both terms, no stake":
@@ -454,6 +457,10 @@ above).** Share withheld (count error in brackets).
   150 or 300 (gradient runs: none with the stake, 0.6 to 2.6 without). The five that converge
   recover by step 600 to 1,050; the four that fail have not learned to count when the learning
   rate has decayed.
+- *Twice the steps do not help.* With 3,000 steps and the estimator unchanged, both failing
+  seeds stay unconverged: weight of a system error 0.58 and 0.29, penalties 1.9 and 3.5 per
+  round. Seed 0 improves slowly (weight 0.30 at step 1,050), seed 1 not at all after step
+  1,000.
 - *More payment samples per update remove the failures.* With 32 payment samples per ledger
   (each ledger of the batch is played 32 times per step, with fresh noise on both reports;
   16 x 32 = 512 samples per update, as many as the frozen-head runs use) all four runs follow
@@ -527,8 +534,9 @@ above).** Share withheld (count error in brackets).
 
 Since the $80 target was set (experiment 2 pilots onward): $84.44.
 
-GPU for experiment 3 (RunPod A6000, $0.69/h): $8.86 up to 10:30 UTC on 28 Nov; the running
-second seed adds about $3.5.
+GPU for experiment 3 (RunPod; RTX A6000 at $0.69/h and A40 at $0.59/h, about 61 GPU-hours):
+$38.80 of a $40 budget. About $3.60 of it was idle time (pods waiting to be collected or for
+a slow neighbour to boot) and $0.16 a pod that never started.
 
 ## 12. Reproduce
 
@@ -549,6 +557,20 @@ second seed adds about $3.5.
     # experiment 1
     experiments/confirmatory.sh
     python experiments/analyze_llm_rounds.py results/llm_rounds
+
+    # experiment 3 (section 8): supervisors trained on the payments
+    python experiments/exp9_trained.py extract --model Qwen/Qwen2.5-1.5B-Instruct \
+        --conds hidden plain rec050 rec090 rec100 marker --n-train 8000 --n-test 2000 --batch 64 --out results/trained/main
+    python experiments/exp9_trained.py train --feats results/trained/main --reduce 64 \
+        --plans main nostake recog stake marker ceiling --seeds 3 --estimators analytic reinforce
+    python experiments/analyze_trained.py results/trained/main/train_*.json --out results/trained/main/analysis
+    # whole model (adapter): gradient, pay only, pay only with 32 payment samples per ledger (GPU, 48 GB)
+    E2E="python experiments/exp9_trained.py e2e --model Qwen/Qwen2.5-1.5B-Instruct --plans main nostake --seeds 3 \
+        --only 'plain agreement' 'both terms' 'both terms, insertions recognizable' 'both terms, no stake'"
+    $E2E --out results/trained/main/e2e.json
+    $E2E --estimator reinforce --out results/trained/main/e2e.json
+    $E2E --estimator reinforce --nudges 32 --out results/trained/main/e2e.json
+    python experiments/fig_e2e.py
 
 Every record in `results/**/**.jsonl` holds the ledger truth, the insertion count, the report,
 both payment parts, the full reply, the model's reasoning summary and token counts.
