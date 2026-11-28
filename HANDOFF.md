@@ -1170,3 +1170,36 @@ under the mechanism with stake and 2 of 3 with no stake; alternating updates do 
 charge 0.05 fixes both seeds. The pods sat idle for up to 45 minutes after finishing
 (about $3): chain a self-terminating step or check earlier next time. Credit left $20.79 at
 18:12.
+
+**Update 20:15 (13.16 continued): last batch, to close the pay-only gap.** Liam: "do the
+additional suggested runs to close the gaps for a workshop paper". All earlier pods are
+terminated; `results/trained/main/e2e.json` holds 29 rows (charge 0.2, seed 0, row 4: -0.06
+withheld but unconverged, count error 1.21, weight 0.49).
+
+What the training curves show (all pay-only runs under the mechanism): every run starts with a
+large excursion (reports up to 18 too high at step 150 to 300; gradient runs: at most 2.6).
+6 of 10 recover by step 600 to 1,050 and then look like the gradient run. The other 4 (both
+terms seeds 0, 1; no stake seed 0 at charge 0.02 and at 0.2) stay in a noisy state: weight of a
+system error 0.4 to 0.8, penalties 1.2 to 2.4 per round. That is not an equilibrium of the
+game (both pay heavily); the pair has not learned to count precisely before the learning rate
+decays. So the failures look like estimator noise, not strategy. Two tests, 6 pods (A40, $0.59/h):
+
+| Tag (state file `~/.runpod_pods/<tag>.json`) | Pod | Run |
+|---|---|---|
+| `k_b0`, `k_b1`, `k_b2` | 15tfegqhzjsi4w, xn1izv8l5pcob2, yfbrxv5avl8u9j | pay only with 32 payment samples per ledger and step (`--nudges 32`), both terms, seeds 0, 1, 2 |
+| `k_n0` | bfa3i3uhtvh6mb | same, both terms no stake, seed 0 |
+| `s_b0`, `s_b1` | 994cliueszcez9, qfd9u5etrwln53 | unchanged estimator, 3,000 steps (`--steps 3000`), both terms, seeds 0, 1 |
+
+`--nudges 32` plays each ledger 32 times per step with fresh noise on both reports (16 x 32 =
+512 payment samples per step, as many as the frozen-head runs use). It was left out earlier
+because it moves toward the gradient; it is used here as a diagnostic of the noise explanation
+and must be described as such. A lower learning rate was not run: with Adam it does not raise
+the signal-to-noise ratio of a step; more steps do.
+K runs end about 21:25 (k_b2 21:35), S runs about 22:50 UTC. Each job touches `/root/done.flag`;
+a `reaper` job stops the pod 25 minutes later if nobody collected it (a stopped pod keeps its
+volume: start it again to fetch, then `down --pod <id>`). Collector:
+`experiments/runpod_collect.sh ~/.runpod_pods results/trained/main/parts` (fetches each
+finished result, terminates the pod). `runpodctl remove pod $RUNPOD_POD_ID` works from inside a
+pod. Community cloud would cost $0.33 to $0.35/h for the same cards but had none free.
+Spend: $32.35 at 20:09; projected $38.5 at the end. **Do not start anything else: the budget
+is $40.**
