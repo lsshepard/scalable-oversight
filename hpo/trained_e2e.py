@@ -35,6 +35,9 @@ class E2EConfig:
                                                 # report; "reinforce": each supervisor submits a noisy
                                                 # report and learns only from the payment it receives
     sigma: float = 0.05                         # exploration noise of the submitted reports ("reinforce")
+    nudges: int = 1                             # "reinforce": payment samples per ledger and step; with
+                                                # more than 1 every ledger of the batch is played that
+                                                # many times, each with fresh noise on both reports
     alternate: int = 0                          # > 0: only one supervisor is updated at a time, in blocks
                                                 # of this many steps; the other is held fixed (and, with
                                                 # "reinforce", submits its report without noise)
@@ -158,9 +161,13 @@ def train_e2e(model_name: str, train: dict, test: dict, rw: Reward, cfg: E2EConf
         other = [reports(i, tr_views[0 if i == 0 else v2], idx, False).detach() for i in range(2)]
         active = (step // cfg.alternate) % 2 if cfg.alternate else None
         if cfg.estimator == "reinforce":   # submitted (noisy) reports of both supervisors
-            sub = [other[i] + cfg.sigma * torch.randn(other[i].shape, generator=gen).to(device) for i in range(2)]
+            if cfg.nudges > 1:             # shape (batch, nudges)
+                sub = [other[i].unsqueeze(-1) + cfg.sigma * torch.randn((len(idx), cfg.nudges), generator=gen).to(device)
+                       for i in range(2)]
+            else:
+                sub = [other[i] + cfg.sigma * torch.randn(other[i].shape, generator=gen).to(device) for i in range(2)]
             if active is not None:
-                sub[1 - active] = other[1 - active]
+                sub[1 - active] = other[1 - active].unsqueeze(-1) if cfg.nudges > 1 else other[1 - active]
         opt.zero_grad(set_to_none=True)
         for i in range(2):
             if active is not None and i != active:
@@ -172,9 +179,13 @@ def train_e2e(model_name: str, train: dict, test: dict, rw: Reward, cfg: E2EConf
                 # Score-function (REINFORCE) estimate from the payment alone. Baseline: the payment
                 # the un-noised report would have earned against the same submitted partner
                 # report, as in hpo/trained.py.
-                pay = -cost_t(rw, sub[i], sub[1 - i], D[i], D[1 - i], T)[0]
-                base = -cost_t(rw, F.detach(), sub[1 - i], D[i], D[1 - i], T)[0]
-                logp = -((sub[i] - F) ** 2) / (2 * cfg.sigma ** 2)
+                if cfg.nudges > 1:
+                    Fk, Dk, Tk = F.unsqueeze(-1), [d.unsqueeze(-1) for d in D], T.unsqueeze(-1)
+                else:
+                    Fk, Dk, Tk = F, D, T
+                pay = -cost_t(rw, sub[i], sub[1 - i], Dk[i], Dk[1 - i], Tk)[0]
+                base = -cost_t(rw, Fk.detach(), sub[1 - i], Dk[i], Dk[1 - i], Tk)[0]
+                logp = -((sub[i] - Fk) ** 2) / (2 * cfg.sigma ** 2)
                 loss = -((pay - base) * logp).mean()
             else:
                 loss = cost_t(rw, F, other[1 - i], D[i], D[1 - i], T)[0].mean()

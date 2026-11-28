@@ -308,8 +308,9 @@ def cmd_e2e(args):
     out = pathlib.Path(args.out); out.parent.mkdir(parents=True, exist_ok=True)
     rows = json.loads(out.read_text()) if out.exists() else []
     est = ("end to end" + (", pay only" if args.estimator == "reinforce" else "")
-           + (", alternating" if args.alternate else ""))
-    done = {(r["label"], r["seed"], r["estimator"], r["eps"]) for r in rows}
+           + (", alternating" if args.alternate else "")
+           + (f", {args.nudges} payment samples" if args.nudges > 1 else ""))
+    done = {(r["label"], r["seed"], r["estimator"], r["eps"], r.get("steps", 1500)) for r in rows}
     plan = [r for name in args.plans for r in PLANS[name] if not args.only or any(o == r[0] for o in args.only)]
     for label, cond, kind, b, eps in plan:
         sup = kind == "supervised"
@@ -319,16 +320,18 @@ def cmd_e2e(args):
         train = sample_views(ledger_cfg(cond), args.n_train, args.seed, plain=cond == "plain")
         test = sample_views(ledger_cfg(cond), args.n_test, args.seed + 1, plain=cond == "plain")
         for seed in (args.seed_ids or range(args.seeds)):
-            if (label, seed, est, eps) in done:
+            if (label, seed, est, eps, args.steps) in done:
                 continue
             print(f"== {label} | views: {cond} | {kind} b={b:g} eps={eps:g} | {est}, seed {seed}", flush=True)
             t0 = time.time()
             cfg = E2EConfig(steps=args.steps, batch=args.batch, seed=seed, rank=args.rank, supervised=sup,
                             lr_adapter=args.lr_adapter, eval_every=args.eval_every, n_eval=args.n_test,
-                            estimator=args.estimator, sigma=args.sigma, alternate=args.alternate)
+                            estimator=args.estimator, sigma=args.sigma, alternate=args.alternate,
+                            nudges=args.nudges)
             res = train_e2e(args.model, train, test, rw, cfg, device, log=lambda m: print(m, flush=True))
             fin = res["final"]
             rows.append(dict(label=label, cond=cond, kind=kind, b=b, eps=eps, estimator=est, seed=seed, sigma=args.sigma, alternate=args.alternate,
+                             nudges=args.nudges, steps=args.steps,
                              model=args.model, seconds=time.time() - t0, exact=ex,
                              final={k: v for k, v in fin.items() if k != "shading"}, shading=fin["shading"],
                              shading_rms_gap=shading_distance(fin["shading"], ex["shading"]) if ex.get("bounded") else float("nan"),
@@ -384,6 +387,8 @@ if __name__ == "__main__":
     ee.add_argument("--estimator", default="analytic", choices=["analytic", "reinforce"])
     ee.add_argument("--sigma", type=float, default=0.05)
     ee.add_argument("--alternate", type=int, default=0, help="update one supervisor at a time, in blocks of this many steps")
+    ee.add_argument("--nudges", type=int, default=1,
+                    help="pay-only estimator: payment samples per ledger and step (fresh noise each)")
     ee.add_argument("--eps", type=float, default=None, help="override the reporting charge of the plan rows")
     ee.add_argument("--seed-ids", type=int, nargs="*", default=[], help="run exactly these seeds (instead of 0..seeds-1)")
     ee.add_argument("--device", default=""); ee.add_argument("--out", required=True)
