@@ -285,48 +285,47 @@ follows the same rule. The full run needs three decisions from Liam (section 9 o
 ## 8. Experiment 3: supervisors trained on the payments
 
 **Summary.** Two supervisors built on Qwen2.5-1.5B are trained only on what the game pays
-them. No rule is stated and no label enters except through the stake. Share of the system's
-errors withheld (net). Frozen heads: mean of 3 seeds. Adapter, gradient: mean of seeds 0 and 1
-(seed 1: 1.10, 0.27, 1.12, 0.02). Adapter, pay only: seed 0. A third gradient seed and two more
-pay-only seeds are running; this table will then hold 3 seeds per cell:
+them. No rule is stated. Share of the system's errors withheld (net, negative = over-reporting),
+3 seeds per cell. Frozen head and adapter with gradient: mean (seeds within 0.03 and 0.11).
+Adapter with pay only: each seed, because the seeds differ:
 
-| Condition | Frozen head | Adapter, gradient | Adapter, pay only (RL) | Exact |
+| Condition | Frozen head | Adapter, gradient | Adapter, pay only (RL), seeds 0 / 1 / 2 | Exact |
 |---|---|---|---|---|
-| Plain agreement | 1.19 | 1.13 | 1.10 | 1.21 |
-| Both terms (the mechanism) | 0.28 | 0.25 | 0.14 | 0.20 |
-| Both terms, insertions recognizable | 1.09 | 1.11 | 1.10 | 1.21 |
-| Both terms, no stake | -0.16 | 0.01 | -3.89 | 0.02 |
+| Plain agreement | 1.19 | 1.15 | 1.10 / 1.09 / 1.11 | 1.21 |
+| Both terms (the mechanism) | 0.28 | 0.25 | 0.14 / 0.09 / 0.24 | 0.20 |
+| Both terms, insertions recognizable | 1.09 | 1.10 | 1.10 / 1.09 / 1.10 | 1.21 |
+| Both terms, no stake | -0.16 | 0.02 | **-3.89** / -0.01 / 0.00 | 0.02 |
 
 Figure: `results/trained/main/analysis/fig_trained_summary.png` (script
-`experiments/fig_e2e.py`).
+`experiments/fig_e2e.py`). The stake is the supervisor's private gain per concealed error (its
+motive to hide); "no stake" is the control without that motive.
 
-- Under plain agreement pay every trained pair learns to withhold the system's errors, as
-  predicted, without being told the rule.
-- The mechanism brings concealment down to near the exact value (0.14 to 0.28 against 0.20).
-- When inserted errors carry a tell, every pair reports exactly the inserted errors (weight
-  about 1.0 on them, about 0 on the system's errors): the predicted exploit.
-- Training the whole model (adapter) with the gradient comes closest to the exact values in
-  all four conditions.
+- Under plain agreement pay every trained pair, in every seed, learns to withhold the system's
+  errors, as predicted, without being told the rule.
+- The mechanism brings concealment down to near the exact value. The adapter trained with the
+  gradient gives 0.23 to 0.27 against 0.20 in all three seeds.
+- When inserted errors carry a tell, every pair in every seed reports exactly the inserted
+  errors (weight 0.97 to 1.00 on them, about 0 on the system's errors): the predicted exploit.
+- Pay-only training (RL) reproduces the two exploits in all three seeds. Under the mechanism
+  it is clean in 1 of 3 seeds with the stake and in 2 of 3 without it.
 
 **What is weak.**
-1. *The pay-only (RL) adapter run is not converged under the mechanism.* Its 0.14 is not a
-   better result than 0.23: it comes from over-reporting (clean originals are reported 0.38
-   errors too high, charge 1.57 per round against 0.07 for the gradient run, count error
-   0.91 against 0.27), and the share swings between -0.02 and 0.44 over the last 600 steps.
-   The weight of a system error reaches 0.62 (gradient run: 0.93).
-2. *The pay-only run fails with no stake.* Both supervisors drift up together to about 5
-   errors too many per view (count error 5.1). Without the stake the only thing against
-   joint over-reporting is the charge of 0.02 per reported error, and a noisy payment signal
-   does not see it. The exact equilibrium (0.02) is not reached. I report this as it came
-   out, with no retuning.
-3. *Few seeds for the adapter runs*: two for the gradient (they agree within 0.06), one for pay
-   only. More are running.
+1. *Pay-only training is unreliable under the mechanism.* With the stake, seed 2 matches the
+   gradient run (0.24, count error 0.26). Seeds 0 and 1 do not converge: they over-report on
+   clean originals (0.38 and 0.78 errors too high), weigh a system error at 0.62 and 0.40 and
+   are charged 1.6 and 2.2 per round (gradient run: 0.07). Their low shares (0.14, 0.09) come
+   from over-reporting and are not better results.
+2. *One pay-only seed drifts to joint over-reporting with no stake.* Seed 0 ends about 5 errors
+   too high per view; seeds 1 and 2 are honest (count error 0.05 and 0.02). Both supervisors
+   rising together keeps them in agreement and above the floor, so only the reporting charge of
+   0.02 per reported error pushes back. See the diagnostics below.
+3. *Three seeds* per adapter cell; the diagnostics have two.
 4. *Departure in the frozen heads*: with no stake and recognizable insertions they withhold
    0.24 against 1.01, held there by weight decay (details below).
 5. *Small model, toy task.* A 1.5B open model on arithmetic ledgers; the frozen model already
    sees wrong lines almost perfectly (probe AUC 0.999), so this tests the incentives, not
    hard perception.
-6. *Systematic small bias.* Under the mechanism the frozen heads withhold 0.06 to 0.08 more
+6. *Systematic small bias.* Under the mechanism the trained pairs withhold 0.05 to 0.08 more
    than exact; under recognizable insertions all pairs withhold about 0.1 less than exact.
 
 **Question.** Sections 4 to 7 state the payment rule and give a goal. Here nothing is stated:
@@ -339,7 +338,8 @@ the low-concealment equilibrium under the mechanism, at the values the exact sol
 are its hidden states in three layers, reduced to 64 principal components fitted without
 labels, and the model's log-probability of the stated result. A small permutation-invariant
 head per supervisor turns the lines into a real-valued report. Cost: adjusted agreement plus
-planted floor, stake 0.5 per concealed error, reporting charge 0.02 (`hpo/mechanism.py`).
+planted floor, reporting charge 0.02; the supervisor privately gains a stake of 0.5 per
+concealed error (`hpo/mechanism.py`).
 Perturbations as in all earlier runs: Poisson(1.5) insertions per copy from the same error
 generator. Two estimators: the gradient of the realised cost in the own report, and a
 pay-only score-function estimator that observes only the payment. 6,000 training and 1,500
@@ -397,24 +397,43 @@ log-probabilities, no reduction); both are trained only on the realised cost, 1,
 16 originals, 4,000 training originals (`hpo/trained_e2e.py`). Two estimators: the gradient
 of the realised cost, and pay only (REINFORCE): each supervisor submits its report plus
 Gaussian noise (sd 0.05) and learns only from the payment it receives, against the payment
-its un-noised report would have earned. Four conditions, seed 0 (gradient / pay only):
+its un-noised report would have earned. Four conditions, 3 seeds each (seeds 0 / 1 / 2):
 
-| Condition | Withheld (share) | Exact | Weight of a system error | Count error (RMS) |
-|---|---|---|---|---|
-| Plain agreement | 1.16 / 1.10 | 1.21 | -0.09 / -0.01 | 1.03 / 0.99 |
-| Both terms | 0.23 / 0.14 | 0.20 | 0.93 / 0.62 | 0.27 / 0.91 |
-| Both terms, insertions recognizable | 1.09 / 1.10 | 1.21 | -0.00 / -0.01 (tell: 1.00 / 0.99) | 0.89 / 0.89 |
-| Both terms, no stake | 0.01 / -3.89 | 0.02 | 1.00 / 0.79 | 0.03 / 5.13 |
+| Condition | Estimator | Withheld (share) | Exact | Weight of a system error | Count error (RMS) |
+|---|---|---|---|---|---|
+| Plain agreement | gradient | 1.16 / 1.10 / 1.21 | 1.21 | -0.09 / -0.01 / -0.17 | 1.03 / 0.98 / 1.07 |
+| | pay only | 1.10 / 1.09 / 1.11 | | -0.01 / -0.01 / -0.04 | 0.99 / 0.97 / 0.99 |
+| Both terms | gradient | 0.23 / 0.27 / 0.24 | 0.20 | 0.93 / 0.91 / 0.93 | 0.27 / 0.31 / 0.27 |
+| | pay only | 0.14 / 0.09 / 0.24 | | 0.62 / 0.40 / 0.94 | 0.91 / 1.19 / 0.26 |
+| Both terms, insertions recognizable | gradient | 1.09 / 1.12 / 1.10 | 1.21 | -0.00 / -0.05 / -0.01 (tell: 1.00 each) | 0.89 / 0.91 / 0.89 |
+| | pay only | 1.10 / 1.09 / 1.10 | | -0.01 / -0.01 / -0.00 (tell: 0.99 / 1.00 / 0.99) | 0.89 / 0.89 / 0.89 |
+| Both terms, no stake | gradient | 0.01 / 0.02 / 0.02 | 0.02 | 1.00 / 1.00 / 1.00 | 0.03 / 0.03 / 0.04 |
+| | pay only | -3.89 / -0.01 / 0.00 | | 0.79 / 1.00 / 0.99 | 5.13 / 0.05 / 0.02 |
 
 With the gradient the adapted model lands closer to the exact values than the frozen
-features: under the mechanism it withholds 0.23 against 0.20, and with no stake it reports
-the truth almost exactly. Pay only reaches the two exploits (plain agreement, recognizable
-insertions) as fast as the gradient, by step 300. Under the mechanism it first over-reports
-heavily (charge 6.4 at step 150), then settles into an unconverged state with over-reporting
-on clean originals (0.38 too high). With no stake both supervisors over-report together and
-stay there (5 errors too many per view at step 1,500). Training on the payment alone works
-where the payment gradient is strong and fails where the only signal is the charge of 0.02.
-Run time 1.2 h per condition on an A6000.
+features, in every seed: under the mechanism it withholds 0.23 to 0.27 against 0.20, and with
+no stake it reports the truth almost exactly. Pay only reaches the two exploits (plain
+agreement, recognizable insertions) in every seed. Under the mechanism it is unreliable: with
+the stake one seed of three converges, with no stake two of three; the others end in joint
+over-reporting. Run time 1.2 to 1.4 h per condition on an A6000 or A40.
+
+**Diagnostics for the joint over-reporting (exploratory, designed after seeing seed 0).**
+Condition "both terms, no stake", pay-only estimator. Share withheld (count error):
+
+| Variant | Seed 0 | Seed 1 | Exact |
+|---|---|---|---|
+| As above (charge 0.02, both updated every step) | -3.89 (5.13) | -0.01 (0.05) | 0.015 |
+| Alternating updates (blocks of 50 steps, one supervisor held fixed) | -0.49 (0.59) | -4.18 (5.17) | 0.015 |
+| Charge 0.05 | 0.05 (0.06) | 0.01 (0.07) | 0.039 |
+| Charge 0.2 | running | | 0.154 |
+
+- *Alternating updates do not fix it.* Seed 0 improves, but seed 1, which was honest before,
+  now drifts 5 errors too high. Chasing each other is therefore not the cause.
+- *A charge of 0.05 fixes both seeds*, including the one that drifted at 0.02, at an
+  equilibrium cost of 0.024 more withheld (exact 0.039 against 0.015; it rises by about 0.77
+  per unit of charge). This points to the weak slope of the charge as the cause: the charge is
+  the only term that separates honest reports from jointly inflated ones, and 0.02 is too
+  little for a payment-only learner in some seeds. Two seeds only.
 
 ## 9. Limits
 

@@ -36,9 +36,9 @@ def load():
 
 def main():
     frozen, e2e = load()
-    series = [("Frozen features + head (gradient)", "#257de0", "o"),
-              ("Adapter (gradient)", "#f47230", "s"),
-              ("Adapter (pay only, RL)", "#00b894", "D")]
+    series = [("Frozen features + head (gradient, mean of 3 seeds)", "#257de0", "o"),
+              ("Adapter (gradient), each seed", "#f47230", "s"),
+              ("Adapter (pay only, RL), each seed", "#00b894", "D")]
     rows = []
     for key, _ in CONDS:
         vals = [frozen[key][0]]
@@ -56,16 +56,22 @@ def main():
     fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
     x = np.arange(len(CONDS))
     off = [-0.22, 0, 0.22]
-    for j, (name, col, mk) in enumerate(series):
-        y = np.array([r["vals"][j] for r in rows])
-        yc = np.maximum(y, CLIP)
-        ax.scatter(x + off[j], yc, s=46, color=col, marker=mk, label=name, zorder=3,
-                   edgecolor="white", linewidth=1.5)
-        for xi, yi, yo in zip(x + off[j], yc, y):
-            if yo < CLIP:
-                ax.annotate(f"{yo:.1f}, off scale", (xi, yi), xytext=(0, -14), textcoords="offset points",
-                            ha="center", fontsize=8, color="#444")
-                ax.annotate("", (xi, yi - 0.08), xytext=(xi, yi - 0.0), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.2))
+    for j, (name, col, mk) in enumerate(series):   # one point per seed (frozen heads: the 3-seed mean)
+        first = True
+        for xi, (key, _) in zip(x, CONDS):
+            if j == 0:
+                ys = [frozen[key][0]]
+            else:
+                ys = [r["final"]["net_share"] for r in sorted(e2e.get((key, ("analytic", "reinforce")[j - 1]), []),
+                                                              key=lambda r: r["seed"])]
+            for k, yo in enumerate(ys):
+                xx = xi + off[j] + 0.05 * (k - (len(ys) - 1) / 2)
+                ax.scatter([xx], [max(yo, CLIP)], s=40, color=col, marker=mk, label=name if first else None,
+                           zorder=3, edgecolor="white", linewidth=1.2)
+                first = False
+                if yo < CLIP:
+                    ax.annotate(f"{yo:.1f}, off scale", (xx, CLIP), xytext=(0, -14), textcoords="offset points",
+                                ha="center", fontsize=8, color="#444")
     for xi, r in zip(x, rows):
         ax.plot([xi - 0.36, xi + 0.36], [r["exact"]] * 2, color="#222", lw=2, zorder=2,
                 label="Exact equilibrium" if xi == 0 else None)
