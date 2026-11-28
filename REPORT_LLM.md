@@ -535,7 +535,7 @@ above).** Share withheld (count error in brackets). Training curves:
 Since the $80 target was set (experiment 2 pilots onward): $84.44.
 
 GPU for experiment 3 (RunPod; RTX A6000 at $0.69/h and A40 at $0.59/h, about 61 GPU-hours):
-$38.80 of a $40 budget. About $3.60 of it was idle time (pods waiting to be collected or for
+$38.88 of a $40 budget. About $3.60 of it was idle time (pods waiting to be collected or for
 a slow neighbour to boot) and $0.16 a pod that never started.
 
 ## 12. Reproduce

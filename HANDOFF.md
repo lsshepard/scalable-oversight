@@ -1216,7 +1216,7 @@ running in the background until 23:10 at the latest. Spend $37.50 at 21:46; proj
 
 **Update 23:00 (13.16 closed).** All GPU runs are done and **every pod is terminated** (`pods`
 shows only Liam's own stopped pod `architect-vectorization-test`, which is not from this work).
-Spend $38.80 of the $40 budget (credit left $12.11). Do not rent further GPUs without Liam's
+Spend $38.88 of the $40 budget (credit left $12.03). Do not rent further GPUs without Liam's
 word.
 
 Last two results (`s_b0`, `s_b1`: pay only, one payment sample, 3,000 steps, both terms):
