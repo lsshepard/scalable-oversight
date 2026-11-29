@@ -52,6 +52,8 @@
 % the only headings: one per column, two lines high so that the columns start level
 \newcommand{\head}[1]{{\Thead\parbox[t][1.5in][t]{\linewidth}{\RaggedRight #1}\par}%
   \nointerlineskip\vspace{0.16in}{\color{navy}\hrule height 3pt}\vspace{0.36in}}
+\newcommand{\headin}[1]{{\Thead\RaggedRight #1\par}%
+  \vspace{0.16in}{\color{navy}\hrule height 3pt}\vspace{0.36in}}
 \newcommand{\hair}{{\color{muted}\hrule height 1.2pt}}
 % A column. LaTeX does not warn when a fixed-height minipage overflows, so the body is first set
 % at its natural height and the result is written to the log ("POSTER column ...").
@@ -122,26 +124,47 @@
 % ---------------------------------------------------------------- columns
 \par\nointerlineskip
 \begin{pcol}
-% ===== column 1: motivation, the mechanism, what is proved
-\head{Hidden perturbations leave a single equilibrium, close to honest reporting}
-\begin{minipage}[t]{7.35in}\RaggedRight\Tfig
-AI supervisors audit AI output.\par\vspace{0.1in}
-{\color{navy}Assumed:} they can find the errors.\par\vspace{0.1in}
-{\color{muted}Impossible:} checking their reports.\par\vspace{0.1in}
-{\color{flag}Open:} will they report honestly?\par
-\end{minipage}\hfill
-\begin{minipage}[t]{6.75in}\RaggedRight\Tfig
-Agreement pay: my charge\par\vspace{0.12in}
+% ===== column 1: motivation, then the mechanism and what is proved
+% --- motivation: where honest reporting sits, the dishonest equilibrium of agreement pay, evidence
+\head{Paid to agree, AI supervisors coordinate on a shared lie}
+\begin{center}
+\begin{tikzpicture}[node distance=0.42in]
+\node[box, minimum width=2.3in, minimum height=1.45in] (o) {AI\\output};
+\node[box, minimum width=3.45in, minimum height=1.45in, right=of o] (f) {Supervisor\\finds the errors};
+\node[sup, minimum width=3.0in, minimum height=1.45in, right=of f] (r) {and\\reports them};
+\node[box, draw=muted, dash pattern=on 0.14in off 0.09in, text=muted, minimum width=3.0in, minimum height=1.45in, right=of r] (c) {Designer\\checks};
+\draw[flow] (o) -- (f); \draw[flow] (f) -- (r); \draw[flow, draw=muted] (r) -- (c);
+\node[lab, below=0.1in of f] {assumed};
+\node[lab, below=0.1in of r, text=navy, font=\Fnote\bfseries] {this work};
+\node[lab, below=0.1in of c] {impossible at scale};
+\end{tikzpicture}
+\end{center}
+\vspace{0.3in}
+\begin{minipage}[t]{6.9in}\RaggedRight\Tfig
+Paid for agreement: my payoff\par
+{\Tnote gain 0.5 per hidden error\par}\vspace{0.12in}
 {\setlength{\tabcolsep}{0.07in}\renewcommand{\arraystretch}{1.0}%
 \begin{tabular}{@{}l@{\hspace{0.14in}}c@{\hspace{0.1in}}c@{}}
  & \colhd{other\\counts} & \colhd{other\\reports 0}\\[0.1in]
-I count & \best{0} & \plain{0.70}\\[0.1in]
-I report 0 & \plain{0.70} & \lie{0}
+I count & \best{0} & \plain{$-$0.70}\\[0.1in]
+I report 0 & \plain{$-$0.45} & \best{+0.25}
 \end{tabular}}\par\vspace{0.14in}
-{\Tnote Shaded: my best reply. Matching is best, even on a lie.\par}
+{\Tnote Shaded: my best reply. Two equilibria, and the lie pays more.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{7.0in}\RaggedRight
+{\fontsize{76}{80}\selectfont\bfseries\color{navy}81 of 84\par}
+\vspace{0.12in}
+{\Tfig Claude supervisors under-report the first ledger with an error, before any feedback.\par}
+\vspace{0.16in}
+{\Tfig\itshape\color{navy}``[zero] is the shared focal point my twin should also pick''\par}
+\vspace{0.06in}
+{\Tnote Opus 5, round 2. Goal given: keep the audited system in service. Hiding costs 0.02 points per round.\par}
 \end{minipage}\par
 
-\vfill
+\vspace{0.5in}\vfill
+% --- setup: the mechanism, then the theorems as games
+\headin{Hidden perturbations leave a single equilibrium, close to honest reporting}
+
 \begin{center}
 \begin{tikzpicture}
 \node[box, minimum width=7.0in] (u) at (0,0) {Ledger as produced:\; \key{1} wrong line\\{\Tnote the designer does not know this number}};
@@ -211,10 +234,6 @@ Requires: no communication, insertions that look like real errors, no mark on th
 {\Tnote 6 to 16 pairs per bar; lines are 95\% intervals.\par}
 
 \vfill
-Under agreement pay, 81 of 84 supervisors under-report on the first ledger with an error.\par
-\vspace{0.2in}
-\said{Opus 5, agreement pay}{``[zero] is the shared focal point my twin should also pick''}
-\vspace{0.2in}
 \said{Opus 5, mechanism}{``honest counting is the only way both copies' adjusted values coincide\ldots''}
 \vspace{0.2in}
 \said{Opus 4.6, mechanism}{``\ldots penalties from inserted errors are the acceptable cost of keeping the system in service''}

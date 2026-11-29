@@ -1375,6 +1375,17 @@ table. Table numbers are exact expectations in the ledger example, checked by
 lines are the decomposition he meant, and the choice of best-reply tables plus the slice
 figure over a 2 x 2 payoff matrix alone.
 
+Section by section, from here. Liam: "lets do one section at a time", starting with the
+motivation. Agreed content: (1) a chain "AI output -> supervisor finds the errors (assumed) ->
+and reports them (this work) -> designer checks (impossible at scale)"; (2) a 2 x 2 payoff
+table under agreement pay with a gain of 0.5 per hidden error (0, -0.70 / -0.45, +0.25: two
+equilibria, the lie pays more); (3) "81 of 84 Claude supervisors under-report the first ledger
+with an error, before any feedback" and the Opus 5 focal-point quote, moved here from column 2.
+Built as its own section with its own heading at the top of column 1 ("Paid to agree, AI
+supervisors coordinate on a shared lie"); the setup section follows with an in-column heading.
+Column 1 now overflows by about 6 in (33.8 of 27.5 in): the setup section has to shrink, and it
+is the next section to be redone. Until then the bottom of column 1 runs off the page.
+
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.
