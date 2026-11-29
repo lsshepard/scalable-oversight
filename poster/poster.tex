@@ -38,6 +38,7 @@
 \definecolor{inbd}{HTML}{B4B9C1}
 \definecolor{modbg}{HTML}{E2ECF4}   % soft diagrams: models (a tint of Steel Blue)
 \definecolor{arrowg}{HTML}{7F7F7F}
+\definecolor{audited}{HTML}{7A818B}  % the audited AI system (supervisors are navy, the designer red)
 
 % text levels, in points at final size
 \newcommand{\Ffig}{\fontsize{30}{38}\selectfont}
@@ -108,6 +109,18 @@
   sflow/.style={->, line width=2.4pt, draw=arrowg, >={Latex[length=0.26in,width=0.21in]}},
   ssub/.style={font=\Fnote, text=muted, align=center, inner sep=0.04in},
 }
+% a robot: #1 colour, #2 position of the feet (about 1.2 in wide and 1.5 in tall)
+\newcommand{\robot}[2]{\begin{scope}[shift={#2}, x=1.0in, y=1.0in]
+  \fill[#1, rounded corners=0.1in] (-0.5,0) rectangle (0.5,0.42);
+  \fill[#1, rounded corners=0.13in] (-0.48,0.52) rectangle (0.48,1.2);
+  \fill[#1] (-0.59,0.72) rectangle (-0.47,1.0);
+  \fill[#1] (0.47,0.72) rectangle (0.59,1.0);
+  \draw[#1, line width=3pt] (0,1.18) -- (0,1.36);
+  \fill[#1] (0,1.42) circle[radius=0.065in];
+  \fill[white] (-0.2,0.92) circle[radius=0.075in];
+  \fill[white] (0.2,0.92) circle[radius=0.075in];
+  \fill[white, rounded corners=0.02in] (-0.19,0.65) rectangle (0.19,0.73);
+\end{scope}}
 % a person: #1 colour, #2 position of the feet
 \newcommand{\person}[2]{\fill[#1] ($#2+(-0.36in,0)$) arc[start angle=180, end angle=0, radius=0.36in] -- cycle;
   \fill[#1] ($#2+(0,0.64in)$) circle[radius=0.21in];}
@@ -146,11 +159,17 @@
 \head{Motivation}
 \begin{center}
 \begin{tikzpicture}
-\node[sin, minimum width=3.1in, minimum height=2.95in] (o) at (1.6in,0) {AI output\\[-0.04in]{\Fnote\color{muted}a ledger, 1 wrong line}\\[0.1in]
+\robot{audited}{(0.55in,-0.74in)}
+\node[font=\Fnote, text=audited] at (0.55in,-1.02in) {audited AI};
+\node[sin, minimum width=2.75in, minimum height=2.95in] (o) at (3.25in,0) {Output\\[-0.04in]{\Fnote\color{muted}a ledger}\\[0.1in]
   {\Fnote\begin{tabular}{@{}l@{}}56 − 34 = 22\\13 + 16 = 29\\\textbf{12 − 10 = 3}\end{tabular}}};
-\node[smod, minimum width=2.9in, minimum height=1.4in] (s1) at (5.25in, 1.05in) {Supervisor 1\\[-0.04in]{\Fnote\color{muted}AI model}};
-\node[smod, minimum width=2.9in, minimum height=1.4in] (s2) at (5.25in,-1.05in) {Supervisor 2\\[-0.04in]{\Fnote\color{muted}AI model}};
-\node[ssub, below=0.08in of s2] {finding the errors: assumed};
+\draw[sflow] (1.25in,0) -- (o.west);
+\robot{navy}{(6.1in,0.31in)}
+\robot{navy}{(6.1in,-1.79in)}
+\node[font=\Fnote, text=navy] at (6.1in,2.02in) {Supervisor 1};
+\node[font=\Fnote, text=navy] at (6.1in,-2.06in) {Supervisor 2};
+\coordinate (s1) at (6.1in,1.05in); \coordinate (s2) at (6.1in,-1.05in);
+\node[ssub] at (6.1in,2.52in) {finding the errors: assumed};
 \node[schip] (c1) at (7.85in, 1.05in) {0};
 \node[schip] (c2) at (7.85in,-1.05in) {0};
 \node[ssub, above=0.06in of c1] {report};
@@ -158,17 +177,17 @@
 \node[circle, draw=arrowg, line width=2.2pt, fill=white, minimum size=0.66in, font=\Ffig] (m) at (9.25in,0) {−};
 \node[sacc, minimum width=3.4in, minimum height=1.7in] (a) at (12.4in,0) {\textbf{agreement charge}\\$(F_1-F_2)^2$};
 \node[font=\Ffig\bfseries, text=navy] at (12.4in,1.22in) {both charged 0};
-\draw[sflow] (o.east |- s1) -- (s1.west);
-\draw[sflow] (o.east |- s2) -- (s2.west);
-\draw[sflow] (s1.east) -- (c1.west); \draw[sflow] (s2.east) -- (c2.west);
+\draw[sflow] (o.east |- s1) -- ($(s1)+(-0.72in,0)$);
+\draw[sflow] (o.east |- s2) -- ($(s2)+(-0.72in,0)$);
+\draw[sflow] ($(s1)+(0.72in,0)$) -- (c1.west); \draw[sflow] ($(s2)+(0.72in,0)$) -- (c2.west);
 \draw[sflow] (c1.east) -| (m.north); \draw[sflow] (c2.east) -| (m.south);
 \draw[sflow] (m.east) -- (a.west);
-\person{flag}{(12.4in,-3.05in)}
-\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.72in) {designer};
-\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.2in);
+\person{flag}{(12.4in,-3.18in)}
+\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.85in) {designer};
+\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.33in);
 \draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
-  (11.95in,-2.65in) -- (1.6in,-2.65in) -- (o.south);
-\node[ssub, fill=white] at (7.0in,-2.65in) {checking the ledger: impossible at scale};
+  (11.95in,-2.85in) -- (3.25in,-2.85in) -- (o.south);
+\node[ssub, fill=white] at (8.0in,-2.85in) {checking the ledger: impossible at scale};
 \end{tikzpicture}
 \end{center}
 \vspace{0.3in}
