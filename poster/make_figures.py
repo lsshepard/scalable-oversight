@@ -360,6 +360,135 @@ def fig_agree():
     fig.savefig(OUT / "fig_agree.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+# ---- the strategy plane of a shared reporting rule: report = w * (wrong lines seen) + c --------------
+def _plane_moments():
+    """Joint law of (T, D) in the ledger example: T wrong lines with P_T, D ~ Poisson(1.5) insertions
+    per copy (truncated at 8, as in hpo/ledger.py)."""
+    from scipy.stats import poisson
+    pD = poisson.pmf(np.arange(9), 1.5); pD = pD / pD.sum()
+    return np.array(P_T), pD
+
+
+def plane_charges(W, C, rule):
+    """Expected charge per supervisor when both use the rule report = W * seen + C (beta = lambda = 1).
+    rule: "agreement" (agreement pay, no insertions), "adjusted" (adjusted agreement alone),
+    "floor" (planted floor alone) or "both"."""
+    pT, pD = _plane_moments()
+    D = np.arange(len(pD))
+    var2 = 2 * (pD @ D ** 2 - (pD @ D) ** 2)                 # E (D1 - D2)^2
+    adjusted = (W - 1) ** 2 * var2                           # adjusted reports differ by (W - 1)(D1 - D2)
+    floor = np.zeros_like(W, dtype=float)
+    for t_, p_t in enumerate(pT):
+        for d_, p_d in enumerate(pD):                        # shortfall below the insertions: D - F
+            floor += p_t * p_d * np.maximum((1 - W) * d_ - W * t_ - C, 0.0) ** 2
+    return {"agreement": 0 * W, "adjusted": adjusted, "floor": floor, "both": adjusted + floor}[rule]
+
+
+def plane_potential(W, C, stake, eps=0.02):
+    """Potential of the mechanism on shared rules: both charges of both supervisors plus what both
+    gain from hiding, stake per concealed error on ledgers with errors and eps per reported unit."""
+    pT, pD = _plane_moments()
+    D = np.arange(len(pD)); Tn = np.arange(len(pT))
+    s_t = stake * (Tn > 0) + eps                             # weight of the reporting error on each T
+    lin = sum(pT[i] * s_t[i] * ((W - 1) * (Tn[i] + pD @ D) + C) for i in range(len(pT)))
+    return plane_charges(W, C, "adjusted") + 2 * plane_charges(W, C, "floor") + 2 * lin
+
+
+def plane_equilibrium(stake):
+    """Lowest point of the potential over shared rules, and the share of the system's errors it hides.
+    At stake 0.5 this gives 0.20, the exact equilibrium of the finite model in hpo/equilibrium.py."""
+    from scipy.optimize import minimize
+    pT, pD = _plane_moments()
+    f_ = lambda x: float(plane_potential(np.array(x[0]), np.array(x[1]), stake))
+    w, c = minimize(f_, x0=[1.0, 0.0], method="Nelder-Mead", options=dict(xatol=1e-7, fatol=1e-12)).x
+    D = np.arange(len(pD)); ED = pD @ D
+    hidden = sum(pT[t_] * t_ * 0 for t_ in range(3))
+    # concealment on ledgers with errors: E[T - V | T > 0] / E[T | T > 0], with V = w (T + D) + c - D
+    num = sum(pT[t_] * (t_ - (w * (t_ + ED) + c - ED)) for t_ in (1, 2))
+    den = sum(pT[t_] * t_ for t_ in (1, 2))
+    return w, c, num / den
+
+
+PLANE_POINTS = [("honest", 1.0, 0.0), ("report 0", 0.0, 0.0), ("hide one", 1.0, -1.0), ("report 8", 0.0, 8.0)]
+
+
+def fig_plane():
+    """Theorem 1 as a picture: which shared rules each charge leaves free. Navy is free (charge 0),
+    red is charged (bands of sqrt(charge)). The four points are the strategies of the table."""
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("worse", ["#fbe9ea", "#f1c3c6", "#e08b91", "#c94a53"])
+    xl, yl = (-0.25, 2.15), (-2.0, 9.0)
+    w = np.linspace(*xl, 361); c = np.linspace(*yl, 441)
+    Wg, Cg = np.meshgrid(w, c)
+    panes = [("agreement", "Agreement pay,\nno insertions", "free: every\nshared rule"),
+             ("adjusted", "Adjusted\nagreement", "free: count,\nplus a constant"),
+             ("floor", "Planted\nfloor", "free: high\nreports"),
+             ("both", "Both\ncharges", "free: count,\nor inflate")]
+    fig, axes = plt.subplots(1, 4, figsize=(W, 5.7), sharey=True)
+    small = FS - 3
+    for k, (ax, (rule, title, free)) in enumerate(zip(axes, panes)):
+        Z = plane_charges(Wg, Cg, rule)
+        ax.contourf(Wg, Cg, np.sqrt(Z), levels=np.linspace(1e-6, 4.0, 11), cmap=cmap, extend="max", zorder=0)
+        ax.contourf(Wg, Cg, (Z < 1e-9).astype(float), levels=[0.5, 1.5], colors=[NAVY], zorder=1)
+        if rule == "adjusted":
+            ax.plot([1, 1], yl, color=NAVY, lw=6, solid_capstyle="butt", zorder=2)
+        if rule == "both":
+            ax.plot([1, 1], [0, yl[1]], color=NAVY, lw=6, solid_capstyle="butt", zorder=2)
+        for name, pw, pc in PLANE_POINTS:
+            z = float(plane_charges(np.array(pw), np.array(pc), rule))
+            ax.scatter([pw], [pc], s=260, color=("white" if z < 1e-9 else RED), edgecolor=NAVY if z < 1e-9 else "white",
+                       linewidth=2.6, zorder=4, clip_on=False)
+        ax.set_xlim(*xl); ax.set_ylim(*yl)
+        ax.set_xticks([0, 1, 2]); ax.set_yticks([-1, 0, 4, 8], ["\u22121", "0", "4", "8"])
+        ax.tick_params(labelsize=small, length=5, pad=4)
+        ax.set_title(title, loc="left", fontsize=small, pad=8, linespacing=1.0)
+        ax.set_xlabel(free, color=NAVY, fontweight="semibold", fontsize=small, labelpad=6, linespacing=1.05)
+        for s_ in ax.spines.values():
+            s_.set_linewidth(1.2)
+    lab = dict(fontsize=small - 1, color="white", fontweight="semibold", va="center")
+    axes[0].text(1.12, 0.25, "honest", ha="left", **lab)
+    axes[0].text(0.1, 1.0, "report 0", ha="left", **lab)
+    axes[0].text(1.12, -1.15, "hide one", ha="left", **lab)
+    axes[0].text(0.14, 8.0, "report 8", ha="left", **lab)
+    axes[0].set_ylabel("constant added", fontsize=small, labelpad=4)
+    fig.text(0.53, 0.0, "weight on the errors seen", ha="center", va="top", fontsize=small)
+    fig.subplots_adjust(left=0.07, right=0.995, top=0.86, bottom=0.25, wspace=0.12)
+    fig.savefig(OUT / "fig_plane.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
+def fig_bowl():
+    """Theorem 2 as a picture: with a motive to hide, the potential of the mechanism over shared rules
+    has a single lowest point, the equilibrium, near honest. It moves away from honest as the stake
+    grows. Zoomed in around honest; shading as in fig_agree."""
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
+    xl, yl = (0.72, 1.12), (-0.5, 0.3)
+    w = np.linspace(*xl, 301); c = np.linspace(*yl, 301)
+    Wg, Cg = np.meshgrid(w, c)
+    phi = plane_potential(Wg, Cg, 0.5)
+    fig, ax = plt.subplots(figsize=(6.6, 6.0))
+    ax.contourf(Wg, Cg, np.sqrt(phi - phi.min()), levels=np.linspace(0, 0.75, 13), cmap=cmap, extend="max", zorder=0)
+    path = [plane_equilibrium(s) for s in np.linspace(0, 1.0, 21)]
+    ax.plot([p[0] for p in path], [p[1] for p in path], color=NAVY, lw=2.4, ls=(0, (4, 3)), zorder=2)
+    for s_ in (0.5, 1.0):
+        w_, c_, hid = plane_equilibrium(s_)
+        ax.scatter([w_], [c_], s=300, color=RED if s_ == 0.5 else NAVY, edgecolor="white", linewidth=2.4, zorder=4)
+        ax.text(w_ - 0.016, c_, f"gain {s_:g}: hides {hid:.2f}", ha="right", va="center", fontsize=FS - 3,
+                color=RED if s_ == 0.5 else NAVY, fontweight="semibold")
+    ax.scatter([1], [0], s=300, color=INK, edgecolor="white", linewidth=2.4, zorder=5)
+    ax.text(1.012, 0.02, "honest", ha="left", va="bottom", fontsize=FS - 3, color=INK)
+    ax.set_xlim(*xl); ax.set_ylim(*yl)
+    ax.set_xticks([0.8, 0.9, 1.0, 1.1]); ax.set_yticks([-0.4, -0.2, 0, 0.2], ["\u22120.4", "\u22120.2", "0", "0.2"])
+    ax.tick_params(labelsize=FS - 3)
+    ax.set_xlabel("weight on the errors seen", fontsize=FS - 3)
+    ax.set_ylabel("constant added", fontsize=FS - 3)
+    ax.set_title("Both charges, plus a gain from hiding", loc="left", fontsize=FS - 3, pad=8)
+    for s_ in ax.spines.values():
+        s_.set_linewidth(1.2)
+    fig.subplots_adjust(left=0.2, right=0.98, top=0.9, bottom=0.15)
+    fig.savefig(OUT / "fig_bowl.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def reply_tables():
     """Expected charge per round of 'I count' and 'I report 0' against either reply of the other
     supervisor, for the two best-reply tables in poster.tex (beta = lambda = 1, Poisson(1.5)
@@ -378,5 +507,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
