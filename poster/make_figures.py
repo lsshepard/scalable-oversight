@@ -312,41 +312,37 @@ def fig_theory():
 
 
 def fig_agree():
-    """Motivation: the game under agreement pay. Each supervisor reports its true count plus a shift;
-    the charge is (shift_1 - shift_2)^2, shaded red. Every shared shift is free, so honest reporting is
-    one equilibrium on a line of them. Along the line the colour is what both gain from hiding (a stake
-    per concealed error): it grows towards the lower left, so any motive to hide moves both down."""
-    from matplotlib.collections import LineCollection
+    """Motivation: the game under agreement pay, in the plane of report shifts (report minus true
+    count). Supervisor i pays (shift_1 - shift_2)^2 and gains b per concealed error, so its cost is
+    (shift_1 - shift_2)^2 + b * shift_i. This game has the exact potential
+        Phi = (shift_1 - shift_2)^2 + b * (shift_1 + shift_2),
+    so a supervisor's gain from any change of its own report equals the drop in Phi: the shading is
+    where both are pulled. The agreement charge alone is constant along the diagonal; the gain tilts
+    the valley towards the lower left, and with any b > 0 there is no equilibrium short of the
+    lowest possible reports. b = 0.5 as in the training runs."""
     from matplotlib.colors import LinearSegmentedColormap
-    cmap = LinearSegmentedColormap.from_list("charged", ["#ffffff", "#f6d5d7", "#e7a3a8"])
+    cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
+    b_ = 0.5
     fig, ax = plt.subplots(figsize=(6.6, 6.3))
     lim = 2.0
     g = np.linspace(-lim, lim, 401)
     H1, H2 = np.meshgrid(g, g)
-    ax.contourf(H1, H2, np.abs(H1 - H2), levels=np.linspace(0, 3.2, 9), cmap=cmap, extend="max", zorder=0)
-    # the free line, shaded by the gain from hiding: light where both over-report, navy where both hide
-    h = np.linspace(-lim, lim, 300)
-    pts = np.column_stack([h, h]).reshape(-1, 1, 2)
-    gain_cmap = LinearSegmentedColormap.from_list("gain", [NAVY, "#4f7894", "#cddbe6"])
-    ax.plot([-lim, lim], [-lim, lim], color="white", lw=14, solid_capstyle="butt", zorder=2)
-    lc = LineCollection(np.concatenate([pts[:-1], pts[1:]], axis=1), cmap=gain_cmap, lw=10, zorder=3,
-                        capstyle="butt")
-    lc.set_array((h[:-1] + h[1:]) / 2); lc.set_clim(-lim, lim)
-    ax.add_collection(lc)
+    phi = (H1 - H2) ** 2 + b_ * (H1 + H2)
+    shade = np.sqrt(phi - phi.min())                       # square root: keeps the slope along the valley visible
+    ax.contourf(H1, H2, shade, levels=np.linspace(0, 4.2, 15), cmap=cmap, extend="max", zorder=0)
+    ax.plot([-lim, lim], [-lim, lim], color=NAVY, lw=4.5, solid_capstyle="butt", zorder=2)
     d = 0.3                                     # the arrow runs beside the line, up and to the left of it
     ax.annotate("", (-1.62 - d, -1.62 + d), xytext=(-0.12 - d, -0.12 + d),
                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=4, mutation_scale=34, shrinkA=0, shrinkB=0), zorder=3)
     ax.scatter([0], [0], s=520, color=INK, edgecolor="white", linewidth=3, zorder=5)
     ax.scatter([-1], [-1], s=520, color=NAVY, edgecolor="white", linewidth=3, zorder=5)
     ax.text(0.25, -0.05, "honest", fontsize=FS - 1, va="top", ha="left", color=INK)
-    ax.text(-0.55, -0.98, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
-    ax.text(1.05, 1.42, "free", fontsize=FS + 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
+    ax.text(-0.55, -0.88, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
+    ax.text(1.02, 1.26, "reports agree", fontsize=FS - 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
             rotation=45, rotation_mode="anchor")
-    ax.text(-1.66, -1.93, "\u2199 more gained", fontsize=FS - 3, va="bottom", ha="left", color=NAVY,
-            fontweight="semibold")
     ax.text(-1.9, 0.95, "a motive to\nhide pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
             fontweight="semibold", linespacing=1.05)
-    ax.text(1.35, -1.62, "charged", fontsize=FS - 1, va="center", ha="center", color="#a3343c")
+    ax.text(1.92, -1.9, "darker: worse for both", fontsize=FS - 4, va="bottom", ha="right", color="#8f2a31")
     ax.set_aspect("equal"); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
     ticks = ([-1, 0, 1], ["\u22121", "0", "+1"])
     ax.set_xticks(*ticks); ax.set_yticks(*ticks); ax.tick_params(length=6, pad=6)
