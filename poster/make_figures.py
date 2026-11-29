@@ -17,6 +17,8 @@ import json
 import sys
 from pathlib import Path
 
+import os
+os.environ.setdefault("SOURCE_DATE_EPOCH", "0")     # fixed PDF dates: rebuilding unchanged figures changes no bytes
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
