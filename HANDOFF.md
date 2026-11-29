@@ -1306,3 +1306,23 @@ What changed in `paper/main.tex` (appendix content unchanged apart from terms):
   surviving signal; "head alone" / "whole model"; "gradient" / "REINFORCE".
 - Claims calibrated: the abstract no longer says "in each case" (one condition departs).
 Length: main text ends on page 9, references on page 10, 21 pages in total.
+
+### 13.19 Research poster (2026-11-29)
+
+Liam: "now lets make a research poster. landscape, 3 columns. find poster and figure skills
+online", then "also conceptual some explanatory figures of the sytem setup".
+In `poster/`: `poster.tex` (LuaLaTeX, Inter typeface), `poster.pdf` (48 x 36 in, one page),
+`poster_preview.png`, `make_figures.py` (poster-scale versions of the three result figures),
+`DESIGN.md` (rules followed, sources, checks). No poster or figure skill exists in Liam's
+catalog; the guides read were Purrington, Erren and Bourne, Rougier et al., Wilke, and the
+K-Dense `latex-posters` community skill (reference only, not installed).
+
+Content: main finding across the top; seven numbered sections in three columns; five
+conceptual figures of the setup drawn in TikZ (agreement pay on one ledger, the mechanism on
+the same ledger with the worked example, which charge catches which strategy, the
+language-model setup, the training pipeline); three result figures. About 650 words.
+
+Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
+the author line of the paper; a QR code to the repository root (the paper is on this branch,
+not yet on `main`). `texlive-luatex` was installed with apt for the build.
+Not done: a printed proof. The conceptual figures are not in the paper yet.

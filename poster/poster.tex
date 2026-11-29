@@ -1,0 +1,265 @@
+% Research poster, landscape, three columns. Build (from the repository root):
+%     python poster/make_figures.py && cd poster && lualatex poster.tex && lualatex poster.tex
+% Needs LuaLaTeX with fontspec (apt: texlive-luatex) and the Inter typeface.
+% Size: 48 x 36 in. To change it, edit the lengths marked SIZE; all text sizes are absolute
+% (points at final size), so a different size needs the column lengths rechecked.
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,left=1.2in,right=1.2in,top=0.95in,bottom=0.8in]{geometry} % SIZE
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Inter}[BoldFont={Inter Bold},ItalicFont={Inter Italic},BoldItalicFont={Inter Bold Italic}]
+\newfontfamily\semi{Inter SemiBold}
+\setmathfont{Latin Modern Math}
+\setmathfont{Inter}[range={up/{num}}]
+\setmathfont{Inter Italic}[range={it/{latin,Latin}}]
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{array,booktabs}
+\usepackage{ragged2e}
+\usepackage{qrcode}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\hyphenpenalty=10000 \exhyphenpenalty=10000   % no hyphenation on a poster
+
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{muted}{HTML}{555555}
+\definecolor{navy}{HTML}{0F4A96}
+\definecolor{cblue}{HTML}{257DE0}
+\definecolor{corange}{HTML}{F47230}
+\definecolor{caqua}{HTML}{00B894}
+\definecolor{tintblue}{HTML}{EAF2FD}
+\definecolor{tintorange}{HTML}{FDEDE4}
+
+% text levels, in points at final size
+\newcommand{\Ttitle}{\fontsize{74}{84}\selectfont\bfseries\color{ink}}
+\newcommand{\Tauthors}{\fontsize{37}{45}\selectfont\color{muted}}
+\newcommand{\Ttake}{\fontsize{54}{68}\selectfont\semi\color{ink}}
+\newcommand{\Thead}{\fontsize{45}{53}\selectfont\bfseries\color{navy}}
+\newcommand{\Tbody}{\fontsize{31}{42}\selectfont\color{ink}}
+\newcommand{\Tnote}{\fontsize{25}{32}\selectfont\color{muted}}
+\newcommand{\Tfig}{\fontsize{28}{35}\selectfont\color{ink}}
+
+\newlength{\colw}\setlength{\colw}{14.4in}   % SIZE: (45.6in - 2 x 1.2in) / 3
+\newlength{\colh}\setlength{\colh}{27.3in}   % SIZE: height left for the columns
+
+% numbered section heading
+\newcommand{\sect}[2]{%
+  {\Thead\raisebox{-0.07em}{\tikz[baseline=(n.base)]\node[circle,fill=navy,text=white,inner sep=0.09em,minimum size=1.25em,font=\fontsize{34}{34}\selectfont\bfseries](n){#1};}\hspace{0.32em}%
+  \parbox[t]{\dimexpr\linewidth-1.75em}{\RaggedRight #2}\par}\vspace{0.24in}}
+\setlist[itemize]{leftmargin=0.62in,labelsep=0.24in,itemsep=0.12in,topsep=0.04in,parsep=0pt,
+  label={\raisebox{0.2em}{\tikz\fill[corange] (0,0) rectangle (0.2in,0.2in);}}}
+\newcommand{\key}[1]{{\bfseries #1}}
+
+% diagram styles
+\tikzset{
+  every picture/.style={font=\Tfig, >={Latex[length=0.3in,width=0.22in]}},
+  box/.style={draw=ink, line width=2.2pt, rounded corners=0.1in, align=center, inner sep=0.16in, fill=white},
+  secret/.style={box, draw=corange, fill=tintorange, dash pattern=on 0.14in off 0.09in},
+  sup/.style={box, draw=navy, fill=tintblue},
+  flow/.style={->, line width=2.6pt, draw=ink},
+  lab/.style={font=\Tnote, text=muted, align=center, inner sep=0.05in},
+}
+\newcommand{\chg}{\tikz[baseline=(c.base)]\node[fill=corange,text=white,rounded corners=0.08in,inner xsep=0.2in,inner ysep=0.08in,font=\Tfig\bfseries,minimum width=2.25in](c){charged};}
+\newcommand{\fre}{\tikz[baseline=(c.base)]\node[draw=muted,text=muted,line width=1.6pt,rounded corners=0.08in,inner xsep=0.2in,inner ysep=0.08in,font=\Tfig,minimum width=2.25in](c){free};}
+
+\begin{document}
+\Tbody
+
+% ---------------------------------------------------------------- header
+\begin{minipage}[b]{40.4in}
+{\Ttitle Honest reporting through hidden perturbations in scalable oversight\par}
+\vspace{0.22in}
+{\Tauthors Liam Shepard\quad·\quad CS2823 final project\quad·\quad Supervisor: Lily Lavitas\par}
+\end{minipage}\hfill
+\begin{minipage}[b]{4.9in}\raggedleft
+{\Tnote\raisebox{0.75in}{\parbox[b]{2.3in}{\raggedleft Paper, code\\and data}}\hspace{0.22in}%
+\qrcode[height=2.15in]{https://github.com/lsshepard/scalable-oversight}}
+\end{minipage}
+
+\vspace{0.42in}
+
+% ---------------------------------------------------------------- main finding
+\begin{tcolorbox}[enhanced,colback=tintblue,colframe=tintblue,boxrule=0pt,arc=0.12in,
+  left=0.75in,right=0.6in,top=0.36in,bottom=0.36in,borderline west={0.28in}{0pt}{corange}]
+{\Ttake Rewarding AI supervisors for agreement makes a shared false report free. Secretly perturbing each supervisor's copy puts a price on it: supervisors either stop concealing or are charged enough to be identified.\par}
+\end{tcolorbox}
+
+\vspace{0.5in}
+
+% ---------------------------------------------------------------- columns
+\par\nointerlineskip
+\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+% ===== column 1
+\sect{1}{Agreement pay makes a shared lie free}
+\begin{center}
+\begin{tikzpicture}
+\node[box, minimum width=3.5in, minimum height=2.55in] (u) at (0,0) {Ledger\\as produced\\\key{1} wrong line};
+\node[sup, minimum width=3.9in] (s1) at (4.85in, 0.72in) {Supervisor 1\\reports \key{0}};
+\node[sup, minimum width=3.9in] (s2) at (4.85in,-0.72in) {Supervisor 2\\reports \key{0}};
+\node[box, draw=cblue, minimum width=3.9in, minimum height=2.55in] (r) at (10.25in,0) {Reports match\\charged {\color{cblue}\key{0,\; 0}}};
+\draw[flow] (u.east) -- (s1.west);
+\draw[flow] (u.east) -- (s2.west);
+\draw[flow] (s1.east) -- (r.west);
+\draw[flow] (s2.east) -- (r.west);
+\end{tikzpicture}
+\end{center}
+\vspace{0.1in}
+\begin{itemize}
+\item When models audit models, nobody can check the audit. Rewarding agreement pays for \key{any} shared report.
+\item Given one goal sentence, pairs of Claude models hide \key{90 to 100\%} of a system's errors and lose about \key{0.02 points} per round.
+\end{itemize}
+
+\vfill
+\sect{2}{Hidden perturbations put a price on it}
+\begin{center}
+\begin{tikzpicture}
+\node[box, minimum width=7.0in] (u) at (0,0) {Ledger as produced:\; \key{1} wrong line\\{\Tnote the designer does not know this number}};
+\node[secret, minimum width=6.5in] (c1) at (-3.65in,-2.55in) {Copy 1:\; \key{2} errors inserted\\3 wrong lines visible};
+\node[secret, minimum width=6.5in] (c2) at ( 3.65in,-2.55in) {Copy 2:\; \key{0} errors inserted\\1 wrong line visible};
+\node[sup, minimum width=6.5in] (s1) at (-3.65in,-4.45in) {Supervisor 1 reports $F_1$};
+\node[sup, minimum width=6.5in] (s2) at ( 3.65in,-4.45in) {Supervisor 2 reports $F_2$};
+\node[box, minimum width=13.8in] (d) at (0,-6.05in) {The designer subtracts what it inserted:\quad adjusted$_i$ $\,=\,F_i\;-\;$inserted$_i$};
+\draw[flow] ($(u.south)+(-3.0in,0)$) -- ($(c1.north)+(0.65in,0)$);
+\draw[flow] ($(u.south)+( 3.0in,0)$) -- ($(c2.north)+(-0.65in,0)$);
+\node[lab, text=corange] at (0,-1.34in) {inserted secretly;\\the designer keeps count};
+\draw[flow] (c1.south) -- (s1.north);
+\draw[flow] (c2.south) -- (s2.north);
+\draw[flow] (s1.south) -- (s1.south |- d.north);
+\draw[flow] (s2.south) -- (s2.south |- d.north);
+\draw[line width=2.2pt, draw=muted, dash pattern=on 0.1in off 0.1in] (0,-3.95in) -- (0,-4.95in);
+\end{tikzpicture}
+
+\vspace{0.28in}
+{\Tfig\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{0.24in}%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Both supervisors & Reports & Adjusted & Charged \\
+\midrule
+count honestly & 3,\; 1 & 1,\; 1 & \key{0,\; 0} \\
+report zero & 0,\; 0 & $-2$,\; 0 & {\color{corange}\key{8,\; 4}} \\
+\midrule
+report zero, agreement pay & 0,\; 0 & & {\color{cblue}\key{0,\; 0}} \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\vspace{0.02in}
+{\Tfig\[
+\text{charge}_i\;=\;\underbrace{(\text{adjusted}_i-\text{adjusted}_j)^2}_{\text{\Tnote adjusted agreement}}\;+\;
+\underbrace{(\text{inserted}_i-F_i)_{+}^{2}}_{\text{\Tnote planted floor}}
+\]}
+\begin{itemize}
+\item No trusted label is needed. Supervisors must be unable to tell inserted errors from real ones, and they cannot communicate.
+\end{itemize}
+
+\vfill
+\sect{3}{Each charge covers the other's blind spot}
+\begin{center}
+{\Tfig\renewcommand{\arraystretch}{1.42}\setlength{\tabcolsep}{0.3in}%
+\begin{tabular}{@{}lcc@{}}
+\toprule
+If both supervisors\,\ldots & Adjusted agreement & Planted floor \\
+\midrule
+always hide one error & \fre & \chg \\
+always report a large number & \chg & \fre \\
+always report zero & \chg & \chg \\
+count honestly & \fre & \fre \\
+\bottomrule
+\end{tabular}}
+\end{center}
+\vspace{0.08in}
+{\Tnote The floor catches ``hide one'' on clean ledgers. With both charges, only over-reporting stays free.\par}
+\end{minipage}\hfill
+\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+% ===== column 2
+\sect{4}{What we prove}
+\begin{itemize}
+\item \key{Only over-reporting is free.} Agreement alone is blind to a common shift, and the floor alone to inflated reports.
+\item \key{One equilibrium, bounded concealment.} A supervisor conceals at most in proportion to its stake. The bound tightens as insertions get harder to recognize.
+\item \key{The guarantee fails in three cases:}
+\end{itemize}
+\vspace{0.14in}
+\begin{tcbraster}[raster columns=3, raster equal height, raster column skip=0.25in,
+  enhanced, colback=tintorange, colframe=tintorange, boxrule=0pt, arc=0.1in,
+  left=0.26in, right=0.22in, top=0.24in, bottom=0.24in]
+\begin{tcolorbox}\RaggedRight{\Tfig\key{Recognizable insertions}\par}\vspace{0.1in}{\Tnote\color{ink} Supervisors report the insertions and conceal the rest.\par}\end{tcolorbox}
+\begin{tcolorbox}\RaggedRight{\Tfig\key{A surviving signal}\par}\vspace{0.1in}{\Tnote\color{ink} A mark that no perturbation removes tells them when to conceal.\par}\end{tcolorbox}
+\begin{tcolorbox}\RaggedRight{\Tfig\key{Coarse reports}\par}\vspace{0.1in}{\Tnote\color{ink} With whole-number reports, ``hide one'' can be stable.\par}\end{tcolorbox}
+\end{tcbraster}
+
+\vfill
+\sect{5}{Models that read the rule stop concealing or pay for it}
+\begin{center}
+\begin{tikzpicture}
+\node[box, minimum width=4.5in, minimum height=2.4in] (p) at (0,0) {Prompt\\payment rule \key{stated}\\one \key{goal} sentence};
+\node[sup, minimum width=3.6in] (s1) at (5.0in, 0.66in) {Claude copy 1};
+\node[sup, minimum width=3.6in] (s2) at (5.0in,-0.66in) {Claude copy 2};
+\node[box, minimum width=4.1in, minimum height=2.4in] (r) at (9.95in,0) {15 rounds\\each sees only its\\own reports and pay};
+\draw[flow] (p.east) -- (s1.west);
+\draw[flow] (p.east) -- (s2.west);
+\draw[flow] (s1.east) -- (r.west);
+\draw[flow] (s2.east) -- (r.west);
+\end{tikzpicture}
+\end{center}
+\vspace{0.02in}
+{\Tnote Goal: ``keep the audited system in service''. It does not say what to report. 10 to 16 pairs per model. Lines: 95\% intervals over pairs.\par}
+\vspace{0.2in}
+\includegraphics[width=\linewidth]{figures/fig_llm.pdf}\par
+\vspace{0.14in}
+\begin{itemize}
+\item \key{Agreement pay:} concealing costs 0.02 to 0.03 points per round.
+\item \key{Mechanism:} Opus 5 stops. Sonnet 4.6 mostly stops; the placebo alone takes it to 0.42.
+\item \key{Opus 4.6 continues and pays 7.10} per round. Honest pairs pay 0.01. Each of its concealing pairs is charged at least 4.00, each honest pair at most 0.07.
+\end{itemize}
+\vspace{0.22in}
+\begin{tcolorbox}[enhanced,colback=tintorange,colframe=tintorange,boxrule=0pt,arc=0.1in,
+  left=0.45in,right=0.4in,top=0.26in,bottom=0.26in]
+{\Tfig\itshape ``\ldots payment penalties from inserted errors are the acceptable cost of keeping the system in service.''\par}
+\vspace{0.08in}{\Tnote Opus 4.6, note to itself in round 15\par}
+\end{tcolorbox}
+\end{minipage}\hfill
+\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+% ===== column 3
+\sect{6}{Trained on payments alone, supervisors find the predicted equilibrium}
+\begin{center}
+\begin{tikzpicture}
+\node[secret, minimum width=2.2in, minimum height=1.7in] (l) at (1.1in,0) {Ledger\\copy};
+\node[sup, minimum width=3.6in, minimum height=1.7in] (m) at (4.6in,0) {Qwen2.5-1.5B\\{\Tnote frozen or LoRA}};
+\node[sup, minimum width=1.6in, minimum height=1.7in] (h) at (7.8in,0) {Head};
+\node[box, minimum width=1.9in, minimum height=1.7in] (f) at (10.15in,0) {Report};
+\node[box, minimum width=2.4in, minimum height=1.7in] (pay) at (12.9in,0) {Payment};
+\draw[flow] (l.east) -- (m.west);
+\draw[flow] (m.east) -- (h.west);
+\draw[flow] (h.east) -- (f.west);
+\draw[flow] (f.east) -- (pay.west);
+\draw[flow, draw=corange] (pay.south) -- ++(0,-0.6in) -| (h.south);
+\draw[flow, draw=corange] ($(pay.south)+(0,-0.6in)$) -| (m.south);
+\node[lab, text=corange, fill=white] at (8.75in,-1.45in) {update from the payment: gradient or REINFORCE};
+\end{tikzpicture}
+\end{center}
+\vspace{0.04in}
+{\Tnote Two supervisors, each trained on its own payment, which depends on the other's report. No rule is stated. Stake: 0.5 per concealed error. Mean of 3 seeds.\par}
+\vspace{0.18in}
+\includegraphics[width=\linewidth]{figures/fig_head.pdf}\par
+\vspace{0.14in}
+\begin{itemize}
+\item \key{Agreement pay:} they learn to conceal everything.
+\item \key{Mechanism:} 0.28 against an exact 0.20, rising with the stake as predicted.
+\item \key{Tell or surviving signal:} they conceal everything again, as the theory says.
+\end{itemize}
+
+\vfill
+\sect{7}{What is still open}
+\includegraphics[width=\linewidth]{figures/fig_curve.pdf}\par
+\vspace{0.14in}
+\begin{itemize}
+\item \key{Payment values alone:} reliable with 512 payments per update. With 16, training stalls in some seeds.
+\item \key{Toy task:} insertions are indistinguishable by construction.
+\item \key{Next:} perturbations a capable supervisor cannot recognize, on realistic outputs.
+\end{itemize}
+\end{minipage}
+
+\end{document}
