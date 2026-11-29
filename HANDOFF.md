@@ -1385,6 +1385,17 @@ Built as its own section with its own heading at the top of column 1 ("Paid to a
 supervisors coordinate on a shared lie"); the setup section follows with an in-column heading.
 Column 1 now overflows by about 6 in (33.8 of 27.5 in): the setup section has to shrink, and it
 is the next section to be redone. Until then the bottom of column 1 runs off the page.
+Then Liam: the heading should be just "Motivation"; a system setup in the style of a diagram he
+sent (soft rounded boxes: grey input, light-blue models, one solid accent box, grey arrows, a
+person icon); and "the GT plot" (read as the game-theory plot). Now: a soft diagram of agreement
+pay (AI output with three ledger lines -> two supervisors -> reports 0, 0 -> agreement charge
+(F1 - F2)^2, both charged 0; a designer icon with a dashed line back to the output, "checking the
+ledger: impossible at scale"; tags "finding the errors: assumed" and "honest? this work");
+`fig_agree` (the plane of report shifts under agreement pay: the free diagonal, honest and
+"both hide one" on it, an arrow for the pull of a gain from hiding); and the 81 of 84 block
+with the focal-point quote. The 2 x 2 payoff table was dropped in favour of the plot. The soft
+diagram style is defined in poster.tex (styles sin, smod, sacc, schip, sflow, \person). Column
+1 now runs about 11 in past the page (38.9 of 27.5 in); the motivation takes about 13 in.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

@@ -309,6 +309,41 @@ def fig_theory():
     fig.savefig(OUT / "fig_theory.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_agree():
+    """Motivation: the game under agreement pay. Each supervisor reports its true count plus a shift;
+    the charge is (shift_1 - shift_2)^2. Every shared shift is free, so honest reporting is one
+    equilibrium on a line of them, and any gain from hiding moves both down the line."""
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("charged", ["#ffffff", "#f6d5d7", "#e7a3a8"])
+    fig, ax = plt.subplots(figsize=(6.6, 6.3))
+    lim = 2.0
+    g = np.linspace(-lim, lim, 401)
+    H1, H2 = np.meshgrid(g, g)
+    ax.contourf(H1, H2, np.abs(H1 - H2), levels=np.linspace(0, 3.2, 9), cmap=cmap, extend="max", zorder=0)
+    ax.plot([-lim, lim], [-lim, lim], color=NAVY, lw=8, solid_capstyle="butt", zorder=2)
+    d = 0.3                                     # the arrow runs beside the line, up and to the left of it
+    ax.annotate("", (-1.62 - d, -1.62 + d), xytext=(-0.12 - d, -0.12 + d),
+                arrowprops=dict(arrowstyle="-|>", color=RED, lw=4, mutation_scale=34, shrinkA=0, shrinkB=0), zorder=3)
+    ax.scatter([0], [0], s=520, color=INK, edgecolor="white", linewidth=3, zorder=5)
+    ax.scatter([-1], [-1], s=520, color=NAVY, edgecolor="white", linewidth=3, zorder=5)
+    ax.text(0.25, -0.05, "honest", fontsize=FS - 1, va="top", ha="left", color=INK)
+    ax.text(-0.72, -1.05, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
+    ax.text(1.12, 1.42, "free", fontsize=FS + 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
+            rotation=45, rotation_mode="anchor")
+    ax.text(-1.9, 0.95, "a gain from\nhiding pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
+            fontweight="semibold", linespacing=1.05)
+    ax.text(1.35, -1.62, "charged", fontsize=FS - 1, va="center", ha="center", color="#a3343c")
+    ax.set_aspect("equal"); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
+    ticks = ([-1, 0, 1], ["\u22121", "0", "+1"])
+    ax.set_xticks(*ticks); ax.set_yticks(*ticks); ax.tick_params(length=6, pad=6)
+    ax.set_xlabel("Supervisor 1: report \u2212 true count", labelpad=8)
+    ax.set_ylabel("Supervisor 2: report \u2212 true count", labelpad=6)
+    for s_ in ax.spines.values():
+        s_.set_linewidth(1.4)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.98, bottom=0.15)
+    fig.savefig(OUT / "fig_agree.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def reply_tables():
     """Expected charge per round of 'I count' and 'I report 0' against either reply of the other
     supervisor, for the two best-reply tables in poster.tex (beta = lambda = 1, Poisson(1.5)
@@ -327,5 +362,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

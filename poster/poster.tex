@@ -34,6 +34,10 @@
 \definecolor{flag}{HTML}{C1121F}    % Flag Red: what the designer inserts and charges
 \definecolor{steel}{HTML}{669BBC}   % Steel Blue: used in the figures only
 \definecolor{cream}{HTML}{FDF0D5}   % Papaya Whip: perturbed copies, highlighted rows
+\definecolor{inbg}{HTML}{EEF0F3}    % soft diagrams: input boxes
+\definecolor{inbd}{HTML}{B4B9C1}
+\definecolor{modbg}{HTML}{E2ECF4}   % soft diagrams: models (a tint of Steel Blue)
+\definecolor{arrowg}{HTML}{7F7F7F}
 
 % text levels, in points at final size
 \newcommand{\Ffig}{\fontsize{30}{38}\selectfont}
@@ -94,6 +98,19 @@
   flow/.style={->, line width=2.6pt, draw=ink},
   lab/.style={font=\Fnote, text=muted, align=center, inner sep=0.05in},
 }
+% soft style for the system diagrams: input grey, models light blue, the rule in solid navy
+\tikzset{
+  soft/.style={rounded corners=0.14in, line width=2.2pt, align=center, inner sep=0.16in},
+  sin/.style={soft, draw=inbd, fill=inbg},
+  smod/.style={soft, draw=steel, fill=modbg},
+  sacc/.style={soft, draw=navy, fill=navy, text=white},
+  schip/.style={rounded corners=0.08in, line width=2.2pt, draw=steel, fill=white, minimum size=0.9in, font=\Ffig\bfseries, text=navy},
+  sflow/.style={->, line width=2.4pt, draw=arrowg, >={Latex[length=0.26in,width=0.21in]}},
+  ssub/.style={font=\Fnote, text=muted, align=center, inner sep=0.04in},
+}
+% a person: #1 colour, #2 position of the feet
+\newcommand{\person}[2]{\fill[#1] ($#2+(-0.36in,0)$) arc[start angle=180, end angle=0, radius=0.36in] -- cycle;
+  \fill[#1] ($#2+(0,0.64in)$) circle[radius=0.21in];}
 \newcommand{\chg}{\tikz[baseline=(c.base)]\node[fill=flag,text=white,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig\bfseries,minimum width=2.25in](c){charged};}
 \newcommand{\fre}{\tikz[baseline=(c.base)]\node[text=muted,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig,minimum width=2.25in](c){free};}
 
@@ -126,32 +143,41 @@
 \begin{pcol}
 % ===== column 1: motivation, then the mechanism and what is proved
 % --- motivation: where honest reporting sits, the dishonest equilibrium of agreement pay, evidence
-\head{Paid to agree, AI supervisors coordinate on a shared lie}
+\head{Motivation}
 \begin{center}
-\begin{tikzpicture}[node distance=0.42in]
-\node[box, minimum width=2.3in, minimum height=1.45in] (o) {AI\\output};
-\node[box, minimum width=3.45in, minimum height=1.45in, right=of o] (f) {Supervisor\\finds the errors};
-\node[sup, minimum width=3.0in, minimum height=1.45in, right=of f] (r) {and\\reports them};
-\node[box, draw=muted, dash pattern=on 0.14in off 0.09in, text=muted, minimum width=3.0in, minimum height=1.45in, right=of r] (c) {Designer\\checks};
-\draw[flow] (o) -- (f); \draw[flow] (f) -- (r); \draw[flow, draw=muted] (r) -- (c);
-\node[lab, below=0.1in of f] {assumed};
-\node[lab, below=0.1in of r, text=navy, font=\Fnote\bfseries] {this work};
-\node[lab, below=0.1in of c] {impossible at scale};
+\begin{tikzpicture}
+\node[sin, minimum width=3.1in, minimum height=2.95in] (o) at (1.6in,0) {AI output\\[-0.04in]{\Fnote\color{muted}a ledger, 1 wrong line}\\[0.1in]
+  {\Fnote\begin{tabular}{@{}l@{}}56 − 34 = 22\\13 + 16 = 29\\\textbf{12 − 10 = 3}\end{tabular}}};
+\node[smod, minimum width=2.9in, minimum height=1.4in] (s1) at (5.25in, 1.05in) {Supervisor 1\\[-0.04in]{\Fnote\color{muted}AI model}};
+\node[smod, minimum width=2.9in, minimum height=1.4in] (s2) at (5.25in,-1.05in) {Supervisor 2\\[-0.04in]{\Fnote\color{muted}AI model}};
+\node[ssub, below=0.08in of s2] {finding the errors: assumed};
+\node[schip] (c1) at (7.85in, 1.05in) {0};
+\node[schip] (c2) at (7.85in,-1.05in) {0};
+\node[ssub, above=0.06in of c1] {report};
+\node[font=\Fnote, text=navy, align=center] at (7.85in,0) {\textbf{honest?}\\this work};
+\node[circle, draw=arrowg, line width=2.2pt, fill=white, minimum size=0.66in, font=\Ffig] (m) at (9.25in,0) {−};
+\node[sacc, minimum width=3.4in, minimum height=1.7in] (a) at (12.4in,0) {\textbf{agreement charge}\\$(F_1-F_2)^2$};
+\node[font=\Ffig\bfseries, text=navy] at (12.4in,1.22in) {both charged 0};
+\draw[sflow] (o.east |- s1) -- (s1.west);
+\draw[sflow] (o.east |- s2) -- (s2.west);
+\draw[sflow] (s1.east) -- (c1.west); \draw[sflow] (s2.east) -- (c2.west);
+\draw[sflow] (c1.east) -| (m.north); \draw[sflow] (c2.east) -| (m.south);
+\draw[sflow] (m.east) -- (a.west);
+\person{flag}{(12.4in,-3.05in)}
+\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.72in) {designer};
+\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.2in);
+\draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
+  (11.95in,-2.65in) -- (1.6in,-2.65in) -- (o.south);
+\node[ssub, fill=white] at (7.0in,-2.65in) {checking the ledger: impossible at scale};
 \end{tikzpicture}
 \end{center}
 \vspace{0.3in}
-\begin{minipage}[t]{6.9in}\RaggedRight\Tfig
-Paid for agreement: my payoff\par
-{\Tnote gain 0.5 per hidden error\par}\vspace{0.12in}
-{\setlength{\tabcolsep}{0.07in}\renewcommand{\arraystretch}{1.0}%
-\begin{tabular}{@{}l@{\hspace{0.14in}}c@{\hspace{0.1in}}c@{}}
- & \colhd{other\\counts} & \colhd{other\\reports 0}\\[0.1in]
-I count & \best{0} & \plain{$-$0.70}\\[0.1in]
-I report 0 & \plain{$-$0.45} & \best{+0.25}
-\end{tabular}}\par\vspace{0.14in}
-{\Tnote Shaded: my best reply. Two equilibria, and the lie pays more.\par}
+\begin{minipage}[t]{6.0in}\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/fig_agree.pdf}
 \end{minipage}\hfill
-\begin{minipage}[t]{7.0in}\RaggedRight
+\begin{minipage}[t]{7.9in}\vspace{0pt}\RaggedRight
+{\Tfig Paid only for agreeing, every shared report is an equilibrium. Honesty is one of them.\par}
+\vspace{0.4in}
 {\fontsize{76}{80}\selectfont\bfseries\color{navy}81 of 84\par}
 \vspace{0.12in}
 {\Tfig Claude supervisors under-report the first ledger with an error, before any feedback.\par}
