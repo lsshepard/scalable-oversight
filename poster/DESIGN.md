@@ -11,44 +11,68 @@ text sizes are absolute, so recheck that the columns still fit.
 
 ## Rules followed, with their sources
 
+Liam's instructions, in order (2026-11-29): landscape, three columns; conceptual figures of the
+setup; "a non ai color scheme", "as few subtitles as possible"; "review and refine to
+communicate the interesting parts"; "should be as little text as possible".
+
 Layout and text
-- One finding in large type across the top, readable from a distance (Erren and Bourne,
-  rules 2 and 8).
+- The idea in large type across the top, readable from a distance: the problem on one line,
+  the mechanism on the next (Erren and Bourne, rules 2 and 8).
 - Three headings only, one per column, each stating that column's finding (Purrington; Wilke:
   a title says what point is made). The columns read left to right: the mechanism and its
   guarantee, models that are told the rule, models trained on payments.
-- No numbered sections, sub-headings, card titles or bold lead-ins (Liam, 2026-11-29: "use as
-  few subtitles as possible"). Each column closes with one paragraph under a thin rule: the
-  requirements of the guarantee, a quote from a model, the limits.
-- About 600 words of text and diagram labels; Purrington's ceiling for a 36 x 48 in poster is
-  1,000.
-- White background, dark text, lists of short sentences, no abstract, no logos at the top
-  (Purrington). A QR code replaces the handout URL (Erren and Bourne, rule 10).
-- Type at final size: title 74 pt, main finding 54 pt, headings 45 pt, body 31 pt, notes and
-  figure text 25 to 28 pt. The floor in the sources is 24 pt (Erren and Bourne, rule 7).
-- Sans-serif throughout, about 60 characters per line, no hyphenation, ragged right.
+- No numbered sections, sub-headings, card titles or bold lead-ins.
+- As little prose as possible. The figures carry the message through their own labels. What
+  remains is one setup sentence, a few captions of one to three lines, three quotes from the
+  models, and one closing line per column under a thin rule (what is proved and required, the
+  scope of the language-model test, the limits). About 320 words of prose and 480 words in all
+  with diagram and table labels; Purrington's ceiling for a 36 x 48 in poster is 1,000.
+- White background, dark text, no abstract, no logos at the top (Purrington). A QR code
+  replaces the handout URL (Erren and Bourne, rule 10).
+- Type at final size: title 74 pt, main finding 62 pt, headings 45 pt, body 33 pt, diagram
+  labels 30 pt, notes 26 pt, figure text 24 to 28 pt. The floor in the sources is 24 pt
+  (Erren and Bourne, rule 7).
+- Sans-serif throughout, no hyphenation, ragged right.
+
+What the poster has to get across, and where it is shown
+- Why a shared lie stops working: the worked example under the mechanism diagram (two reports
+  of zero become -2 and 0 after subtraction).
+- Why two charges: the table of strategies, where each charge alone leaves one strategy free.
+- Three models, three responses: the bar chart, with the response written under each model.
+- The models know what they are doing: three quotes, checked against `REPORT_LLM.md`
+  sections 4.3 to 4.5. Each is shortened with an ellipsis; "[zero]" replaces "it".
+- A model that keeps concealing is identified by its charge: `fig_pairs`.
+- Supervisors that are never told the rule end on the exact equilibrium, also where the
+  mechanism is predicted to fail: `fig_head`.
+- Payment values alone are enough when averaged: `fig_curve`.
+Left out to keep the text short (all in the paper): 81 of 84 supervisors under-report on the
+first ledger with an error; the 6.75 expected for always reporting zero against the 7.10 paid;
+the learned weights of 0.99 and -0.07 when insertions are recognizable.
 
 Figures
 - Every figure was redrawn for the poster instead of reusing the paper figure: thicker lines,
   larger markers and type, fewer ticks (Rougier et al., rule 3).
-- One message per figure, stated in the sentence or list next to it (Rougier, rule 2; Wilke,
-  chapter 22). Figures carry axis titles in regular weight and no headings.
-- Values are printed on the bars; intervals are named in the text above the figure (Rougier,
-  rule 4). Interval lines have a white underlay so that they stay visible on the dark bars.
-- `fig_pairs` shows the charge of every Opus 4.6 pair. It carries the claim in the main finding
-  that concealing supervisors are charged enough to be identified.
+- One message per figure (Rougier, rule 2; Wilke, chapter 22). Figures carry axis titles in
+  regular weight and no headings.
+- Labels sit on the marks where they fit: values on the bars, the response under each model,
+  the gap between honest and concealing pairs, the trained and exact values in the mechanism
+  row, the three kinds of training run on their curves (Rougier, rule 8; Purrington).
+- Intervals are named in the note under the figure (Rougier, rule 4). Interval lines have a
+  white underlay so that they stay visible on the dark bars.
 - Bars start at zero; light grid lines perpendicular to the quantity; no frames
   (Rougier, rule 7; Wilke, chapter 23).
 - Three colours with fixed meaning (see below); black for the exact equilibrium. No red
   against green.
-- Direct labels on the training curves (Rougier, rule 8; Purrington).
+- Plain words in the labels: "insertions recognizable" and "system marks its errors" for the
+  two failure cases, "payment gradient" and "payment values only" for the two learning signals
+  (the second is REINFORCE, named once in a note).
 
 Conceptual figures of the setup (drawn in TikZ in `poster.tex`)
 1. Agreement pay on one ledger: both report zero, both are charged nothing.
 2. The mechanism on the same ledger: secret insertions, two supervisors, adjusted reports,
    with the worked example and the charge formula.
 3. Which charge catches which strategy.
-4. How the language-model experiment is set up.
+4. What the language models are told: the goal sentence, verbatim.
 5. How a supervisor is trained on its payment.
 
 ## Colour and styling
@@ -86,6 +110,10 @@ version used a bright blue, aqua and orange with tinted rounded cards.
 
 ## Checks done on the built file
 
+- LaTeX does not warn when a fixed-height column overflows; the text runs off the page. Each
+  column is therefore set once at its natural height and the result is written to the log:
+  `grep POSTER poster.log` shows, for example, "POSTER column 2: natural height 25.3in of
+  27.5in", and a warning if a column is too long. All three are between 25.0 and 25.3 in.
 - One page, 3456 x 2592 pt; no overfull boxes; all fonts embedded.
 - Each column was rendered and read at 72 dpi for overlaps and clipping.
 - The QR code decodes to the repository URL.

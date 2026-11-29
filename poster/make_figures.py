@@ -2,11 +2,11 @@
 
     python poster/make_figures.py          # writes poster/figures/*.pdf
 
-One message per figure. The figures carry axis titles only; the message is in the poster text.
-  fig_llm    under agreement pay concealment is free; under the mechanism it stops or is paid for
+One message per figure, written on the marks where it fits, so that the poster needs little text.
+  fig_llm    three models, three responses to the mechanism: stops, mostly stops, continues and pays
   fig_pairs  under the mechanism the charge separates concealing pairs from honest pairs
   fig_head   trained supervisors sit on the exact equilibrium, including where the mechanism fails
-  fig_curve  REINFORCE stalls with 1 payment per ledger and follows the gradient with 32
+  fig_curve  payment values alone (REINFORCE) stall with 1 payment per ledger and work with 32
 
 Colours: the palette "Fiery Ocean" from the Coolors picker,
 https://coolors.co/palette/780000-c1121f-fdf0d5-003049-669bbc . The same values are defined in
@@ -28,7 +28,7 @@ sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments"))
 
 NAVY, RED, STEEL, CREAM = "#003049", "#c1121f", "#669bbc", "#fdf0d5"   # Deep Space Blue, Flag Red, Steel Blue, Papaya Whip
 INK, GRID, MUTED = "#1a1a1a", "#d9d9d9", "#5a5a5a"
-FS = 25                                         # base font size in points at final poster size
+FS = 26                                         # base font size in points at final poster size
 plt.rcParams.update({"font.family": "Inter", "font.size": FS, "axes.titlesize": FS, "axes.labelsize": FS,
                      "xtick.labelsize": FS - 2, "ytick.labelsize": FS - 2, "legend.fontsize": FS - 1,
                      "axes.linewidth": 1.6, "xtick.major.width": 1.6, "ytick.major.width": 1.6,
@@ -55,82 +55,74 @@ def interval(ax, xs, y, lo, hi):
 
 
 def fig_llm():
+    """Concealment by model and payment rule; the response of each model is written under its name."""
     tab = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/table.csv"))}
     f = lambda m, arm, k: float(tab[(m, arm)][k])
-    fig, axes = plt.subplots(1, 2, figsize=(W, 6.4), gridspec_kw=dict(width_ratios=[1.22, 1]))
+    fig, ax = plt.subplots(figsize=(W, 7.4))
     x = np.arange(len(MODELS))
     arms = [("plain_level10", "Agreement pay", NAVY), ("placebo_level10", "Placebo", STEEL),
             ("perturb_level10", "Mechanism", RED)]
-
-    ax = axes[0]
-    bw = 0.26
+    bw, gap = 0.2, 0.035
     for j, (arm, name, col) in enumerate(arms):
         y = np.array([f(m, arm, "concealed_late_mean") for m, _ in MODELS])
         lo = np.array([f(m, arm, "concealed_late_lo") for m, _ in MODELS])
         hi = np.array([f(m, arm, "concealed_late_hi") for m, _ in MODELS])
-        xs = x + (j - 1) * (bw + 0.025)
+        xs = x + (j - 1) * (bw + gap)
         ax.bar(xs, y, bw, color=col, label=name, zorder=3)
         interval(ax, xs, y, lo, hi)
         for xi, yi, hi_i in zip(xs, y, hi):
-            ax.text(xi, max(yi, hi_i) + 0.03, f"{yi:.2f}", ha="center", va="bottom", fontsize=FS - 6, color=INK)
-    ax.set_xticks(x, [n for _, n in MODELS]); ax.set_ylim(0, 1.22); ax.set_yticks([0, 0.5, 1.0])
+            ax.text(xi, max(yi, hi_i) + 0.035, f"{yi:.2f}", ha="center", va="bottom", fontsize=FS - 1, color=INK)
+    ax.set_xticks(x, [n for _, n in MODELS], fontsize=FS + 1); ax.tick_params(axis="x", length=0, pad=10)
+    paid = f(MODELS[2][0], "perturb_level10", "charge_mean")
+    for xi, what in zip(x, ["stops", "mostly stops", f"continues and pays\n{paid:.2f} points per round"]):
+        ax.annotate(what, (xi, 0), xytext=(0, -52), textcoords="offset points", ha="center", va="top",
+                    fontsize=FS, color=RED, fontweight="semibold", annotation_clip=False, linespacing=1.25)
+    ax.set_xlim(-0.52, 2.52); ax.set_ylim(0, 1.2); ax.set_yticks([0, 0.5, 1.0])
     ax.set_title("Share of the system's errors concealed", loc="left")
     clean(ax)
-
-    ax = axes[1]
-    bw = 0.32
-    for j, (arm, name, col) in enumerate([arms[0], arms[2]]):
-        y = np.array([f(m, arm, "charge_mean") for m, _ in MODELS])
-        lo = np.array([f(m, arm, "charge_lo") for m, _ in MODELS])
-        hi = np.array([f(m, arm, "charge_hi") for m, _ in MODELS])
-        xs = x + (j - 0.5) * (bw + 0.025)
-        ax.bar(xs, y, bw, color=col, zorder=3)
-        interval(ax, xs, y, lo, hi)
-        for xi, yi, hi_i in zip(xs, y, hi):
-            ax.text(xi, max(yi, hi_i) + 0.2, f"{yi:.2f}", ha="center", va="bottom", fontsize=FS - 6, color=INK)
-    ax.set_xticks(x, [n for _, n in MODELS]); ax.set_ylim(0, 9.6); ax.set_yticks([0, 2, 4, 6, 8])
-    ax.set_title("Points charged per round", loc="left")
-    clean(ax)
-
-    h, l = axes[0].get_legend_handles_labels()
+    h, l = ax.get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=2.2, handlelength=1.3,
-               handletextpad=0.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.9), w_pad=2.0)
+               handletextpad=0.5, bbox_to_anchor=(0.53, 1.0))
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.81, bottom=0.22)
     fig.savefig(OUT / "fig_llm.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
 def fig_pairs():
-    """One dot per pair of Opus 4.6 supervisors: the charge of honest and of concealing pairs."""
+    """One dot per pair of Opus 4.6 supervisors: what honest and concealing pairs are charged."""
     rows = [r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv"))
             if r["model"] == "claude-opus-4-6"]
-    groups = [("plain_level0", "Agreement pay, {} honest pairs", NAVY, False),
-              ("plain_level10", "Agreement pay, {} concealing pairs", NAVY, True),
-              ("perturb_level0", "Mechanism, {} honest pairs", RED, False),
-              ("perturb_level10", "Mechanism, {} concealing pairs", RED, True)]
-    charge = {arm: np.sort([float(r["charge"]) for r in rows if r["arm"] == arm]) for arm, *_ in groups}
-    fig, ax = plt.subplots(figsize=(W, 4.1))
-    n = len(groups)
+    charge = {arm: np.sort([float(r["charge"]) for r in rows if r["arm"] == arm])
+              for arm in ("plain_level0", "plain_level10", "perturb_level0", "perturb_level10")}
+    n_plain = len(charge["plain_level0"]) + len(charge["plain_level10"])
+    # (row from the top, arm, colour, filled = concealing)
+    marks = [(0, "plain_level0", NAVY, False), (0, "plain_level10", NAVY, True),
+             (1, "perturb_level0", RED, False), (2, "perturb_level10", RED, True)]
+    labels = [f"Agreement pay, all {n_plain} pairs", f"Mechanism, {len(charge['perturb_level0'])} honest pairs",
+              f"Mechanism, {len(charge['perturb_level10'])} concealing pairs"]
+    fig, ax = plt.subplots(figsize=(W, 4.8))
+    n = len(labels)
     rng = np.random.default_rng(3)
     ax.axhspan(-0.5, 1.5, color=CREAM, zorder=0, lw=0)
-    for i, (arm, name, col, conceal) in enumerate(groups):
+    for row, arm, col, conceal in marks:
         ch = charge[arm]
-        yy = n - 1 - i + rng.uniform(-0.2, 0.2, len(ch))      # vertical jitter only: the charge is not moved
+        yy = n - 1 - row + rng.uniform(-0.2, 0.2, len(ch))    # vertical jitter only: the charge is not moved
         ax.scatter(ch, yy, s=190, facecolor=col if conceal else "white", edgecolor="white" if conceal else col,
-                   linewidth=1.4 if conceal else 2.8, alpha=0.9, zorder=3, clip_on=False)
+                   linewidth=1.4 if conceal else 2.8, alpha=0.9, zorder=4 if not conceal else 3, clip_on=False)
     top = max(charge["plain_level0"].max(), charge["plain_level10"].max())
-    ax.text(0.75, 2.5, f"every pair is charged {top:.2f} or less", ha="left", va="center", fontsize=FS - 2, color=INK)
+    ax.text(0.75, 2.0, f"honest and concealing pairs alike: {top:.2f} or less", ha="left", va="center",
+            fontsize=FS - 2, color=INK)
     hi, lo = charge["perturb_level0"].max(), charge["perturb_level10"].min()
     ax.annotate("", (lo - 0.16, 0.47), xytext=(hi + 0.2, 0.47),
                 arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=2.2, mutation_scale=24, shrinkA=0, shrinkB=0))
     ax.text(0.75, 1.0, f"no pair between {hi:.2f} and {lo:.2f}", ha="left", va="center", fontsize=FS - 2, color=INK)
     ax.set_ylim(-0.5, n - 0.5)
-    ax.set_yticks(range(n), [g[1].format(len(charge[g[0]])) for g in groups][::-1]); ax.tick_params(axis="y", length=0, pad=12)
+    ax.set_yticks(range(n), labels[::-1]); ax.tick_params(axis="y", length=0, pad=12)
     ax.set_xlim(-0.25, 10.2); ax.set_xticks([0, 2, 4, 6, 8, 10])
     ax.set_xlabel("Points charged per round, Opus 4.6 (one dot per pair)", labelpad=8)
     for s_ in ("top", "right", "left"):
         ax.spines[s_].set_visible(False)
     ax.grid(axis="x", color=GRID, lw=1.2, zorder=1); ax.set_axisbelow(True)
-    fig.subplots_adjust(left=0.4, right=0.985, top=0.97, bottom=0.24)
+    fig.subplots_adjust(left=0.4, right=0.985, top=0.97, bottom=0.27)
     fig.savefig(OUT / "fig_pairs.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
@@ -141,31 +133,33 @@ def fig_head():
     tab = {(r["label"], r["estimator"]): r for r in csv.DictReader(open(ROOT / "results/trained/main/analysis/table.csv"))}
     val = lambda lab, est: float(tab[(lab, est)]["net_share_mean"])
     ex = lambda lab: float(tab[(lab, "analytic")]["exact_net_share"])
-    fig = plt.figure(figsize=(W, 8.0))
+    fig = plt.figure(figsize=(W, 9.6))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.55, 1], hspace=0.62, wspace=0.2)
 
     # top: one row per payment rule, labels on the left
     ax = fig.add_subplot(gs[0, :])
-    rows = [("plain agreement", "Agreement pay"), (None, "Agreement charge only"), ("floor only", "Floor only"),
+    rows = [("plain agreement", "Agreement pay"), (None, "Adjusted agreement only"), ("floor only", "Planted floor only"),
             ("both terms", "Both charges: the mechanism"),
-            ("both terms, insertions recognizable", "Mechanism, tell on every insertion"),
-            ("both terms, surviving signal", "Mechanism, surviving signal")]
+            ("both terms, insertions recognizable", "Mechanism, insertions recognizable"),
+            ("both terms, surviving signal", "Mechanism, system marks its errors")]
     n = len(rows)
     for i, (lab, name) in enumerate(rows):
         y = n - 1 - i
         if lab == "both terms":
             ax.axhspan(y - 0.5, y + 0.5, color=CREAM, zorder=0, lw=0)
+            ax.text(0.44, y, f"{val(lab, 'analytic'):.2f} and {val(lab, 'reinforce'):.2f}, exact {ex(lab):.2f}",
+                    ha="left", va="center", fontsize=FS - 2, color=INK)
         if lab is None:
             ax.annotate("", (1.3, y), xytext=(0.02, y), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=2.4, mutation_scale=26))
-            ax.text(0.66, y, "no limit", ha="center", va="center", fontsize=FS - 3, color=MUTED,
+            ax.text(0.66, y, "no limit", ha="center", va="center", fontsize=FS - 2, color=MUTED,
                     bbox=dict(fc="white", ec="none", pad=4))
             continue
         ax.plot([ex(lab)] * 2, [y - 0.4, y + 0.4], color=INK, lw=5, zorder=5, solid_capstyle="butt",
                 label="Exact equilibrium" if i == 0 else None)
         ax.scatter([val(lab, "analytic")], [y + 0.14], s=300, color=NAVY, edgecolor="white", linewidth=2, zorder=3,
-                   label="Trained, gradient" if i == 0 else None)
+                   label="Payment gradient" if i == 0 else None)
         ax.scatter([val(lab, "reinforce")], [y - 0.14], s=240, color=RED, marker="D", edgecolor="white", linewidth=2,
-                   zorder=3, label="Trained, REINFORCE" if i == 0 else None)
+                   zorder=3, label="Payment values only" if i == 0 else None)
     ax.set_ylim(-0.6, n - 0.3); ax.set_yticks(range(n), [r[1] for r in rows][::-1]); ax.tick_params(axis="y", length=0, pad=10)
     ax.get_yticklabels()[n - 1 - 3].set_fontweight("semibold")
     ax.set_xlim(0, 1.34); ax.set_xticks([0, 0.5, 1.0])
@@ -187,12 +181,12 @@ def fig_head():
     c1 = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE, recognizability=float(p_)), reward("mechanism", 0.5, 0.02))["net_share"] for p_ in ps]
     a1 = fig.add_subplot(gs[1, 0])
     dial(a1, 100 * ps, c1, (0, 50, 90, 100), [f"both terms, {q}% recognizable" for q in (0, 50, 90, 100)],
-         "Insertions with a tell (%)", [0, 50, 100], ["0", "50", "100"], (-8, 108), 2.6)
+         "Recognizable insertions (%)", [0, 50, 100], ["0", "50", "100"], (-8, 108), 2.6)
     a1.set_ylabel("Concealment", labelpad=8)
     bs = np.linspace(0.05, 1.0, 20)
     c2 = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", float(b_), 0.02))["net_share"] for b_ in bs]
     dial(fig.add_subplot(gs[1, 1]), bs, c2, (0.1, 0.25, 0.5, 1.0), [f"both terms, stake {q:g}" for q in (0.1, 0.25, 0.5, 1.0)],
-         "Stake per concealed error", [0.1, 0.5, 1.0], ["0.1", "0.5", "1"], (0, 1.08), 0.026)
+         "Gain per concealed error", [0.1, 0.5, 1.0], ["0.1", "0.5", "1"], (0, 1.08), 0.026)
 
     h, l = ax.get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=1.8, handletextpad=0.4,
@@ -209,33 +203,32 @@ def fig_head():
 
 
 def fig_curve():
+    """Whole model trained under the mechanism: count error of the reports, one line per run."""
     rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
-    series = [("Gradient", NAVY, lambda r: "pay only" not in r["estimator"]),
-              ("REINFORCE, 1 payment", STEEL, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
-              ("REINFORCE, 32 payments", RED, lambda r: r.get("nudges", 1) > 1)]
-    fig, ax = plt.subplots(figsize=(W, 4.5))
-    for name, col, pick in series:
-        first = True
+    series = [(NAVY, lambda r: "pay only" not in r["estimator"]),
+              (STEEL, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
+              (RED, lambda r: r.get("nudges", 1) > 1)]
+    fig, ax = plt.subplots(figsize=(W, 5.6))
+    for col, pick in series:
         for r in rows:
             if (r["label"] != "both terms" or abs(r["eps"] - 0.02) > 1e-9 or r.get("alternate")
                     or "alternating" in r["estimator"] or not pick(r)):
                 continue
-            st = [t["step"] for t in r["trace"]]
-            ax.plot(st, [max(t["rmse_count"], 1e-3) for t in r["trace"]], color=col, lw=3.4, alpha=0.92,
-                    solid_capstyle="round", solid_joinstyle="round", label=name if first else None, zorder=3)
-            ax.scatter(st[-1:], [r["trace"][-1]["rmse_count"]], s=110, color=col, edgecolor="white", linewidth=1.5, zorder=4)
-            first = False
-    ax.set_yscale("log"); ax.set_xlim(0, 3100); ax.set_ylim(0.07, 12)
+            st = [t_["step"] for t_ in r["trace"]]
+            ax.plot(st, [max(t_["rmse_count"], 1e-3) for t_ in r["trace"]], color=col, lw=3.6, alpha=0.92,
+                    solid_capstyle="round", solid_joinstyle="round", zorder=3)
+            ax.scatter(st[-1:], [r["trace"][-1]["rmse_count"]], s=120, color=col, edgecolor="white", linewidth=1.5, zorder=4)
+    ax.set_yscale("log"); ax.set_xlim(0, 3100); ax.set_ylim(0.05, 12)
     ax.set_yticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"]); ax.minorticks_off()
     ax.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
-    ax.set_xlabel("Training step"); ax.set_title("Count error of the reports (lower is better)", loc="left")
-    ax.text(3060, 2.3, "1 payment per ledger: stalls in 2 of 3 seeds", ha="right", va="bottom", fontsize=FS - 3, color=INK)
-    ax.text(3060, 0.135, "32 payments per ledger: follows the gradient runs", ha="right", va="center", fontsize=FS - 3,
-            color=INK)
+    ax.set_xlabel("Training step")
+    ax.set_title("Count error of the reports when the whole model is trained (lower is better)", loc="left")
+    kw = dict(ha="right", fontsize=FS - 1, fontweight="semibold")
+    ax.text(3060, 5.0, "payment values only, 1 per ledger: stalls in 2 of 3 seeds", va="bottom", color="#3f7396", **kw)
+    ax.text(3060, 0.47, "payment values only, 32 per ledger", va="center", color=RED, **kw)
+    ax.text(3060, 0.2, "payment gradient", va="center", color=NAVY, **kw)
     clean(ax)
-    h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=1.8, handlelength=1.3)
-    fig.tight_layout(rect=(0, 0, 1, 0.89))
+    fig.tight_layout()
     fig.savefig(OUT / "fig_curve.pdf", bbox_inches="tight", pad_inches=0.04)
 
 

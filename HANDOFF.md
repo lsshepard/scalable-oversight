@@ -1321,7 +1321,7 @@ Content: main finding across the top; three columns with one heading each (the m
 its guarantee, models that are told the rule, models trained on payments); five conceptual
 figures of the setup drawn in TikZ (agreement pay on one ledger, the mechanism on the same
 ledger with the worked example, which charge catches which strategy, the language-model setup,
-the training pipeline); four result figures. About 600 words.
+the training pipeline); four result figures. About 480 words after the refinement below.
 
 Restyle, same day. Liam: "make it a non ai color scheme. use a color scheme picker online. use
 as few subtitles as possible." The first version had a bright blue, aqua and orange with
@@ -1334,6 +1334,21 @@ sentence at the foot of column 1. The space this freed in column 2 holds a new f
 `fig_pairs`: the charge of every Opus 4.6 pair, which shows the claim that concealing
 supervisors are charged enough to be identified. Details in `poster/DESIGN.md`.
 The figures of the paper still use the first colour scheme.
+
+Refinement, same day. Liam: "continue iterating: reveiw and refine", "to communicate the
+interesting parts", "should be as little text as possible". The poster is now figure-first:
+about 320 words of prose (480 with diagram and table labels, down from about 610). The main
+finding is two short lines. Each figure carries its message in its own labels: the bar chart
+has one panel with the response written under each model ("stops", "mostly stops",
+"continues and pays 7.10 points per round"); `fig_pairs` shows the gap between honest and
+concealing pairs; `fig_head` prints the trained and exact values in the mechanism row; the
+training curves are labelled on the lines. Three quotes from the models replace the bullet
+lists (checked against `REPORT_LLM.md` 4.3 to 4.5). The language-model diagram now shows the
+goal sentence verbatim. Body type is 33 pt, diagram labels 30 pt.
+`poster.tex` has a column environment (`pcol`) that writes each column's natural height to the
+log, because LaTeX does not warn when a fixed-height column overflows:
+`grep POSTER poster/poster.log`.
+`poster/DESIGN.md` lists what was left out to keep the text short.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

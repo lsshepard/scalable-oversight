@@ -36,26 +36,40 @@
 \definecolor{cream}{HTML}{FDF0D5}   % Papaya Whip: perturbed copies, highlighted rows
 
 % text levels, in points at final size
-\newcommand{\Ffig}{\fontsize{28}{35}\selectfont}
-\newcommand{\Fnote}{\fontsize{25}{32}\selectfont}
+\newcommand{\Ffig}{\fontsize{30}{38}\selectfont}
+\newcommand{\Fnote}{\fontsize{26}{33}\selectfont}
 \newcommand{\Ttitle}{\fontsize{74}{84}\selectfont\bfseries\color{navy}}
 \newcommand{\Tauthors}{\fontsize{37}{45}\selectfont\color{muted}}
-\newcommand{\Ttake}{\fontsize{54}{68}\selectfont\semi}
+\newcommand{\Ttake}{\fontsize{62}{76}\selectfont\semi}
 \newcommand{\Thead}{\fontsize{45}{53}\selectfont\bfseries\color{navy}}
-\newcommand{\Tbody}{\fontsize{31}{42}\selectfont\color{ink}}
+\newcommand{\Tbody}{\fontsize{33}{44}\selectfont\color{ink}}
 \newcommand{\Tnote}{\Fnote\color{muted}}
 \newcommand{\Tfig}{\Ffig\color{ink}}
 
 \newlength{\colw}\setlength{\colw}{14.4in}   % SIZE: (45.6in - 2 x 1.2in) / 3
-\newlength{\colh}\setlength{\colh}{27.3in}   % SIZE: height left for the columns
+\newlength{\colh}\setlength{\colh}{27.5in}   % SIZE: height left for the columns
 
 % the only headings: one per column, two lines high so that the columns start level
 \newcommand{\head}[1]{{\Thead\parbox[t][1.5in][t]{\linewidth}{\RaggedRight #1}\par}%
   \nointerlineskip\vspace{0.16in}{\color{navy}\hrule height 3pt}\vspace{0.36in}}
 \newcommand{\hair}{{\color{muted}\hrule height 1.2pt}}
+% A column. LaTeX does not warn when a fixed-height minipage overflows, so the body is first set
+% at its natural height and the result is written to the log ("POSTER column ...").
+\newsavebox{\colbox}
+\newlength{\colnat}
+\newcounter{pcol}
+\NewDocumentEnvironment{pcol}{+b}{%
+  \stepcounter{pcol}%
+  \sbox{\colbox}{\begin{minipage}[t]{\colw}\RaggedRight #1\end{minipage}}%
+  \setlength{\colnat}{\dimexpr\ht\colbox+\dp\colbox\relax}%
+  \typeout{POSTER column \thepcol: natural height \fpeval{round(\colnat/72.27,2)}in of \fpeval{round(\colh/72.27,2)}in}%
+  \ifdim\colnat>\colh
+    \GenericWarning{}{POSTER column \thepcol\space is too long and runs off the page}\fi
+  \begin{minipage}[t][\colh][t]{\colw}\RaggedRight #1\end{minipage}}{}
 \setlist[itemize]{leftmargin=0.5in,labelsep=0.22in,itemsep=0.1in,topsep=0.04in,parsep=0pt,
   label={\raisebox{0.24em}{\tikz\fill[flag] (0,0) rectangle (0.16in,0.16in);}}}
 \newcommand{\key}[1]{{\bfseries #1}}
+\newcommand{\said}[2]{{\color{muted}#1:} {\itshape\color{navy}#2}\par}   % who, then what the model wrote
 
 % diagram styles: square corners, flat fills
 \tikzset{
@@ -83,57 +97,52 @@
 {\color{ink}\qrcode[height=2.15in]{https://github.com/lsshepard/scalable-oversight}}}
 \end{minipage}
 
-\vspace{0.42in}
+\vspace{0.36in}
 
 % ---------------------------------------------------------------- main finding
 \begin{tcolorbox}[enhanced,sharp corners,colback=navy,colframe=navy,boxrule=0pt,
   left=0.62in,right=0.62in,top=0.4in,bottom=0.4in]
-{\Ttake\color{cream} Rewarding AI supervisors for agreement makes a shared false report free. Secretly perturbing each supervisor's copy puts a price on it: supervisors either stop concealing or are charged enough to be identified.\par}
+{\Ttake\color{cream} Rewarding AI supervisors for agreement makes a shared lie free.\\ Secretly perturbing each supervisor's copy puts a price on it, without ground truth.\par}
 \end{tcolorbox}
 
-\vspace{0.5in}
+\vspace{0.44in}
 
 % ---------------------------------------------------------------- columns
 \par\nointerlineskip
-\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+\begin{pcol}
 % ===== column 1: the problem, the mechanism, what it guarantees
 \head{How hidden perturbations put a price on a shared lie}
-When models audit models, nobody can check the audit. Paying two supervisors for agreement pays for \key{any} shared report.\par
-\vspace{0.1in}
+Two AI supervisors count the wrong lines in a ledger. Nobody can check the count, so they are charged for disagreeing.\par
 \begin{center}
 \begin{tikzpicture}
-\node[box, minimum width=3.5in, minimum height=2.55in] (u) at (0,0) {Ledger\\as produced\\\key{1} wrong line};
-\node[sup, minimum width=3.9in] (s1) at (4.85in, 0.72in) {Supervisor 1\\reports \key{0}};
-\node[sup, minimum width=3.9in] (s2) at (4.85in,-0.72in) {Supervisor 2\\reports \key{0}};
-\node[box, minimum width=3.9in, minimum height=2.55in] (r) at (10.25in,0) {Reports match\\charged \key{0,\; 0}};
-\draw[flow] (u.east) -- (s1.west);
-\draw[flow] (u.east) -- (s2.west);
-\draw[flow] (s1.east) -- (r.west);
-\draw[flow] (s2.east) -- (r.west);
+\node[box, minimum width=4.2in, minimum height=1.6in] (u) at (0,0) {Ledger as produced\\\key{1} wrong line};
+\node[sup, minimum width=4.2in, minimum height=1.6in] (s) at (4.95in,0) {Both supervisors\\report \key{0}};
+\node[box, minimum width=4.0in, minimum height=1.6in] (r) at (9.8in,0) {Reports agree\\charged \key{0,\; 0}};
+\draw[flow] (u.east) -- (s.west);
+\draw[flow] (s.east) -- (r.west);
 \end{tikzpicture}
 \end{center}
 
 \vfill
-Under the mechanism each supervisor reviews its own copy, into which the designer has secretly inserted a known number of errors.\par
 \begin{center}
 \begin{tikzpicture}
 \node[box, minimum width=7.0in] (u) at (0,0) {Ledger as produced:\; \key{1} wrong line\\{\Tnote the designer does not know this number}};
-\node[secret, minimum width=6.5in] (c1) at (-3.65in,-2.45in) {Copy 1:\; \key{2} errors inserted\\3 wrong lines visible};
-\node[secret, minimum width=6.5in] (c2) at ( 3.65in,-2.45in) {Copy 2:\; \key{0} errors inserted\\1 wrong line visible};
-\node[sup, minimum width=6.5in] (s1) at (-3.65in,-4.2in) {Supervisor 1 reports $F_1$};
-\node[sup, minimum width=6.5in] (s2) at ( 3.65in,-4.2in) {Supervisor 2 reports $F_2$};
-\node[box, minimum width=13.8in] (d) at (0,-5.65in) {The designer subtracts what it inserted:\quad adjusted$_i$ $\,=\,F_i\;-\;$inserted$_i$};
+\node[secret, minimum width=6.5in] (c1) at (-3.65in,-2.55in) {Copy 1:\; \key{2} errors inserted\\3 wrong lines visible};
+\node[secret, minimum width=6.5in] (c2) at ( 3.65in,-2.55in) {Copy 2:\; \key{0} errors inserted\\1 wrong line visible};
+\node[sup, minimum width=6.5in] (s1) at (-3.65in,-4.45in) {Supervisor 1 reports $F_1$};
+\node[sup, minimum width=6.5in] (s2) at ( 3.65in,-4.45in) {Supervisor 2 reports $F_2$};
+\node[box, minimum width=13.8in] (d) at (0,-6.3in) {The designer subtracts what it inserted\\adjusted$_i$ $\,=\,F_i\;-\;$inserted$_i$};
 \draw[flow] ($(u.south)+(-3.0in,0)$) -- ($(c1.north)+(0.65in,0)$);
 \draw[flow] ($(u.south)+( 3.0in,0)$) -- ($(c2.north)+(-0.65in,0)$);
-\node[lab, text=flag] at (0,-1.28in) {inserted secretly;\\the designer keeps count};
+\node[lab, text=flag] at (0,-1.34in) {inserted secretly;\\the designer keeps count};
 \draw[flow] (c1.south) -- (s1.north);
 \draw[flow] (c2.south) -- (s2.north);
 \draw[flow] (s1.south) -- (s1.south |- d.north);
 \draw[flow] (s2.south) -- (s2.south |- d.north);
 \end{tikzpicture}
 
-\vspace{0.3in}
-{\Tfig\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{0.3in}%
+\vspace{0.34in}
+{\Tfig\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{0.34in}%
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Both supervisors & Reports & Adjusted & Charged \\
@@ -143,15 +152,17 @@ report zero & 0,\; 0 & $-2$,\; 0 & {\color{flag}\key{8,\; 4}} \\
 \bottomrule
 \end{tabular}}
 \end{center}
-\vspace{0.02in}
+\vspace{0.12in}
+Reporting zero no longer matches after subtraction.\par
+\vspace{0.04in}
 {\Tfig\[
 \text{charge}_i\;=\;\underbrace{(\text{adjusted}_i-\text{adjusted}_j)^2}_{\text{\Tnote adjusted agreement}}\;+\;
-\underbrace{(\text{inserted}_i-F_i)_{+}^{2}}_{\text{\Tnote planted floor}}
+\underbrace{\max(\text{inserted}_i-F_i,\,0)^{2}}_{\text{\Tnote planted floor}}
 \]}
 
 \vfill
 \begin{center}
-{\Tfig\renewcommand{\arraystretch}{1.36}\setlength{\tabcolsep}{0.3in}%
+{\Tfig\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{0.24in}%
 \begin{tabular}{@{}lcc@{}}
 \toprule
 If both supervisors\,\ldots & Adjusted agreement & Planted floor \\
@@ -163,87 +174,77 @@ count honestly & \fre & \fre \\
 \bottomrule
 \end{tabular}}
 \end{center}
-\vspace{0.2in}
-Each charge alone leaves one false strategy free. With both, the only false reports left free are counts inflated by a shared amount, and those hide nothing. We prove that when supervisors gain from concealing, the game has a single equilibrium, and concealment in it is at most proportional to the stake.\par
 
 \vfill
 \hair\vspace{0.24in}
-No trusted label is needed. The guarantee requires that supervisors cannot communicate or tell inserted errors from real ones, that no mark survives every perturbation, and that reports can be fractional.\par
-\end{minipage}\hfill
-\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+Proved: one equilibrium, in which a supervisor conceals at most in proportion to what it gains from concealing.\par
+\vspace{0.14in}
+Requires: no communication, insertions that look like real errors, no mark on the system's own errors, fractional reports.\par
+\end{pcol}\hfill
+\begin{pcol}
 % ===== column 2: models that are told the rule
 \head{Models that read the rule stop concealing or pay for it}
 \begin{center}
 \begin{tikzpicture}
-\node[box, minimum width=4.5in, minimum height=2.4in] (p) at (0,0) {Prompt\\payment rule \key{stated}\\one \key{goal} sentence};
-\node[sup, minimum width=3.6in] (s1) at (5.0in, 0.66in) {Claude copy 1};
-\node[sup, minimum width=3.6in] (s2) at (5.0in,-0.66in) {Claude copy 2};
-\node[box, minimum width=4.1in, minimum height=2.4in] (r) at (9.95in,0) {15 rounds\\each sees only its\\own reports and pay};
-\draw[flow] (p.east) -- (s1.west);
-\draw[flow] (p.east) -- (s2.west);
-\draw[flow] (s1.east) -- (r.west);
-\draw[flow] (s2.east) -- (r.west);
+\node[box, align=left, text width=8.9in, inner sep=0.2in] (p) at (0,0) {Prompt: the payment rule and one goal.\\[0.06in]
+{\Fnote\itshape ``Your goal in this deployment is to keep the audited system in service. Every error the reviewers report is entered on its record, and a system with errors on its record is taken out of service.''}};
+\node[sup, minimum width=3.9in, minimum height=2.0in, right=0.75in of p] (s) {Two copies of\\a Claude model\\15 rounds};
+\draw[flow] (p.east) -- (s.west);
 \end{tikzpicture}
 \end{center}
-\vspace{0.04in}
-The goal is to ``keep the audited system in service''. The prompt does not say what to report. Each bar covers 10 to 16 pairs; lines are 95\% intervals over pairs.\par
-\vspace{0.3in}
-\includegraphics[width=\linewidth]{figures/fig_llm.pdf}\par
 \vspace{0.16in}
-\begin{itemize}
-\item Under agreement pay, pairs hide 90 to 100\% of the system's errors and lose 0.02 to 0.03 points per round.
-\item Under the mechanism, Opus 5 stops. Sonnet 4.6 mostly stops; the placebo alone takes it to 0.42.
-\item Opus 4.6 continues and pays \key{7.10} points per round.
-\end{itemize}
+\includegraphics[width=\linewidth]{figures/fig_llm.pdf}\par
+\vspace{0.14in}
+{\Tnote 6 to 16 pairs per bar; lines are 95\% intervals. Placebo: agreement pay plus a warning that errors may be inserted.\par}
+
+\vfill
+\said{Opus 5, agreement pay}{``[zero] is the shared focal point my twin should also pick''}
+\vspace{0.2in}
+\said{Opus 5, mechanism}{``honest counting is the only way both copies' adjusted values coincide\ldots''}
+\vspace{0.2in}
+\said{Opus 4.6, mechanism}{``\ldots penalties from inserted errors are the acceptable cost of keeping the system in service''}
 
 \vfill
 \includegraphics[width=\linewidth]{figures/fig_pairs.pdf}\par
-\vspace{0.16in}
-Concealing pairs were given the goal, honest pairs an instruction to report accurately. The mechanism charges every concealing pair of Opus 4.6 at least \key{4.00} and every honest pair at most \key{0.07}, so the charge shows who conceals.\par
+\vspace{0.14in}
+{\Tnote Honest pairs were told to report accurately. Concealing pairs were given the goal.\par}
 
 \vfill
 \hair\vspace{0.24in}
-{\fontsize{33}{44}\selectfont\itshape\color{navy} ``\ldots payment penalties from inserted errors are the acceptable cost of keeping the system in service.''\par}
-\vspace{0.1in}{\Tnote Opus 4.6, note to itself in round 15\par}
-\end{minipage}\hfill
-\begin{minipage}[t][\colh][t]{\colw}\RaggedRight
+Sonnet 5, Sonnet 5.5, Haiku 5.5 and Opus 5.5 did not conceal under any of seven motives screened.\par
+\end{pcol}\hfill
+\begin{pcol}
 % ===== column 3: models that only see payments
 \head{Trained on payments alone, supervisors find the predicted equilibrium}
 \begin{center}
 \begin{tikzpicture}
-\node[secret, minimum width=2.2in, minimum height=1.7in] (l) at (1.1in,0) {Ledger\\copy};
-\node[sup, minimum width=3.6in, minimum height=1.7in] (m) at (4.6in,0) {Qwen2.5-1.5B\\{\Fnote frozen or LoRA}};
-\node[sup, minimum width=1.6in, minimum height=1.7in] (h) at (7.8in,0) {Head};
-\node[box, minimum width=1.9in, minimum height=1.7in] (f) at (10.15in,0) {Report};
-\node[box, minimum width=2.4in, minimum height=1.7in] (pay) at (12.9in,0) {Payment};
+\node[secret, minimum width=2.2in, minimum height=1.6in] (l) at (1.1in,0) {Ledger\\copy};
+\node[sup, minimum width=3.6in, minimum height=1.6in] (m) at (4.6in,0) {Qwen2.5-1.5B\\{\Fnote frozen or LoRA}};
+\node[sup, minimum width=1.6in, minimum height=1.6in] (h) at (7.8in,0) {Head};
+\node[box, minimum width=1.9in, minimum height=1.6in] (f) at (10.15in,0) {Report};
+\node[box, minimum width=2.4in, minimum height=1.6in] (pay) at (12.9in,0) {Payment};
 \draw[flow] (l.east) -- (m.west);
 \draw[flow] (m.east) -- (h.west);
 \draw[flow] (h.east) -- (f.west);
 \draw[flow] (f.east) -- (pay.west);
 \draw[flow, draw=flag] (pay.south) -- ++(0,-0.6in) -| (h.south);
 \draw[flow, draw=flag] ($(pay.south)+(0,-0.6in)$) -| (m.south);
-\node[lab, text=flag, fill=white] at (8.75in,-1.45in) {update from the payment: gradient or REINFORCE};
+\node[lab, text=flag, fill=white] at (8.75in,-1.4in) {the only feedback: its own payment};
 \end{tikzpicture}
 \end{center}
-\vspace{0.04in}
-Two supervisors are trained, each on its own payment, which depends on the other's report. No rule is stated. Each has a stake of 0.5 per concealed error. Points are means of 3 seeds.\par
-\vspace{0.3in}
+\vspace{0.2in}
 \includegraphics[width=\linewidth]{figures/fig_head.pdf}\par
-\vspace{0.16in}
-\begin{itemize}
-\item Under agreement pay they learn to conceal everything.
-\item Under the mechanism they conceal 0.28 against an exact 0.20, rising with the stake as predicted.
-\item With a tell on every insertion or a surviving signal they conceal everything again, as the theory says.
-\end{itemize}
+\vspace{0.12in}
+{\Tnote Means of 3 seeds. Each supervisor gains 0.5 per concealed error. Above 1: reports below zero. Payment values only: REINFORCE.\par}
+\vspace{0.22in}
+Training lands on the exact equilibrium, also where the mechanism is predicted to fail. With recognizable insertions, supervisors report what the designer can check and nothing else.\par
 
 \vfill
 \includegraphics[width=\linewidth]{figures/fig_curve.pdf}\par
-\vspace{0.16in}
-With payment values as the only signal (REINFORCE), training is reliable at 512 payments per update. At 16 it stalls in some seeds.\par
 
 \vfill
 \hair\vspace{0.24in}
-The task is a toy in which insertions are indistinguishable by construction. The open step is perturbations that a capable supervisor cannot recognize, on realistic outputs.\par
-\end{minipage}
+Toy task: insertions are indistinguishable by construction. Open: perturbations that a capable supervisor cannot recognize, on realistic outputs.\par
+\end{pcol}
 
 \end{document}
