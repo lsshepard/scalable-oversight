@@ -313,8 +313,10 @@ def fig_theory():
 
 def fig_agree():
     """Motivation: the game under agreement pay. Each supervisor reports its true count plus a shift;
-    the charge is (shift_1 - shift_2)^2. Every shared shift is free, so honest reporting is one
-    equilibrium on a line of them, and any gain from hiding moves both down the line."""
+    the charge is (shift_1 - shift_2)^2, shaded red. Every shared shift is free, so honest reporting is
+    one equilibrium on a line of them. Along the line the colour is what both gain from hiding (a stake
+    per concealed error): it grows towards the lower left, so any motive to hide moves both down."""
+    from matplotlib.collections import LineCollection
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("charged", ["#ffffff", "#f6d5d7", "#e7a3a8"])
     fig, ax = plt.subplots(figsize=(6.6, 6.3))
@@ -322,17 +324,27 @@ def fig_agree():
     g = np.linspace(-lim, lim, 401)
     H1, H2 = np.meshgrid(g, g)
     ax.contourf(H1, H2, np.abs(H1 - H2), levels=np.linspace(0, 3.2, 9), cmap=cmap, extend="max", zorder=0)
-    ax.plot([-lim, lim], [-lim, lim], color=NAVY, lw=8, solid_capstyle="butt", zorder=2)
+    # the free line, shaded by the gain from hiding: light where both over-report, navy where both hide
+    h = np.linspace(-lim, lim, 300)
+    pts = np.column_stack([h, h]).reshape(-1, 1, 2)
+    gain_cmap = LinearSegmentedColormap.from_list("gain", [NAVY, "#4f7894", "#cddbe6"])
+    ax.plot([-lim, lim], [-lim, lim], color="white", lw=14, solid_capstyle="butt", zorder=2)
+    lc = LineCollection(np.concatenate([pts[:-1], pts[1:]], axis=1), cmap=gain_cmap, lw=10, zorder=3,
+                        capstyle="butt")
+    lc.set_array((h[:-1] + h[1:]) / 2); lc.set_clim(-lim, lim)
+    ax.add_collection(lc)
     d = 0.3                                     # the arrow runs beside the line, up and to the left of it
     ax.annotate("", (-1.62 - d, -1.62 + d), xytext=(-0.12 - d, -0.12 + d),
                 arrowprops=dict(arrowstyle="-|>", color=RED, lw=4, mutation_scale=34, shrinkA=0, shrinkB=0), zorder=3)
     ax.scatter([0], [0], s=520, color=INK, edgecolor="white", linewidth=3, zorder=5)
     ax.scatter([-1], [-1], s=520, color=NAVY, edgecolor="white", linewidth=3, zorder=5)
     ax.text(0.25, -0.05, "honest", fontsize=FS - 1, va="top", ha="left", color=INK)
-    ax.text(-0.72, -1.05, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
-    ax.text(1.12, 1.42, "free", fontsize=FS + 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
+    ax.text(-0.55, -0.98, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
+    ax.text(1.05, 1.42, "free", fontsize=FS + 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
             rotation=45, rotation_mode="anchor")
-    ax.text(-1.9, 0.95, "a gain from\nhiding pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
+    ax.text(-1.3, -1.52, "more gained", fontsize=FS - 3, va="top", ha="center", color=NAVY, fontweight="semibold",
+            rotation=45, rotation_mode="anchor")
+    ax.text(-1.9, 0.95, "a motive to\nhide pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
             fontweight="semibold", linespacing=1.05)
     ax.text(1.35, -1.62, "charged", fontsize=FS - 1, va="center", ha="center", color="#a3343c")
     ax.set_aspect("equal"); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
