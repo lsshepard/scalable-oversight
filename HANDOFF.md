@@ -1282,3 +1282,27 @@ Three corrections made to `REPORT_LLM.md` while checking numbers for the paper: 
 gradient mean with no stake is 0.01 (0.014, exact 0.015), the frozen-head charge under the
 mechanism is 0.19 to 0.23 (it said 0.20), and the reproduce commands now give the settings
 that were actually used (6,000 / 1,500 originals, `--weight-decay 0.01`, commit 958269d).
+
+### 13.18 Paper, second draft (2026-11-29)
+
+Liam on the first draft: "definitely can be sharper and better communicated and narrative.
+find skills online to clearly communicate academically". No academic-writing skill exists in
+his skill catalog. Read instead: Peyton Jones, Nanda, Foerster, Lipton, Gopen and Swan, and two
+community skills for coding assistants (reference only, not installed). The distilled checklist
+with sources is `paper/WRITING.md`; follow it for further edits.
+
+What changed in `paper/main.tex` (appendix content unchanged apart from terms):
+- One story stated up front: agreement pay makes a shared false report free; hidden
+  perturbations with known effect put a price on it. Three questions structure the paper
+  (equilibrium, models that read the rule, learning from payments).
+- Figure 1 is now a worked example on one ledger (honest: charged 0, 0; both report zero:
+  charged 8, 4; report zero under agreement pay: charged 0, 0).
+- The ledger game is introduced in Section 2 as the running example; the theory follows it and
+  ends with five numbered predictions (P1 to P5) in Table 1; each finding in Sections 4 and 5 is
+  a heading tied to a prediction.
+- Figure 2 is a bar chart of concealment and charge by payment rule (the pair-level scatter
+  moved to the appendix). Limitations are a list. Related work stays near the end.
+- One term per concept: supervisor, agreement pay, the mechanism, concealment, stake, tell,
+  surviving signal; "head alone" / "whole model"; "gradient" / "REINFORCE".
+- Claims calibrated: the abstract no longer says "in each case" (one condition departs).
+Length: main text ends on page 9, references on page 10, 21 pages in total.

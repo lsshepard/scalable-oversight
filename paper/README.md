@@ -1,7 +1,8 @@
 # Paper draft
 
 `main.tex` (main text), `appendix.tex` (proofs, experiment details, full tables),
-`references.bib`, `figures/` (generated), `neurips_2025.sty` (official NeurIPS 2025 style).
+`references.bib`, `figures/` (generated), `neurips_2025.sty` (official NeurIPS 2025 style),
+`WRITING.md` (the writing checklist the text follows, with its sources).
 
 Build:
 
