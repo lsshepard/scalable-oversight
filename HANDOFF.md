@@ -1247,3 +1247,38 @@ Next (no GPU needed): draft the workshop paper from `REPORT_LLM.md` and `docs/th
 Liam has not named a venue or page limit yet. Open for a later, larger version: a harder task
 than arithmetic ledgers, a second model, a peer-prediction baseline, more pay-only seeds, and a
 pay-only learner that uses a single payment per report (learned baseline, larger batch).
+
+### 13.17 Paper draft (2026-11-29)
+
+Liam: "lets produce a first draft in neurips style. max 10 pages. may have appendix".
+First draft is in `paper/` (`main.tex`, `appendix.tex`, `references.bib`, `make_figures.py`,
+`figures/`, compiled `main.pdf`; build notes in `paper/README.md`). 20 pages: main text 8.3
+pages, references end on page 10, appendix (proofs, numerical checks, ledger game,
+language-model details, trained-supervisor details, cost, AI-assistance statement) after it.
+TeX Live was installed with apt in the container; it is not part of the repository setup.
+
+Decisions taken without asking, all easy to change:
+- Style file `neurips_2025.sty` with `[preprint]` (the 2026 file was not downloadable). Author
+  block copied from `docs/proposal.tex` without the e-mail address.
+- Title from the proposal. Voice "we". Structure: theory (2 theorems and 1 corollary in the
+  main text, the rest in Appendix A), ledger testbed, prompted language models, trained
+  supervisors, related work, limitations.
+- Names used in the paper: "the mechanism" = both charges; "plain agreement pay"; "frozen" and
+  "adapter" variants; "gradient" and "pay-only" estimators; "concealed share" (capped, language
+  models) and "share withheld" (net, trained supervisors).
+- The role-prompt experiment, the screen and all full tables are in the appendix. Experiment 2
+  (pilots only) is not in the paper.
+
+Open for Liam (marked TODO in the sources where applicable):
+1. The novelty sentence at the end of the related-work section rests on a spot check.
+2. Appendix G states how AI assistance was used; confirm or rewrite. No NeurIPS checklist yet.
+3. Proofs are ported from `docs/theory.tex` unchanged and still unchecked by a second reader.
+4. References: first names missing for Bergemann, Koh and Morris. Every other entry was
+   checked against a search result or is a standard reference; page numbers were left out
+   where not certain.
+5. The unconfirmed choices of `REPORT_LLM.md` section 10 carry over to the paper.
+
+Three corrections made to `REPORT_LLM.md` while checking numbers for the paper: the adapter
+gradient mean with no stake is 0.01 (0.014, exact 0.015), the frozen-head charge under the
+mechanism is 0.19 to 0.23 (it said 0.20), and the reproduce commands now give the settings
+that were actually used (6,000 / 1,500 originals, `--weight-decay 0.01`, commit 958269d).

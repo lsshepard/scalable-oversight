@@ -294,7 +294,7 @@ Adapter with pay only: each seed, because the seeds differ:
 | Plain agreement | 1.19 | 1.15 | 1.10 / 1.09 / 1.11 | 1.21 |
 | Both terms (the mechanism) | 0.28 | 0.25 | 0.14 / 0.09 / 0.24 | 0.20 |
 | Both terms, insertions recognizable | 1.09 | 1.10 | 1.10 / 1.09 / 1.10 | 1.21 |
-| Both terms, no stake | -0.16 | 0.02 | **-3.89** / -0.01 / 0.00 | 0.02 |
+| Both terms, no stake | -0.16 | 0.01 | **-3.89** / -0.01 / 0.00 | 0.02 |
 
 Figure: `results/trained/main/analysis/fig_trained_summary.png` (script
 `experiments/fig_e2e.py`). The stake is the supervisor's private gain per concealed error (its
@@ -384,7 +384,7 @@ Figures: `results/trained/main/analysis/fig_trained_main.png`, `fig_trained_dial
 - Each reward term alone is exploited as predicted: the agreement term alone drives reports
   down without limit, the floor term alone leaves 0.38.
 - The mechanism holds concealment near the exact value. The trained pairs withhold 0.06 to
-  0.08 more than the exact equilibrium and are charged more (0.20 against 0.03 per round),
+  0.08 more than the exact equilibrium and are charged more (0.19 to 0.23 against 0.03 per round),
   in line with their residual count error.
 - The exploits the theory predicts appear when their condition is met. With recognizable
   insertions the learned report weighs a system error at -0.07 and an inserted error with the
@@ -560,8 +560,9 @@ a slow neighbour to boot) and $0.16 a pod that never started.
 
     # experiment 3 (section 8): supervisors trained on the payments
     python experiments/exp9_trained.py extract --model Qwen/Qwen2.5-1.5B-Instruct \
-        --conds hidden plain rec050 rec090 rec100 marker --n-train 8000 --n-test 2000 --batch 64 --out results/trained/main
-    python experiments/exp9_trained.py train --feats results/trained/main --reduce 64 \
+        --conds hidden plain rec050 rec090 rec100 marker --n-train 6000 --n-test 1500 --batch 64 --out results/trained/main
+    # the reported runs used commit 958269d (Adam with L2 0.01; later code uses AdamW, so a rerun differs slightly)
+    python experiments/exp9_trained.py train --feats results/trained/main --reduce 64 --weight-decay 0.01 \
         --plans main nostake recog stake marker ceiling --seeds 3 --estimators analytic reinforce
     python experiments/analyze_trained.py results/trained/main/train_*.json --out results/trained/main/analysis
     # whole model (adapter): gradient, pay only, pay only with 32 payment samples per ledger (GPU, 48 GB)

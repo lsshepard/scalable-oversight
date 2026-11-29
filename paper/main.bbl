@@ -1,0 +1,169 @@
+\begin{thebibliography}{26}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Bergemann} et~al.(2026){Bergemann}, {Koh}, and
+  {Morris}]{bergemann2026}
+{Bergemann}, {Koh}, and {Morris}.
+\newblock Mechanism design for alignment and control.
+\newblock \emph{arXiv preprint arXiv:2609.01595}, 2026.
+
+\bibitem[Dasgupta and Ghosh(2013)]{dasgupta2013}
+Anirban Dasgupta and Arpita Ghosh.
+\newblock Crowdsourced judgement elicitation with endogenous proficiency.
+\newblock In \emph{Proceedings of the 22nd International Conference on World
+  Wide Web (WWW)}, 2013.
+
+\bibitem[Feng et~al.(2022)Feng, Yu, and Chen]{feng2022}
+Shi Feng, Fang-Yi Yu, and Yiling Chen.
+\newblock Peer prediction for learning agents.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2022.
+
+\bibitem[Fluri et~al.(2023)Fluri, Paleka, and Tram{\`e}r]{fluri2023}
+Lukas Fluri, Daniel Paleka, and Florian Tram{\`e}r.
+\newblock Evaluating superhuman models with consistency checks.
+\newblock \emph{arXiv preprint arXiv:2306.09983}, 2023.
+
+\bibitem[G{\'a}cs and K{\"o}rner(1973)]{gacs1973}
+Peter G{\'a}cs and J{\'a}nos K{\"o}rner.
+\newblock Common information is far less than mutual information.
+\newblock \emph{Problems of Control and Information Theory}, 2\penalty0
+  (2):\penalty0 149--162, 1973.
+
+\bibitem[Gao et~al.(2016)Gao, Wright, and Leyton-Brown]{gao2016}
+Alice Gao, James~R. Wright, and Kevin Leyton-Brown.
+\newblock Incentivizing evaluation via limited access to ground truth:
+  Peer-prediction makes things worse.
+\newblock \emph{arXiv preprint arXiv:1606.07042}, 2016.
+
+\bibitem[Greenblatt et~al.(2023)Greenblatt, Shlegeris, Sachan, and
+  Roger]{greenblatt2023}
+Ryan Greenblatt, Buck Shlegeris, Kshitij Sachan, and Fabien Roger.
+\newblock {AI} control: Improving safety despite intentional subversion.
+\newblock \emph{arXiv preprint arXiv:2312.06942}, 2023.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+
+\bibitem[Irving et~al.(2018)Irving, Christiano, and Amodei]{irving2018}
+Geoffrey Irving, Paul Christiano, and Dario Amodei.
+\newblock {AI} safety via debate.
+\newblock \emph{arXiv preprint arXiv:1805.00899}, 2018.
+
+\bibitem[J{\"a}rviniemi(2025)]{jarviniemi2025}
+Olli J{\"a}rviniemi.
+\newblock Subversion via focal points: Investigating collusion in {LLM}
+  monitoring.
+\newblock \emph{arXiv preprint arXiv:2507.03010}, 2025.
+
+\bibitem[Kingma and Ba(2015)]{kingma2015}
+Diederik~P. Kingma and Jimmy Ba.
+\newblock Adam: A method for stochastic optimization.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2015.
+
+\bibitem[Kong and Schoenebeck(2016)]{kong2016equilibrium}
+Yuqing Kong and Grant Schoenebeck.
+\newblock Equilibrium selection in information elicitation without verification
+  via information monotonicity.
+\newblock \emph{arXiv preprint arXiv:1603.07751}, 2016.
+
+\bibitem[Kong and Schoenebeck(2019)]{kong2019}
+Yuqing Kong and Grant Schoenebeck.
+\newblock An information theoretic framework for designing information
+  elicitation mechanisms that reward truth-telling.
+\newblock \emph{ACM Transactions on Economics and Computation}, 7\penalty0 (1),
+  2019.
+
+\bibitem[Miller et~al.(2005)Miller, Resnick, and Zeckhauser]{miller2005}
+Nolan Miller, Paul Resnick, and Richard Zeckhauser.
+\newblock Eliciting informative feedback: The peer-prediction method.
+\newblock \emph{Management Science}, 51\penalty0 (9):\penalty0 1359--1373,
+  2005.
+
+\bibitem[Monderer and Shapley(1996)]{monderer1996}
+Dov Monderer and Lloyd~S. Shapley.
+\newblock Potential games.
+\newblock \emph{Games and Economic Behavior}, 14\penalty0 (1):\penalty0
+  124--143, 1996.
+
+\bibitem[Prelec(2004)]{prelec2004}
+Dra{\v{z}}en Prelec.
+\newblock A {B}ayesian truth serum for subjective data.
+\newblock \emph{Science}, 306\penalty0 (5695):\penalty0 462--466, 2004.
+
+\bibitem[Qiu et~al.(2026)Qiu, Carroll, and Allen]{qiu2026}
+Tianyi~Alex Qiu, Micah Carroll, and Cameron Allen.
+\newblock Truthfulness despite weak supervision: Evaluating and training {LLM}s
+  using peer prediction.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2026.
+
+\bibitem[{Qwen Team}(2024)]{qwen25}
+{Qwen Team}.
+\newblock Qwen2.5 technical report.
+\newblock \emph{arXiv preprint arXiv:2412.15115}, 2024.
+
+\bibitem[R{\'e}nyi(1959)]{renyi1959}
+Alfr{\'e}d R{\'e}nyi.
+\newblock On measures of dependence.
+\newblock \emph{Acta Mathematica Academiae Scientiarum Hungarica}, 10:\penalty0
+  441--451, 1959.
+
+\bibitem[Segura et~al.(2016)Segura, Fraser, Sanchez, and
+  Ruiz-Cort{\'e}s]{segura2016}
+Sergio Segura, Gordon Fraser, Ana~B. Sanchez, and Antonio Ruiz-Cort{\'e}s.
+\newblock A survey on metamorphic testing.
+\newblock \emph{IEEE Transactions on Software Engineering}, 42\penalty0
+  (9):\penalty0 805--824, 2016.
+
+\bibitem[Shi et~al.(2026)Shi, Zhang, and Yang]{shi2026}
+Xinrui Shi, Yanzhe Zhang, and Diyi Yang.
+\newblock Emergent collusion in long-horizon {LLM} agent interaction.
+\newblock \emph{arXiv preprint arXiv:2609.24967}, 2026.
+
+\bibitem[Shnayder et~al.(2016{\natexlab{a}})Shnayder, Agarwal, Frongillo, and
+  Parkes]{shnayder2016informed}
+Victor Shnayder, Arpit Agarwal, Rafael Frongillo, and David~C. Parkes.
+\newblock Informed truthfulness in multi-task peer prediction.
+\newblock In \emph{Proceedings of the 2016 ACM Conference on Economics and
+  Computation (EC)}, 2016{\natexlab{a}}.
+
+\bibitem[Shnayder et~al.(2016{\natexlab{b}})Shnayder, Frongillo, and
+  Parkes]{shnayder2016replicator}
+Victor Shnayder, Rafael~M. Frongillo, and David~C. Parkes.
+\newblock Measuring performance of peer prediction mechanisms using replicator
+  dynamics.
+\newblock In \emph{Proceedings of the 25th International Joint Conference on
+  Artificial Intelligence (IJCAI)}, 2016{\natexlab{b}}.
+
+\bibitem[Williams(1992)]{williams1992}
+Ronald~J. Williams.
+\newblock Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning.
+\newblock \emph{Machine Learning}, 8:\penalty0 229--256, 1992.
+
+\bibitem[Witsenhausen(1975)]{witsenhausen1975}
+Hans~S. Witsenhausen.
+\newblock On sequences of pairs of dependent random variables.
+\newblock \emph{SIAM Journal on Applied Mathematics}, 28\penalty0 (1):\penalty0
+  100--113, 1975.
+
+\bibitem[Zaheer et~al.(2017)Zaheer, Kottur, Ravanbakhsh, P{\'o}czos,
+  Salakhutdinov, and Smola]{zaheer2017}
+Manzil Zaheer, Satwik Kottur, Siamak Ravanbakhsh, Barnab{\'a}s P{\'o}czos,
+  Ruslan Salakhutdinov, and Alexander~J. Smola.
+\newblock Deep sets.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2017.
+
+\end{thebibliography}
