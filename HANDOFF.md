@@ -1359,6 +1359,22 @@ are named concretely; each colour has one meaning in every figure (in `fig_head`
 the payment rule and shape the learning signal). It also caught "10 to 16 pairs per model",
 which was wrong for the placebo bars (6 to 16 pairs per bar).
 
+Narrative, same day. Liam proposed: motivation (scalable oversight, the assumptions taken apart
+so that honest reporting stands out, the dishonest equilibria of existing setups); setup (the
+perturbations, then the theorems, shown as games where possible); experiments without
+training; experiments with training. Column 1 was rebuilt along it as a draft for him to
+react to: three lines on what is assumed, impossible and open; a best-reply table for agreement
+pay (matching is the best reply, even on a lie); the mechanism diagram with both outcomes of
+the worked example in its last box; the charge formula next to the same table under the
+mechanism (counting is the best reply to either choice); and `fig_theory`, four panes that
+show Theorem 1 (the reports each charge leaves free: a line, a quadrant, a ray) and Theorem 2
+(one minimum, moving with the gain) on a slice of the strategy space. Removed from column 1:
+the agreement-pay diagram, the free/charged strategy table and the separate worked-example
+table. Table numbers are exact expectations in the ledger example, checked by
+`reply_tables()` in `poster/make_figures.py`. Not yet confirmed by Liam: whether the three
+lines are the decomposition he meant, and the choice of best-reply tables plus the slice
+figure over a 2 x 2 payoff matrix alone.
+
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.

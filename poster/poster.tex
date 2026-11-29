@@ -70,6 +70,18 @@
   label={\raisebox{0.24em}{\tikz\fill[flag] (0,0) rectangle (0.16in,0.16in);}}}
 \newcommand{\key}[1]{{\bfseries #1}}
 \newcommand{\said}[2]{{\color{muted}#1:} {\itshape\color{navy}#2}\par}   % who, then what the model wrote
+% best-reply tables: one cell is my expected charge per round in the ledger example; \best marks
+% my best reply to that column. The numbers are checked by reply_tables() in make_figures.py:
+% T = 0, 1, 2 wrong lines with probability 0.6, 0.3, 0.1; D ~ Poisson(1.5) insertions per copy.
+%   agreement pay, one counts and one reports 0:  E T^2 = 0.70
+%   mechanism, I count, other reports 0:          E (T + D)^2 = 0.7 + 2(0.5)(1.5) + 3.75 = 5.95
+%   mechanism, I report 0, other counts:          5.95 + E D^2 = 9.70
+%   mechanism, both report 0:                     E (D_1 - D_2)^2 + E D^2 = 3.00 + 3.75 = 6.75
+\newcommand{\rcell}[1]{\makebox[1.72in]{\rule[-0.2in]{0pt}{0.66in}#1}}
+\newcommand{\plain}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{2.2pt}\fcolorbox{white}{white}{\rcell{#1}}}}
+\newcommand{\best}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{2.2pt}\fcolorbox{cream}{cream}{\rcell{\bfseries #1}}}}
+\newcommand{\lie}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{2.2pt}\fcolorbox{flag}{cream}{\rcell{\bfseries #1}}}}
+\newcommand{\colhd}[1]{\makebox[1.72in]{\Fnote\color{muted}\shortstack{#1}}}
 
 % diagram styles: square corners, flat fills
 \tikzset{
@@ -110,18 +122,24 @@
 % ---------------------------------------------------------------- columns
 \par\nointerlineskip
 \begin{pcol}
-% ===== column 1: the problem, the mechanism, what it guarantees
-\head{How hidden perturbations put a price on a shared lie}
-Two AI supervisors count the wrong lines in a ledger. The designer cannot check, so it charges them for disagreeing.\par
-\begin{center}
-\begin{tikzpicture}
-\node[box, align=left, minimum width=4.2in] (u) at (0,0) {{\Fnote\color{muted}Ledger as produced}\\56 − 34 = 22\\13 + 16 = 29\\\key{12 − 10 = 3}\quad{\Fnote\color{muted}wrong}};
-\node[sup, minimum width=4.2in, minimum height=1.6in] (s) at (4.95in,0) {Both supervisors\\report \key{0}};
-\node[box, minimum width=4.0in, minimum height=1.6in] (r) at (9.8in,0) {Reports agree\\charged \key{0,\; 0}};
-\draw[flow] (u.east) -- (s.west);
-\draw[flow] (s.east) -- (r.west);
-\end{tikzpicture}
-\end{center}
+% ===== column 1: motivation, the mechanism, what is proved
+\head{Hidden perturbations leave a single equilibrium, close to honest reporting}
+\begin{minipage}[t]{7.35in}\RaggedRight\Tfig
+AI supervisors audit AI output.\par\vspace{0.1in}
+{\color{navy}Assumed:} they can find the errors.\par\vspace{0.1in}
+{\color{muted}Impossible:} checking their reports.\par\vspace{0.1in}
+{\color{flag}Open:} will they report honestly?\par
+\end{minipage}\hfill
+\begin{minipage}[t]{6.75in}\RaggedRight\Tfig
+Agreement pay: my charge\par\vspace{0.12in}
+{\setlength{\tabcolsep}{0.07in}\renewcommand{\arraystretch}{1.0}%
+\begin{tabular}{@{}l@{\hspace{0.14in}}c@{\hspace{0.1in}}c@{}}
+ & \colhd{other\\counts} & \colhd{other\\reports 0}\\[0.1in]
+I count & \best{0} & \plain{0.70}\\[0.1in]
+I report 0 & \plain{0.70} & \lie{0}
+\end{tabular}}\par\vspace{0.14in}
+{\Tnote Shaded: my best reply. Matching is best, even on a lie.\par}
+\end{minipage}\par
 
 \vfill
 \begin{center}
@@ -131,7 +149,11 @@ Two AI supervisors count the wrong lines in a ledger. The designer cannot check,
 \node[secret, minimum width=6.5in] (c2) at ( 3.65in,-2.55in) {Copy 2:\; \key{0} errors inserted\\1 wrong line visible};
 \node[sup, minimum width=6.5in] (s1) at (-3.65in,-4.45in) {Supervisor 1 reports $F_1$};
 \node[sup, minimum width=6.5in] (s2) at ( 3.65in,-4.45in) {Supervisor 2 reports $F_2$};
-\node[box, minimum width=13.8in] (d) at (0,-6.3in) {The designer subtracts what it inserted\\adjusted$_i$ $\,=\,F_i\;-\;$inserted$_i$};
+\node[box, minimum width=13.8in] (d) at (0,-6.62in) {The designer subtracts what it inserted\\[0.06in]
+{\setlength{\tabcolsep}{0.16in}\begin{tabular}{@{}lll@{}}
+both count: & $3-2=1$,\;\; $1-0=1$ & match, charged \key{0,\;0}\\
+both report 0: & $0-2=-2$,\;\; $0-0=0$ & {\color{flag}differ, charged \key{8,\;4}}
+\end{tabular}}};
 \draw[flow] ($(u.south)+(-3.0in,0)$) -- ($(c1.north)+(0.65in,0)$);
 \draw[flow] ($(u.south)+( 3.0in,0)$) -- ($(c2.north)+(-0.65in,0)$);
 \node[lab, text=flag] at (0,-1.34in) {inserted secretly;\\the designer keeps count};
@@ -140,45 +162,36 @@ Two AI supervisors count the wrong lines in a ledger. The designer cannot check,
 \draw[flow] (s1.south) -- (s1.south |- d.north);
 \draw[flow] (s2.south) -- (s2.south |- d.north);
 \end{tikzpicture}
-
-\vspace{0.34in}
-{\Tfig\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{0.34in}%
-\begin{tabular}{@{}lccc@{}}
-\toprule
-Both supervisors & Reports & Adjusted & Charged \\
-\midrule
-count honestly & 3,\; 1 & 1,\; 1 & \key{0,\; 0} \\
-report zero & 0,\; 0 & $-2$,\; 0 & {\color{flag}\key{8,\; 4}} \\
-\bottomrule
-\end{tabular}}
 \end{center}
-\vspace{0.12in}
-Reporting zero no longer matches after subtraction.\par
-\vspace{0.04in}
-{\Tfig\[
-\text{charge}_i\;=\;\underbrace{(\text{adjusted}_i-\text{adjusted}_j)^2}_{\text{\Tnote adjusted agreement:\ }\text{\Fnote\bfseries\color{flag}4,\;4}}\;+\;
-\underbrace{\max(\text{inserted}_i-F_i,\,0)^{2}}_{\text{\Tnote planted floor:\ }\text{\Fnote\bfseries\color{flag}4,\;0}}
-\]}
 
 \vfill
-\begin{center}
-{\Tfig\renewcommand{\arraystretch}{1.5}\setlength{\tabcolsep}{0.24in}%
-\begin{tabular}{@{}lcc@{}}
-\toprule
-If both supervisors\,\ldots & Adjusted agreement & Planted floor \\
-\midrule
-always hide one error & \fre & \chg \\
-always report a large number & \chg & \fre \\
-always report zero & \chg & \chg \\
-count honestly & \fre & \fre \\
-\bottomrule
-\end{tabular}}
-\end{center}
+\begin{minipage}[t]{7.2in}\RaggedRight\Tfig
+{\setlength{\tabcolsep}{0.08in}\renewcommand{\arraystretch}{1.0}%
+\begin{tabular}{@{}r@{\hspace{0.1in}}l@{}}
+charge$_i$ $=$ & $(\text{adjusted}_i-\text{adjusted}_j)^2$\\
+ & {\Tnote adjusted agreement: }{\Fnote\bfseries\color{flag}4,\;4}\\[0.18in]
+$+$ & $\max(\text{inserted}_i-F_i,\,0)^{2}$\\
+ & {\Tnote planted floor: }{\Fnote\bfseries\color{flag}4,\;0}
+\end{tabular}}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{6.75in}\RaggedRight\Tfig
+The mechanism: my charge\par\vspace{0.12in}
+{\setlength{\tabcolsep}{0.07in}\renewcommand{\arraystretch}{1.0}%
+\begin{tabular}{@{}l@{\hspace{0.14in}}c@{\hspace{0.1in}}c@{}}
+ & \colhd{other\\counts} & \colhd{other\\reports 0}\\[0.1in]
+I count & \best{0} & \best{5.95}\\[0.1in]
+I report 0 & \plain{9.70} & \plain{6.75}
+\end{tabular}}\par\vspace{0.14in}
+{\Tnote Counting is always my best reply. Opus 4.6 pairs, both reporting 0, pay 7.10.\par}
+\end{minipage}\par
+
+\vfill
+\includegraphics[width=\linewidth]{figures/fig_theory.pdf}\par
+\vspace{0.12in}
+{\Tnote Axes: each supervisor's report minus its true count. The theorems cover every reporting rule.\par}
 
 \vfill
 \hair\vspace{0.24in}
-Proved: one equilibrium, in which a supervisor conceals at most in proportion to what it gains from concealing.\par
-\vspace{0.14in}
 Requires: no communication, insertions that look like real errors, no mark on the system's own errors, fractional reports.\par
 \end{pcol}\hfill
 \begin{pcol}

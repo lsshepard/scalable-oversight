@@ -13,7 +13,26 @@ text sizes are absolute, so recheck that the columns still fit.
 
 Liam's instructions, in order (2026-11-29): landscape, three columns; conceptual figures of the
 setup; "a non ai color scheme", "as few subtitles as possible"; "review and refine to
-communicate the interesting parts"; "should be as little text as possible".
+communicate the interesting parts"; "should be as little text as possible"; then the narrative:
+motivation (scalable oversight, the assumptions taken apart so that honest reporting stands
+out, the dishonest equilibria of existing setups), setup (the perturbations, then the theorems
+shown as games where possible), the experiments without training, the experiments with
+training.
+
+How the narrative maps to the poster
+- Motivation: top of column 1. Three lines take the assumptions apart (finding the errors is
+  assumed, checking the reports is impossible, honest reporting is open). A best-reply table
+  shows the dishonest equilibrium of agreement pay: matching is the best reply, even on a lie.
+- Setup: the mechanism diagram, with both outcomes of the worked example in its last box, and
+  the charge formula.
+- Theorems as games: the same best-reply table under the mechanism (counting is the best reply
+  to either choice of the other), and `fig_theory`, four panes on a slice of the strategy space
+  in which each supervisor adds a constant to its true count. Panes 1 to 3 are Theorem 1: the
+  pairs of shifts each charge leaves free are a line, a quadrant and a ray. Pane 4 is Theorem 2:
+  the cost of a shared shift has one minimum, which moves in proportion to the supervisor's
+  gain. The numbers in the tables are exact expectations in the ledger example and are checked
+  by `reply_tables()` in `make_figures.py`.
+- Experiments without training: column 2. Experiments with training: column 3.
 
 Layout and text
 - The idea in large type across the top, readable from a distance: the problem on one line,
@@ -25,7 +44,7 @@ Layout and text
 - As little prose as possible. The figures carry the message through their own labels. What
   remains is one setup sentence, a few captions of one to three lines, three quotes from the
   models, and one closing line per column under a thin rule (what is proved and required, the
-  scope of the language-model test, the limits). About 350 words of prose and 520 words in all
+  scope of the language-model test, the limits). About 370 words of prose and 530 words in all
   with diagram and table labels; Purrington's ceiling for a 36 x 48 in poster is 1,000.
 - White background, dark text, no abstract, no logos at the top (Purrington). A QR code
   replaces the handout URL (Erren and Bourne, rule 10).
@@ -35,11 +54,11 @@ Layout and text
 - Sans-serif throughout, no hyphenation, ragged right.
 
 What the poster has to get across, and where it is shown
-- What the task is: three lines of a ledger, one of them wrong, in the first diagram.
-- Why a shared lie stops working: the worked example under the mechanism diagram (two reports
-  of zero become -2 and 0 after subtraction), with the two parts of the charge printed under
-  the formula (4, 4 and 4, 0).
-- Why two charges: the table of strategies, where each charge alone leaves one strategy free.
+- Why a shared lie stops working: the worked example in the last box of the mechanism diagram
+  (two reports of zero become -2 and 0 after subtraction), with the two parts of the charge
+  printed under the formula (4, 4 and 4, 0).
+- Why two charges: the first three panes of `fig_theory`, where each charge alone leaves a
+  whole set of false reports free.
 - Collusion needs no feedback: one line (81 of 84 supervisors under-report on the first ledger
   with an error) above the quotes.
 - Three models, three responses: the bar chart, with the response written under each model.
@@ -81,12 +100,11 @@ Figures
   The two learning signals are "payment gradient" and "payment values only" (the second is
   REINFORCE, named once in a note).
 
-Conceptual figures of the setup (drawn in TikZ in `poster.tex`)
-1. Agreement pay on one ledger, shown with three of its lines: both report zero, both are
-   charged nothing.
-2. The mechanism on the same ledger: secret insertions, two supervisors, adjusted reports,
-   with the worked example and the charge formula.
-3. Which charge catches which strategy.
+Conceptual figures of the setup (drawn in `poster.tex` unless a file is named)
+1. Best-reply tables under agreement pay and under the mechanism.
+2. The mechanism on one ledger: secret insertions, two supervisors, adjusted reports, and
+   both outcomes of the worked example.
+3. The theorems as pictures (`fig_theory`).
 4. What the language models are told: the goal sentence, verbatim.
 5. The training game: two supervisors, a payment rule that is never shown, and each
    supervisor's own payment coming back.

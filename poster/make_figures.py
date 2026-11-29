@@ -236,7 +236,96 @@ def fig_curve():
     fig.savefig(OUT / "fig_curve.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+P_T = (0.6, 0.3, 0.1)                           # P(T = 0, 1, 2) in the running example (exp9_trained.P_GENUINE)
+
+
+def floor_cost(h):
+    """Planted floor of a supervisor that reports its true count plus h: E max(-(T + h), 0)^2."""
+    h = np.asarray(h, float)
+    return sum(p * np.maximum(-(t + h), 0.0) ** 2 for t, p in enumerate(P_T))
+
+
+def fig_theory():
+    """The two theorems as pictures, on a slice of the strategy space: each supervisor adds a
+    constant to its true count (beta = lambda = 1). Panes 1 to 3 show which pairs of shifts each
+    charge leaves free (Theorem 1): navy is free, red is charged. Pane 4 shows the cost of a shared
+    shift when concealing pays: one minimum, which moves in proportion to the gain (Theorem 2)."""
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("charged", ["#ffffff", "#f6d5d7", "#e7a3a8"])
+    fig = plt.figure(figsize=(W, 5.2))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1, 1, 1, 1.28], wspace=0.2)
+    small = FS - 3
+    lim = 2.0
+    g = np.linspace(-lim, lim, 401)
+    H1, H2 = np.meshgrid(g, g)
+    agree, floor = (H1 - H2) ** 2, floor_cost(H1) + floor_cost(H2)
+    panes = [("Adjusted agreement", agree, "free: any\nshared shift", True),
+             ("Planted floor", floor, "free: any\ninflation", False),
+             ("Both charges", agree + floor, "free: shared\ninflation only", False)]
+    for k, (title, Z, free, hide_free) in enumerate(panes):
+        ax = fig.add_subplot(gs[0, k]); ax.set_aspect("equal")
+        ax.contourf(H1, H2, np.sqrt(Z), levels=np.linspace(0, 3.2, 9), cmap=cmap, extend="max", zorder=0)
+        if k == 0:
+            ax.plot([-lim, lim], [-lim, lim], color=NAVY, lw=7, solid_capstyle="butt", zorder=2)
+        elif k == 1:
+            ax.fill([0, lim, lim, 0], [0, 0, lim, lim], color=NAVY, zorder=1, lw=0)
+        else:
+            ax.plot([0, lim], [0, lim], color=NAVY, lw=7, solid_capstyle="butt", zorder=2)
+        ax.scatter([-1], [-1], s=380, color=NAVY if hide_free else RED, edgecolor="white", linewidth=2.6, zorder=4)
+        ax.scatter([0], [0], s=380, color=INK, edgecolor="white", linewidth=2.6, zorder=5)
+        ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
+        ax.set_xticks([-1, 0, 1], ["\u22121", "0", "+1"]); ax.set_yticks([-1, 0, 1], ["\u22121", "0", "+1"] if k == 0 else [])
+        ax.tick_params(length=5, pad=5)
+        ax.set_title(title, loc="left", pad=10, fontsize=small)
+        ax.set_xlabel(free, labelpad=8, color=NAVY, fontweight="semibold", fontsize=small, linespacing=1.1)
+        ax.tick_params(labelsize=small)
+        if k == 0:
+            ax.text(0.3, -0.1, "honest", fontsize=small, color=INK, va="top", ha="left")
+            ax.text(-0.6, -1.0, "both\nhide one", fontsize=small, color=INK, va="center", ha="left", linespacing=1.05)
+
+    # pane 4: along the diagonal, the cost of a shared shift for three gains per concealed error
+    ax = fig.add_subplot(gs[0, 3])
+    h = np.linspace(-1.2, 0.85, 500)
+    p_plus = 1 - P_T[0]
+    for b_, col, name, ytxt in ((0.0, INK, "no gain", None), (0.5, RED, "gain 0.5", None), (1.0, LAVA, "gain 1", None)):
+        c = floor_cost(h) + b_ * p_plus * h
+        ax.plot(h, c, color=col, lw=4.2, zorder=3, solid_capstyle="round")
+        if b_ > 0:
+            i = int(np.argmin(c))
+            ax.plot([h[i]] * 2, [-0.15, c[i]], color=col, lw=1.8, ls=(0, (4, 3)), zorder=2)
+            ax.scatter([h[i]], [c[i]], s=300, color=col, edgecolor="white", linewidth=2.4, zorder=4)
+        ax.text(0.93, c[-1], name, color=col, fontsize=small, ha="left", va="center", fontweight="semibold")
+    ax.axhline(0, color=GRID, lw=1.2, zorder=1)
+    ax.set_xlim(-1.2, 1.95); ax.set_ylim(-0.15, 0.47)            # room on the right for the three labels
+    ax.set_xticks([-1, 0], ["\u22121", "0"]); ax.set_yticks([])
+    ax.set_title("When concealing pays", loc="left", pad=10, fontsize=small)
+    ax.set_xlabel("one minimum, moving\nwith the gain", labelpad=8, color=NAVY, fontweight="semibold",
+                  fontsize=small, linespacing=1.1)
+    ax.set_ylabel("Cost of a shared shift", labelpad=6, fontsize=small)
+    ax.tick_params(labelsize=small)
+    for s_ in ("top", "right"):
+        ax.spines[s_].set_visible(False)
+    fig.subplots_adjust(left=0.045, right=0.995, top=0.9, bottom=0.25)
+    fig.savefig(OUT / "fig_theory.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
+def reply_tables():
+    """Expected charge per round of 'I count' and 'I report 0' against either reply of the other
+    supervisor, for the two best-reply tables in poster.tex (beta = lambda = 1, Poisson(1.5)
+    insertions without the truncation at 8, which changes the third decimal)."""
+    et, et2 = sum(t * p for t, p in enumerate(P_T)), sum(t * t * p for t, p in enumerate(P_T))
+    lam = 1.5; ed, ed2 = lam, lam + lam ** 2
+    agree = {("count", "count"): 0.0, ("count", "zero"): et2, ("zero", "count"): et2, ("zero", "zero"): 0.0}
+    cross = et2 + 2 * et * ed + ed2                      # E (T + D)^2
+    mech = {("count", "count"): 0.0, ("count", "zero"): cross, ("zero", "count"): cross + ed2,
+            ("zero", "zero"): 2 * lam + ed2}
+    assert [round(agree[k], 2) for k in agree] == [0.0, 0.7, 0.7, 0.0]
+    assert [round(mech[k], 2) for k in mech] == [0.0, 5.95, 9.7, 6.75]
+    return agree, mech
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    fig_llm(); fig_pairs(); fig_head(); fig_curve()
+    reply_tables()
+    fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
