@@ -462,7 +462,7 @@ def fig_bowl():
     grows. Zoomed in around honest; shading as in fig_agree."""
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
-    xl, yl = (0.72, 1.12), (-0.5, 0.3)
+    xl, yl = (0.6, 1.1), (-0.5, 0.3)
     w = np.linspace(*xl, 301); c = np.linspace(*yl, 301)
     Wg, Cg = np.meshgrid(w, c)
     phi = plane_potential(Wg, Cg, 0.5)
@@ -478,7 +478,7 @@ def fig_bowl():
     ax.scatter([1], [0], s=300, color=INK, edgecolor="white", linewidth=2.4, zorder=5)
     ax.text(1.012, 0.02, "honest", ha="left", va="bottom", fontsize=FS - 3, color=INK)
     ax.set_xlim(*xl); ax.set_ylim(*yl)
-    ax.set_xticks([0.8, 0.9, 1.0, 1.1]); ax.set_yticks([-0.4, -0.2, 0, 0.2], ["\u22120.4", "\u22120.2", "0", "0.2"])
+    ax.set_xticks([0.7, 0.8, 0.9, 1.0, 1.1]); ax.set_yticks([-0.4, -0.2, 0, 0.2], ["\u22120.4", "\u22120.2", "0", "0.2"])
     ax.tick_params(labelsize=FS - 3)
     ax.set_xlabel("weight on the errors seen", fontsize=FS - 3)
     ax.set_ylabel("constant added", fontsize=FS - 3)
