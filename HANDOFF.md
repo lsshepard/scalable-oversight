@@ -1312,15 +1312,28 @@ Length: main text ends on page 9, references on page 10, 21 pages in total.
 Liam: "now lets make a research poster. landscape, 3 columns. find poster and figure skills
 online", then "also conceptual some explanatory figures of the sytem setup".
 In `poster/`: `poster.tex` (LuaLaTeX, Inter typeface), `poster.pdf` (48 x 36 in, one page),
-`poster_preview.png`, `make_figures.py` (poster-scale versions of the three result figures),
+`poster_preview.png`, `make_figures.py` (poster-scale result figures),
 `DESIGN.md` (rules followed, sources, checks). No poster or figure skill exists in Liam's
 catalog; the guides read were Purrington, Erren and Bourne, Rougier et al., Wilke, and the
 K-Dense `latex-posters` community skill (reference only, not installed).
 
-Content: main finding across the top; seven numbered sections in three columns; five
-conceptual figures of the setup drawn in TikZ (agreement pay on one ledger, the mechanism on
-the same ledger with the worked example, which charge catches which strategy, the
-language-model setup, the training pipeline); three result figures. About 650 words.
+Content: main finding across the top; three columns with one heading each (the mechanism and
+its guarantee, models that are told the rule, models trained on payments); five conceptual
+figures of the setup drawn in TikZ (agreement pay on one ledger, the mechanism on the same
+ledger with the worked example, which charge catches which strategy, the language-model setup,
+the training pipeline); four result figures. About 600 words.
+
+Restyle, same day. Liam: "make it a non ai color scheme. use a color scheme picker online. use
+as few subtitles as possible." The first version had a bright blue, aqua and orange with
+tinted rounded cards and seven numbered section headings. Now: the Coolors palette "Fiery
+Ocean" (navy `#003049`, red `#C1121F`, steel blue `#669BBC`, cream `#FDF0D5`), read on the
+Coolors site in a headless browser and checked for colour-vision separation; flat styling with
+square corners and thin rules; three headings, no sub-headings, card titles or bold lead-ins.
+The theory is now one paragraph under the strategy table, and the three failure cases are one
+sentence at the foot of column 1. The space this freed in column 2 holds a new figure,
+`fig_pairs`: the charge of every Opus 4.6 pair, which shows the claim that concealing
+supervisors are charged enough to be identified. Details in `poster/DESIGN.md`.
+The figures of the paper still use the first colour scheme.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
