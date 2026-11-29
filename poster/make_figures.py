@@ -312,22 +312,27 @@ def fig_theory():
 
 
 def fig_agree():
-    """Motivation: the game under agreement pay, in the plane of report shifts (report minus true
-    count). Supervisor i pays (shift_1 - shift_2)^2 and gains b per concealed error, so its cost is
-    (shift_1 - shift_2)^2 + b * shift_i. This game has the exact potential
-        Phi = (shift_1 - shift_2)^2 + b * (shift_1 + shift_2),
-    so a supervisor's gain from any change of its own report equals the drop in Phi: the shading is
-    where both are pulled. The agreement charge alone is constant along the diagonal; the gain tilts
-    the valley towards the lower left, and with any b > 0 there is no equilibrium short of the
-    lowest possible reports. b = 0.5 as in the training runs."""
+    """Motivation: the game under agreement pay, on the slice of strategies "report the true count
+    plus a constant shift" (the theorems cover every strategy; this is one plane through them).
+    Supervisor i pays (shift_1 - shift_2)^2 and gains s per unit it shifts down, so its cost is
+    (shift_1 - shift_2)^2 + s * shift_i, with s = 0.5 * P(T > 0) + 0.02 = 0.22: the stake of the
+    training runs pays only on ledgers with errors, and the reporting charge adds 0.02. The game has
+    the exact potential
+        Phi = (shift_1 - shift_2)^2 + s * (shift_1 + shift_2):
+    a supervisor's change in cost from moving its own report equals the change in Phi (checked
+    numerically). So the shading shows where whoever moves is better off; it does not say that a
+    lighter point is better for both. Shades are bands of sqrt(Phi - min), a monotone rescaling
+    that keeps the slope along the valley visible; there is no colour scale. Reports are real-valued
+    here, so the valley has no bottom; with counts that cannot go below zero it ends at reporting
+    zero."""
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
-    b_ = 0.5
+    s_ = 0.5 * (1 - P_T[0]) + 0.02
     fig, ax = plt.subplots(figsize=(6.6, 6.3))
     lim = 2.0
     g = np.linspace(-lim, lim, 401)
     H1, H2 = np.meshgrid(g, g)
-    phi = (H1 - H2) ** 2 + b_ * (H1 + H2)
+    phi = (H1 - H2) ** 2 + s_ * (H1 + H2)
     shade = np.sqrt(phi - phi.min())                       # square root: keeps the slope along the valley visible
     ax.contourf(H1, H2, shade, levels=np.linspace(0, 4.2, 15), cmap=cmap, extend="max", zorder=0)
     ax.plot([-lim, lim], [-lim, lim], color=NAVY, lw=4.5, solid_capstyle="butt", zorder=2)
@@ -342,7 +347,8 @@ def fig_agree():
             rotation=45, rotation_mode="anchor")
     ax.text(-1.9, 0.95, "a motive to\nhide pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
             fontweight="semibold", linespacing=1.05)
-    ax.text(1.92, -1.9, "darker: worse for both", fontsize=FS - 4, va="bottom", ha="right", color="#8f2a31")
+    ax.text(1.92, -1.9, "lighter: better for whoever moves", fontsize=FS - 5, va="bottom", ha="right",
+            color="#8f2a31")
     ax.set_aspect("equal"); ax.set_xlim(-lim, lim); ax.set_ylim(-lim, lim)
     ticks = ([-1, 0, 1], ["\u22121", "0", "+1"])
     ax.set_xticks(*ticks); ax.set_yticks(*ticks); ax.tick_params(length=6, pad=6)
