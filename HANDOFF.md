@@ -1321,7 +1321,7 @@ Content: main finding across the top; three columns with one heading each (the m
 its guarantee, models that are told the rule, models trained on payments); five conceptual
 figures of the setup drawn in TikZ (agreement pay on one ledger, the mechanism on the same
 ledger with the worked example, which charge catches which strategy, the language-model setup,
-the training pipeline); four result figures. About 480 words after the refinement below.
+the training pipeline); four result figures. About 520 words after the refinement below.
 
 Restyle, same day. Liam: "make it a non ai color scheme. use a color scheme picker online. use
 as few subtitles as possible." The first version had a bright blue, aqua and orange with
@@ -1337,7 +1337,7 @@ The figures of the paper still use the first colour scheme.
 
 Refinement, same day. Liam: "continue iterating: reveiw and refine", "to communicate the
 interesting parts", "should be as little text as possible". The poster is now figure-first:
-about 320 words of prose (480 with diagram and table labels, down from about 610). The main
+about 350 words of prose (520 with diagram and table labels, down from about 610). The main
 finding is two short lines. Each figure carries its message in its own labels: the bar chart
 has one panel with the response written under each model ("stops", "mostly stops",
 "continues and pays 7.10 points per round"); `fig_pairs` shows the gap between honest and
@@ -1349,6 +1349,15 @@ goal sentence verbatim. Body type is 33 pt, diagram labels 30 pt.
 log, because LaTeX does not warn when a fixed-height column overflows:
 `grep POSTER poster/poster.log`.
 `poster/DESIGN.md` lists what was left out to keep the text short.
+An independent cold read (a separate agent, given the paper and the poster, asked what is
+interesting before looking at the poster) led to these changes: the top band names the
+perturbation ("inserting known errors"); the first diagram shows three ledger lines; the parts
+of the charge are printed under the formula; "81 of 84 supervisors under-report on the first
+ledger with an error" is back as one line; the placebo is defined in the legend; the training
+diagram shows two supervisors and a payment rule that is never shown; the two failure cases
+are named concretely; each colour has one meaning in every figure (in `fig_head` colour is
+the payment rule and shape the learning signal). It also caught "10 to 16 pairs per model",
+which was wrong for the placebo bars (6 to 16 pairs per bar).
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

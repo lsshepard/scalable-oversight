@@ -25,7 +25,7 @@ Layout and text
 - As little prose as possible. The figures carry the message through their own labels. What
   remains is one setup sentence, a few captions of one to three lines, three quotes from the
   models, and one closing line per column under a thin rule (what is proved and required, the
-  scope of the language-model test, the limits). About 320 words of prose and 480 words in all
+  scope of the language-model test, the limits). About 350 words of prose and 520 words in all
   with diagram and table labels; Purrington's ceiling for a 36 x 48 in poster is 1,000.
 - White background, dark text, no abstract, no logos at the top (Purrington). A QR code
   replaces the handout URL (Erren and Bourne, rule 10).
@@ -35,19 +35,32 @@ Layout and text
 - Sans-serif throughout, no hyphenation, ragged right.
 
 What the poster has to get across, and where it is shown
+- What the task is: three lines of a ledger, one of them wrong, in the first diagram.
 - Why a shared lie stops working: the worked example under the mechanism diagram (two reports
-  of zero become -2 and 0 after subtraction).
+  of zero become -2 and 0 after subtraction), with the two parts of the charge printed under
+  the formula (4, 4 and 4, 0).
 - Why two charges: the table of strategies, where each charge alone leaves one strategy free.
+- Collusion needs no feedback: one line (81 of 84 supervisors under-report on the first ledger
+  with an error) above the quotes.
 - Three models, three responses: the bar chart, with the response written under each model.
 - The models know what they are doing: three quotes, checked against `REPORT_LLM.md`
   sections 4.3 to 4.5. Each is shortened with an ellipsis; "[zero]" replaces "it".
-- A model that keeps concealing is identified by its charge: `fig_pairs`.
+- A model that keeps concealing is identified by its charge: `fig_pairs`. The note says what
+  follows from it: the replacement rule stated in the prompt would remove exactly those pairs.
 - Supervisors that are never told the rule end on the exact equilibrium, also where the
   mechanism is predicted to fail: `fig_head`.
 - Payment values alone are enough when averaged: `fig_curve`.
-Left out to keep the text short (all in the paper): 81 of 84 supervisors under-report on the
-first ledger with an error; the 6.75 expected for always reporting zero against the 7.10 paid;
-the learned weights of 0.99 and -0.07 when insertions are recognizable.
+Left out to keep the text short (all in the paper): the 6.75 expected for always reporting
+zero against the 7.10 paid; the learned weights of 0.99 and -0.07 when insertions are
+recognizable.
+
+A reader who had not seen the work reviewed an earlier version against the paper (a separate
+agent, asked to rank what is interesting before looking at the poster). Taken from that review:
+the perturbation is named in the top band ("inserting known errors"); the ledger lines; the
+parts of the charge under the formula; the 81 of 84; the definition of the placebo in the
+legend; the replacement rule; concrete names for the two failure cases; the training diagram
+with two supervisors and a payment rule that is never shown; one meaning per colour across all
+figures. Not taken: dropping the training curves, and replacing two rows of the strategy table.
 
 Figures
 - Every figure was redrawn for the poster instead of reusing the paper figure: thicker lines,
@@ -63,17 +76,20 @@ Figures
   (Rougier, rule 7; Wilke, chapter 23).
 - Three colours with fixed meaning (see below); black for the exact equilibrium. No red
   against green.
-- Plain words in the labels: "insertions recognizable" and "system marks its errors" for the
-  two failure cases, "payment gradient" and "payment values only" for the two learning signals
-  (the second is REINFORCE, named once in a note).
+- Plain words in the labels. The two failure cases are named by what was done in the
+  experiment: "insertions marked by a doubled space" and "ledger number reveals real errors".
+  The two learning signals are "payment gradient" and "payment values only" (the second is
+  REINFORCE, named once in a note).
 
 Conceptual figures of the setup (drawn in TikZ in `poster.tex`)
-1. Agreement pay on one ledger: both report zero, both are charged nothing.
+1. Agreement pay on one ledger, shown with three of its lines: both report zero, both are
+   charged nothing.
 2. The mechanism on the same ledger: secret insertions, two supervisors, adjusted reports,
    with the worked example and the charge formula.
 3. Which charge catches which strategy.
 4. What the language models are told: the goal sentence, verbatim.
-5. How a supervisor is trained on its payment.
+5. The training game: two supervisors, a payment rule that is never shown, and each
+   supervisor's own payment coming back.
 
 ## Colour and styling
 
@@ -86,12 +102,16 @@ version used a bright blue, aqua and orange with tinted rounded cards.
 
   | Colour | Hex | Used for |
   |---|---|---|
-  | Deep Space Blue | `#003049` | title, headings, main-finding band, supervisors, agreement pay, gradient runs |
-  | Flag Red | `#C1121F` | what the designer inserts and charges, the mechanism, REINFORCE with enough payments |
-  | Steel Blue | `#669BBC` | figures only: placebo, REINFORCE with one payment per ledger |
+  | Deep Space Blue | `#003049` | title, headings, main-finding band, supervisors, agreement pay |
+  | Flag Red | `#C1121F` | what the designer inserts and charges; every payment rule with hidden insertions |
+  | Steel Blue | `#669BBC` | the placebo |
   | Papaya Whip | `#FDF0D5` | perturbed copies, highlighted rows, text on the band |
+  | Molten Lava | `#780000` | the gradient runs among the mechanism's training curves |
 
-  Molten Lava `#780000` is unused. Text is `#1A1A1A`, notes `#5A5A5A`, the page is white.
+  Each colour means the same thing in every figure. In `fig_head` the colour is the payment
+  rule and the marker shape is the learning signal. In `fig_curve` all runs are under the
+  mechanism, so they stay in the red family and the stalled runs are grey; each group is
+  labelled on its lines. Text is `#1A1A1A`, notes `#5A5A5A`, the page is white.
 - Checked with the palette validator of the dataviz skill on the three data colours, all pairs:
   colour-vision separation passes (worst pair red against navy, delta E 14.7 under protanopia),
   normal-vision separation passes (30.7), and all three have a contrast of at least 3:1 against
@@ -113,7 +133,7 @@ version used a bright blue, aqua and orange with tinted rounded cards.
 - LaTeX does not warn when a fixed-height column overflows; the text runs off the page. Each
   column is therefore set once at its natural height and the result is written to the log:
   `grep POSTER poster.log` shows, for example, "POSTER column 2: natural height 25.3in of
-  27.5in", and a warning if a column is too long. All three are between 25.0 and 25.3 in.
+  27.5in", and a warning if a column is too long. All three are between 25.8 and 26.5 in.
 - One page, 3456 x 2592 pt; no overfull boxes; all fonts embedded.
 - Each column was rendered and read at 72 dpi for overlaps and clipping.
 - The QR code decodes to the repository URL.

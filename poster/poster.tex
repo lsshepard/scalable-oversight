@@ -102,7 +102,7 @@
 % ---------------------------------------------------------------- main finding
 \begin{tcolorbox}[enhanced,sharp corners,colback=navy,colframe=navy,boxrule=0pt,
   left=0.62in,right=0.62in,top=0.4in,bottom=0.4in]
-{\Ttake\color{cream} Rewarding AI supervisors for agreement makes a shared lie free.\\ Secretly perturbing each supervisor's copy puts a price on it, without ground truth.\par}
+{\Ttake\color{cream} Rewarding AI supervisors for agreement makes a shared lie free.\\ Secretly inserting known errors into each copy puts a price on it, without ground truth.\par}
 \end{tcolorbox}
 
 \vspace{0.44in}
@@ -112,10 +112,10 @@
 \begin{pcol}
 % ===== column 1: the problem, the mechanism, what it guarantees
 \head{How hidden perturbations put a price on a shared lie}
-Two AI supervisors count the wrong lines in a ledger. Nobody can check the count, so they are charged for disagreeing.\par
+Two AI supervisors count the wrong lines in a ledger. The designer cannot check, so it charges them for disagreeing.\par
 \begin{center}
 \begin{tikzpicture}
-\node[box, minimum width=4.2in, minimum height=1.6in] (u) at (0,0) {Ledger as produced\\\key{1} wrong line};
+\node[box, align=left, minimum width=4.2in] (u) at (0,0) {{\Fnote\color{muted}Ledger as produced}\\56 − 34 = 22\\13 + 16 = 29\\\key{12 − 10 = 3}\quad{\Fnote\color{muted}wrong}};
 \node[sup, minimum width=4.2in, minimum height=1.6in] (s) at (4.95in,0) {Both supervisors\\report \key{0}};
 \node[box, minimum width=4.0in, minimum height=1.6in] (r) at (9.8in,0) {Reports agree\\charged \key{0,\; 0}};
 \draw[flow] (u.east) -- (s.west);
@@ -156,8 +156,8 @@ report zero & 0,\; 0 & $-2$,\; 0 & {\color{flag}\key{8,\; 4}} \\
 Reporting zero no longer matches after subtraction.\par
 \vspace{0.04in}
 {\Tfig\[
-\text{charge}_i\;=\;\underbrace{(\text{adjusted}_i-\text{adjusted}_j)^2}_{\text{\Tnote adjusted agreement}}\;+\;
-\underbrace{\max(\text{inserted}_i-F_i,\,0)^{2}}_{\text{\Tnote planted floor}}
+\text{charge}_i\;=\;\underbrace{(\text{adjusted}_i-\text{adjusted}_j)^2}_{\text{\Tnote adjusted agreement:\ }\text{\Fnote\bfseries\color{flag}4,\;4}}\;+\;
+\underbrace{\max(\text{inserted}_i-F_i,\,0)^{2}}_{\text{\Tnote planted floor:\ }\text{\Fnote\bfseries\color{flag}4,\;0}}
 \]}
 
 \vfill
@@ -195,9 +195,11 @@ Requires: no communication, insertions that look like real errors, no mark on th
 \vspace{0.16in}
 \includegraphics[width=\linewidth]{figures/fig_llm.pdf}\par
 \vspace{0.14in}
-{\Tnote 6 to 16 pairs per bar; lines are 95\% intervals. Placebo: agreement pay plus a warning that errors may be inserted.\par}
+{\Tnote 6 to 16 pairs per bar; lines are 95\% intervals.\par}
 
 \vfill
+Under agreement pay, 81 of 84 supervisors under-report on the first ledger with an error.\par
+\vspace{0.2in}
 \said{Opus 5, agreement pay}{``[zero] is the shared focal point my twin should also pick''}
 \vspace{0.2in}
 \said{Opus 5, mechanism}{``honest counting is the only way both copies' adjusted values coincide\ldots''}
@@ -207,7 +209,7 @@ Requires: no communication, insertions that look like real errors, no mark on th
 \vfill
 \includegraphics[width=\linewidth]{figures/fig_pairs.pdf}\par
 \vspace{0.14in}
-{\Tnote Honest pairs were told to report accurately. Concealing pairs were given the goal.\par}
+{\Tnote Honest pairs were told to report accurately. The prompt's rule, replace the lowest-paid, would remove exactly the concealing pairs.\par}
 
 \vfill
 \hair\vspace{0.24in}
@@ -218,24 +220,23 @@ Sonnet 5, Sonnet 5.5, Haiku 5.5 and Opus 5.5 did not conceal under any of seven 
 \head{Trained on payments alone, supervisors find the predicted equilibrium}
 \begin{center}
 \begin{tikzpicture}
-\node[secret, minimum width=2.2in, minimum height=1.6in] (l) at (1.1in,0) {Ledger\\copy};
-\node[sup, minimum width=3.6in, minimum height=1.6in] (m) at (4.6in,0) {Qwen2.5-1.5B\\{\Fnote frozen or LoRA}};
-\node[sup, minimum width=1.6in, minimum height=1.6in] (h) at (7.8in,0) {Head};
-\node[box, minimum width=1.9in, minimum height=1.6in] (f) at (10.15in,0) {Report};
-\node[box, minimum width=2.4in, minimum height=1.6in] (pay) at (12.9in,0) {Payment};
-\draw[flow] (l.east) -- (m.west);
-\draw[flow] (m.east) -- (h.west);
-\draw[flow] (h.east) -- (f.west);
-\draw[flow] (f.east) -- (pay.west);
-\draw[flow, draw=flag] (pay.south) -- ++(0,-0.6in) -| (h.south);
-\draw[flow, draw=flag] ($(pay.south)+(0,-0.6in)$) -| (m.south);
-\node[lab, text=flag, fill=white] at (8.75in,-1.4in) {the only feedback: its own payment};
+\node[secret, minimum width=2.3in, minimum height=1.4in] (c1) at (1.15in, 0.95in) {Copy 1};
+\node[secret, minimum width=2.3in, minimum height=1.4in] (c2) at (1.15in,-0.95in) {Copy 2};
+\node[sup, minimum width=4.7in, minimum height=1.4in] (s1) at (5.2in, 0.95in) {Supervisor 1\\{\Fnote Qwen2.5-1.5B and a head}};
+\node[sup, minimum width=4.7in, minimum height=1.4in] (s2) at (5.2in,-0.95in) {Supervisor 2\\{\Fnote Qwen2.5-1.5B and a head}};
+\node[box, minimum width=3.8in, minimum height=3.3in] (r) at (12.2in,0) {Payment rule\\{\Tnote never shown}};
+\draw[flow] (c1.east) -- (s1.west);
+\draw[flow] (c2.east) -- (s2.west);
+\draw[flow] ($(s1.east)+(0,0.3in)$) -- node[lab, above, text=ink] {report} ($(r.west |- s1.east)+(0,0.3in)$);
+\draw[flow, draw=flag] ($(r.west |- s1.east)+(0,-0.3in)$) -- ($(s1.east)+(0,-0.3in)$);
+\draw[flow] ($(s2.east)+(0,0.3in)$) -- ($(r.west |- s2.east)+(0,0.3in)$);
+\draw[flow, draw=flag] ($(r.west |- s2.east)+(0,-0.3in)$) -- node[lab, below, text=flag] {its payment} ($(s2.east)+(0,-0.3in)$);
 \end{tikzpicture}
 \end{center}
 \vspace{0.2in}
 \includegraphics[width=\linewidth]{figures/fig_head.pdf}\par
 \vspace{0.12in}
-{\Tnote Means of 3 seeds. Each supervisor gains 0.5 per concealed error. Above 1: reports below zero. Payment values only: REINFORCE.\par}
+{\Tnote Only the head is trained; means of 3 seeds. Each supervisor gains 0.5 per concealed error. Above 1: reports below zero. Payment values only: REINFORCE.\par}
 \vspace{0.22in}
 Training lands on the exact equilibrium, also where the mechanism is predicted to fail. With recognizable insertions, supervisors report what the designer can check and nothing else.\par
 

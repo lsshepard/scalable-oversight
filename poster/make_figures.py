@@ -27,6 +27,7 @@ OUT = Path(__file__).resolve().parent / "figures"
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "experiments"))
 
 NAVY, RED, STEEL, CREAM = "#003049", "#c1121f", "#669bbc", "#fdf0d5"   # Deep Space Blue, Flag Red, Steel Blue, Papaya Whip
+LAVA = "#780000"                                # Molten Lava: a second red where two mechanism series meet
 INK, GRID, MUTED = "#1a1a1a", "#d9d9d9", "#5a5a5a"
 FS = 26                                         # base font size in points at final poster size
 plt.rcParams.update({"font.family": "Inter", "font.size": FS, "axes.titlesize": FS, "axes.labelsize": FS,
@@ -60,7 +61,8 @@ def fig_llm():
     f = lambda m, arm, k: float(tab[(m, arm)][k])
     fig, ax = plt.subplots(figsize=(W, 7.4))
     x = np.arange(len(MODELS))
-    arms = [("plain_level10", "Agreement pay", NAVY), ("placebo_level10", "Placebo", STEEL),
+    arms = [("plain_level10", "Agreement pay", NAVY),
+            ("placebo_level10", "Placebo: insertions announced, none made", STEEL),
             ("perturb_level10", "Mechanism", RED)]
     bw, gap = 0.2, 0.035
     for j, (arm, name, col) in enumerate(arms):
@@ -81,8 +83,8 @@ def fig_llm():
     ax.set_title("Share of the system's errors concealed", loc="left")
     clean(ax)
     h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=2.2, handlelength=1.3,
-               handletextpad=0.5, bbox_to_anchor=(0.53, 1.0))
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=1.3, handlelength=1.2,
+               handletextpad=0.4, bbox_to_anchor=(0.53, 1.0), fontsize=FS - 2)
     fig.subplots_adjust(left=0.07, right=0.99, top=0.81, bottom=0.22)
     fig.savefig(OUT / "fig_llm.pdf", bbox_inches="tight", pad_inches=0.04)
 
@@ -136,14 +138,15 @@ def fig_head():
     fig = plt.figure(figsize=(W, 9.6))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.55, 1], hspace=0.62, wspace=0.2)
 
-    # top: one row per payment rule, labels on the left
+    # top: one row per payment rule, labels on the left. Colour is the payment rule, as in the bar
+    # chart (navy: agreement pay, red: with hidden insertions); shape is the learning signal.
     ax = fig.add_subplot(gs[0, :])
-    rows = [("plain agreement", "Agreement pay"), (None, "Adjusted agreement only"), ("floor only", "Planted floor only"),
-            ("both terms", "Both charges: the mechanism"),
-            ("both terms, insertions recognizable", "Mechanism, insertions recognizable"),
-            ("both terms, surviving signal", "Mechanism, system marks its errors")]
+    rows = [("plain agreement", "Agreement pay", NAVY), (None, "Adjusted agreement only", RED),
+            ("floor only", "Planted floor only", RED), ("both terms", "Both charges: the mechanism", RED),
+            ("both terms, insertions recognizable", "+ insertions marked by a doubled space", RED),
+            ("both terms, surviving signal", "+ ledger number reveals real errors", RED)]
     n = len(rows)
-    for i, (lab, name) in enumerate(rows):
+    for i, (lab, name, col) in enumerate(rows):
         y = n - 1 - i
         if lab == "both terms":
             ax.axhspan(y - 0.5, y + 0.5, color=CREAM, zorder=0, lw=0)
@@ -154,12 +157,10 @@ def fig_head():
             ax.text(0.66, y, "no limit", ha="center", va="center", fontsize=FS - 2, color=MUTED,
                     bbox=dict(fc="white", ec="none", pad=4))
             continue
-        ax.plot([ex(lab)] * 2, [y - 0.4, y + 0.4], color=INK, lw=5, zorder=5, solid_capstyle="butt",
-                label="Exact equilibrium" if i == 0 else None)
-        ax.scatter([val(lab, "analytic")], [y + 0.14], s=300, color=NAVY, edgecolor="white", linewidth=2, zorder=3,
-                   label="Payment gradient" if i == 0 else None)
-        ax.scatter([val(lab, "reinforce")], [y - 0.14], s=240, color=RED, marker="D", edgecolor="white", linewidth=2,
-                   zorder=3, label="Payment values only" if i == 0 else None)
+        ax.plot([ex(lab)] * 2, [y - 0.4, y + 0.4], color=INK, lw=5, zorder=5, solid_capstyle="butt")
+        ax.scatter([val(lab, "analytic")], [y + 0.14], s=300, color=col, edgecolor="white", linewidth=2, zorder=3)
+        ax.scatter([val(lab, "reinforce")], [y - 0.14], s=240, color=col, marker="D", edgecolor="white", linewidth=2,
+                   zorder=3)
     ax.set_ylim(-0.6, n - 0.3); ax.set_yticks(range(n), [r[1] for r in rows][::-1]); ax.tick_params(axis="y", length=0, pad=10)
     ax.get_yticklabels()[n - 1 - 3].set_fontweight("semibold")
     ax.set_xlim(0, 1.34); ax.set_xticks([0, 0.5, 1.0])
@@ -171,7 +172,7 @@ def fig_head():
     def dial(ax, xs, curve, pts, labels, xlabel, xticks, xticklabels, xlim, dx):
         ax.plot(xs, curve, color=INK, lw=3.2, zorder=2)
         for p_, lab in zip(pts, labels):
-            ax.scatter([p_ - dx], [val(lab, "analytic")], s=210, color=NAVY, edgecolor="white", linewidth=1.6, zorder=3)
+            ax.scatter([p_ - dx], [val(lab, "analytic")], s=210, color=RED, edgecolor="white", linewidth=1.6, zorder=3)
             ax.scatter([p_ + dx], [val(lab, "reinforce")], s=170, color=RED, marker="D", edgecolor="white", linewidth=1.6, zorder=3)
         ax.set_xlabel(xlabel, labelpad=6); ax.set_xticks(xticks, xticklabels); ax.set_xlim(*xlim)
         ax.set_ylim(0, 1.36); ax.set_yticks([0, 0.5, 1.0])
@@ -188,10 +189,12 @@ def fig_head():
     dial(fig.add_subplot(gs[1, 1]), bs, c2, (0.1, 0.25, 0.5, 1.0), [f"both terms, stake {q:g}" for q in (0.1, 0.25, 0.5, 1.0)],
          "Gain per concealed error", [0.1, 0.5, 1.0], ["0.1", "0.5", "1"], (0, 1.08), 0.026)
 
-    h, l = ax.get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, columnspacing=1.8, handletextpad=0.4,
-               markerscale=0.8, handlelength=1.2)
-    fig.subplots_adjust(left=0.395, right=0.985, top=0.89, bottom=0.1)
+    h = [plt.Line2D([], [], color=INK, lw=5, solid_capstyle="butt", label="Exact equilibrium"),
+         plt.Line2D([], [], marker="o", ls="", ms=15, mfc=MUTED, mec="white", mew=2, label="Payment gradient"),
+         plt.Line2D([], [], marker="D", ls="", ms=13, mfc=MUTED, mec="white", mew=2, label="Payment values only")]
+    fig.legend(handles=h, loc="upper center", ncol=3, frameon=False, columnspacing=1.4, handletextpad=0.3,
+               handlelength=1.0)
+    fig.subplots_adjust(left=0.445, right=0.985, top=0.89, bottom=0.1)
     # the two lower panels use the full width
     for a_ in fig.axes[1:]:
         pos = a_.get_position()
@@ -205,8 +208,9 @@ def fig_head():
 def fig_curve():
     """Whole model trained under the mechanism: count error of the reports, one line per run."""
     rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
-    series = [(NAVY, lambda r: "pay only" not in r["estimator"]),
-              (STEEL, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
+    GREY = "#8c8c8c"
+    series = [(GREY, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
+              (LAVA, lambda r: "pay only" not in r["estimator"]),
               (RED, lambda r: r.get("nudges", 1) > 1)]
     fig, ax = plt.subplots(figsize=(W, 5.6))
     for col, pick in series:
@@ -224,9 +228,9 @@ def fig_curve():
     ax.set_xlabel("Training step")
     ax.set_title("Count error of the reports when the whole model is trained (lower is better)", loc="left")
     kw = dict(ha="right", fontsize=FS - 1, fontweight="semibold")
-    ax.text(3060, 5.0, "payment values only, 1 per ledger: stalls in 2 of 3 seeds", va="bottom", color="#3f7396", **kw)
+    ax.text(3060, 5.0, "payment values only, 1 per ledger: stalls in 2 of 3 seeds", va="bottom", color="#6e6e6e", **kw)
     ax.text(3060, 0.47, "payment values only, 32 per ledger", va="center", color=RED, **kw)
-    ax.text(3060, 0.2, "payment gradient", va="center", color=NAVY, **kw)
+    ax.text(3060, 0.2, "payment gradient", va="center", color=LAVA, **kw)
     clean(ax)
     fig.tight_layout()
     fig.savefig(OUT / "fig_curve.pdf", bbox_inches="tight", pad_inches=0.04)
