@@ -342,8 +342,8 @@ def fig_agree():
     ax.text(-0.55, -0.98, "both hide\none error", fontsize=FS - 1, va="top", ha="left", color=INK, linespacing=1.05)
     ax.text(1.05, 1.42, "free", fontsize=FS + 2, va="bottom", ha="center", color=NAVY, fontweight="semibold",
             rotation=45, rotation_mode="anchor")
-    ax.text(-1.3, -1.52, "more gained", fontsize=FS - 3, va="top", ha="center", color=NAVY, fontweight="semibold",
-            rotation=45, rotation_mode="anchor")
+    ax.text(-1.66, -1.93, "\u2199 more gained", fontsize=FS - 3, va="bottom", ha="left", color=NAVY,
+            fontweight="semibold")
     ax.text(-1.9, 0.95, "a motive to\nhide pulls\nboth down", fontsize=FS - 1, va="center", ha="left", color=RED,
             fontweight="semibold", linespacing=1.05)
     ax.text(1.35, -1.62, "charged", fontsize=FS - 1, va="center", ha="center", color="#a3343c")
