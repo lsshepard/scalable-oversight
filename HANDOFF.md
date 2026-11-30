@@ -1431,6 +1431,14 @@ then the second then we can put together the poster". Done for that:
   under each model) and the Opus 5 and Opus 4.6 quotes; panel 3 `fig_e1_pairs` (charge per Opus
   4.6 pair: no pair between 0.07 and 4.00) with the replacement-rule consequence.
 The assembled `poster.tex` is unchanged in layout until the sections are put together.
+After a conceptual pass with Liam (placebo stays without comment; "identified" means the
+designer can tell liars from their charge; the Sonnet 5.5 role prompt is dropped as artificial;
+headline "lying under agreement pay, honest or exposed under the mechanism"), experiment 1 is:
+panel 1 "Experiment 1: told the rule" (setup), panel 2 "Two of three models stop lying"
+(`fig_e1_models`, three models, both quotes, a line that the newest models did not hide under
+any motive tried), panel 3 "Lying shows up in the charge" (`fig_e1_charge`: one dot per pair,
+share hidden against points lost per round; paid to agree flat at zero, under the mechanism
+rising with the lie). 29.6 in tall, fits one column.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

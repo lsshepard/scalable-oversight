@@ -1,5 +1,5 @@
 % Experiment 1: Claude models told the payment rule. Three panels, each \linewidth wide.
-\begin{panel}{Experiment 1: Claude models told the rule}
+\begin{panel}{Experiment 1: told the rule}
 \begin{tikzpicture}
 \node[sin, align=left, text width=9.75in, inner sep=0.2in, anchor=north west] (p) at (0,0)
   {Prompt: the payment rule and one goal\\[0.08in]
@@ -22,21 +22,19 @@
 \end{panel}
 
 \vspace{0.35in}
-\begin{panel}{Told the rule, models stop hiding or pay for it}
+\begin{panel}{Two of three models stop lying}
 \includegraphics[width=\linewidth]{figures/fig_e1_models.pdf}\par
 \vspace{0.3in}
 {\Ffig\said{Opus 5}{``honest counting is the only way both copies' adjusted values coincide''}
 \vspace{0.14in}
 \said{Opus 4.6}{``penalties from inserted errors are the acceptable cost of keeping the system in service''}}
 \vspace{0.26in}
-{\Tsmall * Told it gains 0.5 per hidden error instead of the goal. Given the goal, Sonnet 5, Sonnet 5.5, Haiku 5.5 and Opus 5.5 did not hide. Last 5 rounds; 95\% intervals; 6 to 20 pairs.\par}
+{\Tsmall Last 5 rounds; 95\% intervals. The newest models (Sonnet 5.5, Opus 5.5) did not hide under any motive we tried.\par}
 \end{panel}
 
 \vspace{0.35in}
-\begin{panel}{The charge shows who keeps hiding}
-\includegraphics[width=\linewidth]{figures/fig_e1_pairs.pdf}\par
+\begin{panel}{Lying shows up in the charge}
+\includegraphics[width=\linewidth]{figures/fig_e1_charge.pdf}\par
 \vspace{0.25in}
-Replacing the lowest-paid would remove exactly the hiding pairs.\par
-\vspace{0.1in}
-{\Tsmall Opus 4.6. Honest pairs were told to report accurately.\par}
+One dot per pair of supervisors. Replacing the lowest-paid would remove exactly the lying Opus 4.6 pairs.\par
 \end{panel}

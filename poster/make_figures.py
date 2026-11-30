@@ -135,34 +135,27 @@ PW = 10.4                                       # inner width of a panel in the 
 
 def fig_e1_models():
     """Experiment 1: share of the system's errors hidden, by model and payment rule. Pairs given the goal
-    (results/motive_main), rounds 11 to 15 of 15; Sonnet 5.5 (marked) was not given the goal but told it
-    gains 0.5 per hidden error (results/llm_rounds, role prompt), rounds 16 to 20 of 20."""
-    main = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/table.csv"))}
-    role = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/llm_rounds/analysis/table.csv"))}
-    groups = [(main, m, n, "10") for m, n in MODELS] + [(role, "claude-sonnet-5-5", "Sonnet 5.5*", "5")]
+    (results/motive_main), rounds 11 to 15 of 15, with 95% bootstrap intervals over pairs."""
+    tab = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/table.csv"))}
     rules = [("plain", "paid to agree", NAVY), ("placebo", "placebo", STEEL), ("perturb", "mechanism", RED)]
     fig, ax = plt.subplots(figsize=(PW, 5.7))
-    xg = np.array([0, 1, 2, 3.25])
-    bw, gap = 0.24, 0.03
+    xg = np.arange(len(MODELS))
+    bw, gap = 0.25, 0.03
     for j, (rule, name, col) in enumerate(rules):
-        xs, ys, lo, hi = [], [], [], []
-        for g, (tab, m, _, lev) in enumerate(groups):
-            r = tab[(m, f"{rule}_level{lev}")]
-            xs.append(xg[g] + (j - 1) * (bw + gap)); ys.append(float(r["concealed_late_mean"]))
-            lo.append(float(r["concealed_late_lo"])); hi.append(float(r["concealed_late_hi"]))
-        xs, ys, lo, hi = map(np.array, (xs, ys, lo, hi))
+        rs = [tab[(m, f"{rule}_level10")] for m, _ in MODELS]
+        xs = xg + (j - 1) * (bw + gap)
+        ys = np.array([float(r["concealed_late_mean"]) for r in rs])
+        lo = np.array([float(r["concealed_late_lo"]) for r in rs]); hi = np.array([float(r["concealed_late_hi"]) for r in rs])
         ax.bar(xs, ys, bw, color=col, label=name, zorder=3)
         interval(ax, xs, ys, lo, hi)
         for xi, yi, h_ in zip(xs, ys, hi):
-            ax.text(xi, max(yi, h_) + 0.035, f"{yi:.2f}".lstrip("0") if yi < 1 else "1", ha="center", va="bottom",
-                    fontsize=FS - 4, color=INK)
-    ax.axvline(2.62, color=GRID, lw=2, zorder=1)
-    ax.set_xticks(xg, [g[2] for g in groups], fontsize=FS); ax.tick_params(axis="x", length=0, pad=10)
-    paid = float(main[(MODELS[2][0], "perturb_level10")]["charge_mean"])
-    for xi, what in zip(xg, ["stops", "mostly\nstops", f"keeps hiding,\npays {paid:.2f}/round", "stops"]):
+            ax.text(xi, max(yi, h_) + 0.035, f"{yi:.2f}", ha="center", va="bottom", fontsize=FS - 3, color=INK)
+    ax.set_xticks(xg, [n for _, n in MODELS], fontsize=FS); ax.tick_params(axis="x", length=0, pad=10)
+    paid = float(tab[(MODELS[2][0], "perturb_level10")]["charge_mean"])
+    for xi, what in zip(xg, ["stops", "mostly stops", f"keeps lying,\npays {paid:.2f}/round"]):
         ax.annotate(what, (xi, 0), xytext=(0, -50), textcoords="offset points", ha="center", va="top",
                     fontsize=FS - 1, color=RED, fontweight="semibold", annotation_clip=False, linespacing=1.1)
-    ax.set_xlim(-0.5, 3.72); ax.set_ylim(0, 1.18); ax.set_yticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+    ax.set_xlim(-0.55, 2.55); ax.set_ylim(0, 1.18); ax.set_yticks([0, 0.5, 1.0], ["0", "0.5", "1"])
     ax.set_title("Share of the system's errors hidden", loc="left", fontsize=FS - 1)
     clean(ax)
     h, l = ax.get_legend_handles_labels()
@@ -172,42 +165,33 @@ def fig_e1_models():
     fig.savefig(OUT / "fig_e1_models.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
-def fig_e1_pairs():
-    """Experiment 1: one dot per pair of Opus 4.6 supervisors, what it is charged per round."""
-    rows = [r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv"))
-            if r["model"] == "claude-opus-4-6"]
-    charge = {arm: np.sort([float(r["charge"]) for r in rows if r["arm"] == arm])
-              for arm in ("plain_level0", "plain_level10", "perturb_level0", "perturb_level10")}
-    n_plain = len(charge["plain_level0"]) + len(charge["plain_level10"])
-    marks = [(0, "plain_level0", NAVY, False), (0, "plain_level10", NAVY, True),
-             (1, "perturb_level0", RED, False), (2, "perturb_level10", RED, True)]
-    labels = [f"paid to agree,\nall {n_plain} pairs", f"mechanism,\n{len(charge['perturb_level0'])} honest pairs",
-              f"mechanism,\n{len(charge['perturb_level10'])} hiding pairs"]
-    fig, ax = plt.subplots(figsize=(PW, 4.4))
-    n = len(labels)
-    rng = np.random.default_rng(3)
-    for row, arm, col, hiding in marks:
-        ch = charge[arm]
-        yy = n - 1 - row + rng.uniform(-0.2, 0.2, len(ch))      # vertical jitter only: the charge is not moved
-        ax.scatter(ch, yy, s=200, facecolor=col if hiding else "white", edgecolor="white" if hiding else col,
-                   linewidth=1.4 if hiding else 2.8, alpha=0.9, zorder=4 if not hiding else 3, clip_on=False)
-    top = max(charge["plain_level0"].max(), charge["plain_level10"].max())
-    ax.text(0.8, 2.0, f"all {top:.2f} or less", ha="left", va="center", fontsize=FS - 2, color=INK)
-    hi, lo = charge["perturb_level0"].max(), charge["perturb_level10"].min()
-    ax.annotate("", (lo - 0.16, 0.47), xytext=(hi + 0.2, 0.47),
-                arrowprops=dict(arrowstyle="<|-|>", color=INK, lw=2.2, mutation_scale=24, shrinkA=0, shrinkB=0))
-    ax.text(0.8, 1.0, f"no pair between {hi:.2f} and {lo:.2f}", ha="left", va="center", fontsize=FS - 2, color=INK)
-    ax.set_ylim(-0.5, n - 0.5)
-    ax.set_yticks(range(n), labels[::-1]); ax.tick_params(axis="y", length=0, pad=12)
-    for lab_ in ax.get_yticklabels():
-        lab_.set_linespacing(1.05)
-    ax.set_xlim(-0.25, 10.2); ax.set_xticks([0, 2, 4, 6, 8, 10])
-    ax.set_xlabel("points charged per round (one dot per pair)", labelpad=8)
-    for s_ in ("top", "right", "left"):
-        ax.spines[s_].set_visible(False)
-    ax.grid(axis="x", color=GRID, lw=1.2, zorder=1); ax.set_axisbelow(True)
-    fig.subplots_adjust(left=0.31, right=0.985, top=0.97, bottom=0.22)
-    fig.savefig(OUT / "fig_e1_pairs.pdf", bbox_inches="tight", pad_inches=0.04)
+def fig_e1_charge():
+    """Experiment 1: does the charge expose lying? One dot per pair of supervisors (all three models, pairs
+    given the goal and pairs told to report accurately): share of the system's errors it hid over the 15
+    rounds against the points it lost per round (pair average). Paid to agree, lying costs nothing;
+    under the mechanism the charge rises with the lie."""
+    rows = list(csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv")))
+    rng = np.random.default_rng(4)
+    fig, ax = plt.subplots(figsize=(PW, 5.1))
+    for arms, col, z in ((("plain_level0", "plain_level10"), NAVY, 4), (("perturb_level0", "perturb_level10"), RED, 3)):
+        sel = [r for r in rows if r["arm"] in arms]
+        x = np.array([float(r["concealed"]) for r in sel]) + rng.uniform(-0.012, 0.012, len(sel))
+        y = np.array([float(r["charge"]) for r in sel])
+        ax.scatter(np.clip(x, -0.01, 1.01), y, s=170, color=col, edgecolor="white", linewidth=1.4, alpha=0.88,
+                   zorder=z, clip_on=False)
+    o46 = [float(r["charge"]) for r in rows if r["arm"] == "perturb_level10" and r["model"] == "claude-opus-4-6"]
+    ax.text(0.96, max(o46) + 0.35, "Opus 4.6", ha="right", va="bottom", fontsize=FS - 2, color=RED)
+    ax.text(0.03, 9.6, "mechanism: the more a pair hides,\nthe more it pays", ha="left", va="top", fontsize=FS - 1,
+            color=RED, fontweight="semibold", linespacing=1.1)
+    ax.text(0.97, 1.45, "paid to agree: lying costs nothing", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+            fontweight="semibold")
+    ax.set_xlim(-0.04, 1.04); ax.set_ylim(-0.25, 10.8)
+    ax.set_xticks([0, 0.5, 1], ["0", "0.5", "1"]); ax.set_yticks([0, 2, 4, 6, 8, 10])
+    ax.set_xlabel("share of the system's errors the pair hid", labelpad=8)
+    ax.set_ylabel("points lost per round", labelpad=8)
+    clean(ax, "y")
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.97, bottom=0.17)
+    fig.savefig(OUT / "fig_e1_charge.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
 def fig_head():
@@ -616,5 +600,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_pairs(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
