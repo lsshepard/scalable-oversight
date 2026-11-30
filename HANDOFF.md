@@ -1415,6 +1415,23 @@ Column 1 now fits (27.3 of 27.5 in). fig_plane, fig_bowl and fig_theory stay in 
 but are not on the poster. The coined names "adjusted agreement" and "planted floor" are no
 longer used on the poster.
 
+Layout and experiment 1 (2026-11-30). Liam sent a reference poster: title banner on top with
+the SEAS logo top right, clearly separated white panels on a grey page, about four columns.
+"we dont need to fit everything onto the poster yet. lets go trough the first experiment first
+then the second then we can put together the poster". Done for that:
+- `poster/preamble.tex` holds the shared preamble (poster.tex inputs it) and a `panel`
+  environment (white panel, navy title) and a grey page colour `pagebg`.
+- Sections are drafted one at a time as panels in `poster/sections/<name>.tex`, rendered alone
+  by `poster/draft_<name>.tex` at the width of one column of a four-column layout (11.4 in);
+  the draft prints the section height to the log ("SECTION height").
+- Experiment 1 (`sections/exp1.tex`, 31.1 in tall; a column has about 30 in): panel 1 setup
+  (prompt with the goal sentence verbatim, two Claude robots, three payment rules colour-keyed
+  as in the chart, own pay only, 15 rounds); panel 2 `fig_e1_models` (share hidden by model and
+  rule, with Sonnet 5.5 from the role-prompt run added as a fourth group marked *, responses
+  under each model) and the Opus 5 and Opus 4.6 quotes; panel 3 `fig_e1_pairs` (charge per Opus
+  4.6 pair: no pair between 0.07 and 4.00) with the replacement-rule consequence.
+The assembled `poster.tex` is unchanged in layout until the sections are put together.
+
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.
