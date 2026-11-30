@@ -26,6 +26,13 @@
 \draw[sflow] (8.02in,-1.0in) -- (a.west |- 0,-1.0in);
 \end{tikzpicture}
 \end{center}
+\pgap{0.25in}
+{\Ffig\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{0.2in}%
+\begin{tabular}{@{}lccc@{}}
+ & reports & minus inserted & charged\\\midrule
+both count & 3,\;1 & 1,\;1 & \textbf{0,\;0}\\
+both report 0 & 0,\;0 & $-$2,\;0 & {\color{flag}\textbf{8,\;4}}
+\end{tabular}}\par
 \pgap{0.35in}
 Both use one rule: report $=$ weight $\times$ errors seen $+$ constant.\par
 \vspace{0.15in}
