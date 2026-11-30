@@ -124,8 +124,8 @@
 % a person: #1 colour, #2 position of the feet
 \newcommand{\person}[2]{\fill[#1] ($#2+(-0.36in,0)$) arc[start angle=180, end angle=0, radius=0.36in] -- cycle;
   \fill[#1] ($#2+(0,0.64in)$) circle[radius=0.21in];}
-\newcommand{\zfree}{\tikz[baseline=(c.base)]\node[draw=navy,line width=2pt,text=navy,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.75in](c){0};}
-\newcommand{\zchg}[1]{\tikz[baseline=(c.base)]\node[fill=flag,draw=flag,line width=2pt,text=white,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.75in](c){#1};}
+\newcommand{\zfree}{\tikz[baseline=(c.base)]\node[draw=navy,line width=2pt,text=navy,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.45in](c){0};}
+\newcommand{\zchg}[1]{\tikz[baseline=(c.base)]\node[fill=flag,draw=flag,line width=2pt,text=white,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.45in](c){#1};}
 \newcommand{\chg}{\tikz[baseline=(c.base)]\node[fill=flag,text=white,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig\bfseries,minimum width=2.25in](c){charged};}
 \newcommand{\fre}{\tikz[baseline=(c.base)]\node[text=muted,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig,minimum width=2.25in](c){free};}
 
@@ -176,20 +176,20 @@
 \node[schip] (c2) at (7.85in,-1.05in) {0};
 \node[ssub, above=0.06in of c1] {report};
 \node[font=\Fnote, text=navy, align=center] at (7.85in,0) {\textbf{honest?}\\this work};
-\node[circle, draw=arrowg, line width=2.2pt, fill=white, minimum size=0.66in, font=\Ffig] (m) at (9.25in,0) {−};
-\node[sacc, minimum width=3.4in, minimum height=1.7in] (a) at (12.4in,0) {\textbf{agreement charge}\\$(F_1-F_2)^2$};
-\node[font=\Ffig\bfseries, text=navy] at (12.4in,1.22in) {both charged 0};
+\node[circle, draw=arrowg, line width=2.2pt, fill=white, minimum size=0.66in, font=\Ffig] (m) at (9.0in,0) {−};
+\node[sacc, minimum width=3.4in, minimum height=1.7in] (a) at (11.7in,0) {\textbf{agreement charge}\\$(F_1-F_2)^2$};
+\node[font=\Ffig\bfseries, text=navy] at (11.7in,1.22in) {both charged 0};
 \draw[sflow] (o.east |- s1) -- ($(s1)+(-0.72in,0)$);
 \draw[sflow] (o.east |- s2) -- ($(s2)+(-0.72in,0)$);
 \draw[sflow] ($(s1)+(0.72in,0)$) -- (c1.west); \draw[sflow] ($(s2)+(0.72in,0)$) -- (c2.west);
 \draw[sflow] (c1.east) -| (m.north); \draw[sflow] (c2.east) -| (m.south);
 \draw[sflow] (m.east) -- (a.west);
-\person{flag}{(12.4in,-2.9in)}
-\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.57in) {designer};
-\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.05in);
+\person{flag}{(11.7in,-2.9in)}
+\node[font=\Fnote, text=flag, anchor=west] at (12.1in,-2.57in) {designer};
+\draw[line width=2.2pt, draw=arrowg] (a.south) -- (11.7in,-2.05in);
 \draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
-  (11.95in,-2.57in) -- (3.25in,-2.57in) -- (o.south);
-\node[ssub, fill=white] at (8.6in,-2.57in) {checking the ledger: impossible at scale};
+  (11.25in,-2.57in) -- (3.25in,-2.57in) -- (o.south);
+\node[ssub, fill=white] at (7.9in,-2.57in) {checking the ledger: impossible at scale};
 \end{tikzpicture}
 \end{center}
 \vspace{0.12in}
