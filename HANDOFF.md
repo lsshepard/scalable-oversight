@@ -1453,10 +1453,10 @@ marked-insertion curves); panel 3 "It needs many payments per step" (`fig_e2_cur
 "disagreement" and "fewer-than-inserted", matching the setup's charge box.
 Then Liam: "think the training stuff is pretty interesting too so should also include the
 stability stuff and the drift case". Panel 3 is now "Few payments: stalls or drift":
-`fig_e2_seeds` (one mark per seed and training variant, whole model under the mechanism: learns
-to count / stalls / drifts up; variants 1 payment per ledger, twice as long, taking turns,
-0.05 and 0.2 per reported error, 32 payments per ledger, gradient; gain 0.5 and no gain) and
-`fig_e2_drift` (the two taking-turns runs learn to count, weight 1.01 and 1.03, then drift up
+`fig_e2_runs` (one square per training run and variant, whole model under the mechanism: learns
+to count / stalls / drifts up, with "k of n" per variant; variants 1 payment per ledger, twice as long, taking turns,
+0.05 and 0.2 per reported error, 32 payments per ledger, gradient; gain 0.5 and no gain pooled) and
+`fig_e2_rules` (each run's final rule as a line, report against errors seen: learned runs on the honest line, stalled runs flatter, drifting runs shifted up; Liam found the first seed grid and drift-over-time plot hard to read. The two taking-turns runs learn to count, weight 1.01 and 1.03, then drift up
 together by 0.6 and 5.1 errors on clean ledgers while charged 0.00 and 0.21 per round; reference
 run with 32 payments). Panel 1 now also states the 0.02 charge per reported error. The section
 is 33.9 in tall, more than one column (about 30 in); to be settled at assembly.

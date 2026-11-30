@@ -312,43 +312,18 @@ def fig_e2_main():
     fig.savefig(OUT / "fig_e2_main.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
-def fig_e2_curve():
-    """Experiment 2, whole model trained under the mechanism: count error of the reports during training,
-    one line per seed. Payment values only with 1 payment per ledger (16 per update) stalls in 2 of 3 seeds,
-    also over 3,000 steps; with 32 per ledger it follows the gradient runs."""
-    rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
-    GREY = "#8c8c8c"
-    series = [(GREY, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
-              (LAVA, lambda r: "pay only" not in r["estimator"]),
-              (RED, lambda r: r.get("nudges", 1) > 1)]
-    fig, ax = plt.subplots(figsize=(PW, 4.9))
-    for col, pick in series:
-        for r in rows:
-            if (r["label"] != "both terms" or abs(r["eps"] - 0.02) > 1e-9 or r.get("alternate")
-                    or "alternating" in r["estimator"] or not pick(r)):
-                continue
-            st = [t_["step"] for t_ in r["trace"]]
-            ax.plot(st, [max(t_["rmse_count"], 1e-3) for t_ in r["trace"]], color=col, lw=3.6, alpha=0.92,
-                    solid_capstyle="round", solid_joinstyle="round", zorder=3)
-            ax.scatter(st[-1:], [r["trace"][-1]["rmse_count"]], s=120, color=col, edgecolor="white", linewidth=1.5, zorder=4)
-    ax.set_yscale("log"); ax.set_xlim(0, 3100); ax.set_ylim(0.08, 12)
-    ax.set_yticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"]); ax.minorticks_off()
-    ax.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
-    ax.set_xlabel("training step"); ax.set_ylabel("count error", labelpad=6)
-    kw = dict(ha="right", fontsize=FS - 2, fontweight="semibold")
-    ax.text(3060, 5.0, "1 payment per ledger:\nstalls in 2 of 3 seeds", va="bottom", color="#6e6e6e", linespacing=1.05, **kw)
-    ax.text(3060, 0.5, "32 payments per ledger", va="center", color=RED, **kw)
-    ax.text(3060, 0.2, "gradient of the formula", va="center", color=LAVA, **kw)
-    clean(ax)
-    fig.tight_layout()
-    fig.savefig(OUT / "fig_e2_curve.pdf", bbox_inches="tight", pad_inches=0.04)
+E2_VARIANTS = ["1 payment per ledger", "twice as long", "taking turns to learn", "reporting charge 0.05",
+               "reporting charge 0.2", "32 payments per ledger", "gradient of the formula"]
+E2_SHOWN = {"twice as long": "\u2026 trained twice as long", "taking turns to learn": "\u2026 taking turns to learn",
+            "reporting charge 0.05": "\u2026 0.05 per reported error", "reporting charge 0.2": "\u2026 0.2 per reported error"}
+STALL, DRIFT = "#a6a6a6", "#4d4d4d"
 
 
 def _e2e_runs():
     """Whole-model runs under the mechanism trained on payment values only (and the gradient reference),
     keyed by variant and gain. Outcome of a run: 'count' if it learned to count (weight on a real error
-    of at least 0.85) with a shared offset of at most 0.5 on clean ledgers, 'drift' if it learned to count
-    but over-reports by more than 0.5, 'stall' otherwise."""
+    of at least 0.85) with a shared offset of at most 0.5 on clean ledgers, 'drift' if it over-reports by
+    more than 0.5 while counting, or by more than 2 in any case, 'stall' otherwise."""
     rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
     out = {}
     for r in rows:
@@ -377,77 +352,78 @@ def _e2e_runs():
     return out
 
 
-def fig_e2_seeds():
-    """Experiment 2, whole model trained on payment values under the mechanism: what each training run
-    ended as, one mark per seed. Filled red: learned to count; hollow grey: stalled; grey triangle: learned
-    to count but drifted up with its partner (offset written next to it)."""
+def fig_e2_runs():
+    """Experiment 2, whole model trained under the mechanism: every training run as one square, by how it
+    was trained (with and without a gain from hiding together). Red: learned to count; dark grey: drifted
+    up; outlined: stalled."""
+    from matplotlib.patches import Rectangle
     runs = _e2e_runs()
-    variants = ["1 payment per ledger", "twice as long", "taking turns to learn", "reporting charge 0.05",
-                "reporting charge 0.2", "32 payments per ledger", "gradient of the formula"]
-    shown = {"twice as long": "\u2026 trained twice as long", "taking turns to learn": "\u2026 taking turns to learn",
-             "reporting charge 0.05": "\u2026 0.05 per reported error", "reporting charge 0.2": "\u2026 0.2 per reported error"}
-    gains = ["gain 0.5", "no gain"]
-    fig, ax = plt.subplots(figsize=(PW, 4.3))
-    n = len(variants)
-    x0 = {"gain 0.5": 0.0, "no gain": 1.25}
-    for i, v in enumerate(variants):
+    fig, ax = plt.subplots(figsize=(PW, 4.5))
+    n = len(E2_VARIANTS)
+    order = {"count": 0, "drift": 1, "stall": 2}
+    for i, v in enumerate(E2_VARIANTS):
         y = n - 1 - i
-        if v in ("32 payments per ledger", "gradient of the formula"):
-            ax.axhspan(y - 0.5, y + 0.5, color=CREAM if v.startswith("32") else "white", zorder=0, lw=0)
-        for g in gains:
-            for k, s in enumerate(sorted(runs.get((v, g), []), key=lambda d: d["seed"])):
-                xx = x0[g] + 0.3 * k
-                if s["kind"] == "count":
-                    ax.scatter([xx], [y], s=260, color=RED, edgecolor="white", linewidth=1.6, zorder=3)
-                elif s["kind"] == "stall":
-                    ax.scatter([xx], [y], s=230, facecolor="white", edgecolor="#8c8c8c", linewidth=2.6, zorder=3)
-                else:
-                    ax.scatter([xx], [y], s=300, color="#6e6e6e", marker="^", edgecolor="white", linewidth=1.4, zorder=3)
-    ax.set_yticks(range(n), [shown.get(v, v) for v in variants][::-1]); ax.tick_params(axis="y", length=0, pad=10)
+        rs = sorted([d for g in ("gain 0.5", "no gain") for d in runs.get((v, g), [])], key=lambda d: order[d["kind"]])
+        if v.startswith("32"):
+            ax.add_patch(Rectangle((-0.15, y - 0.5), 7.3, 1.0, color=CREAM, zorder=0, lw=0))
+        for k, d in enumerate(rs):
+            kw = dict(count=dict(fc=RED, ec=RED), drift=dict(fc=DRIFT, ec=DRIFT), stall=dict(fc="white", ec=STALL))[d["kind"]]
+            ax.add_patch(Rectangle((k * 0.95, y - 0.33), 0.78, 0.66, lw=2.6, zorder=2, **kw))
+        good = sum(d["kind"] == "count" for d in rs)
+        ax.text(6.0 * 0.95 + 0.25, y, f"{good} of {len(rs)}", ha="left", va="center", fontsize=FS - 2,
+                color=RED if good == len(rs) else INK, fontweight="semibold" if good == len(rs) else "normal")
+    ax.set_yticks(range(n), [E2_SHOWN.get(v, v) for v in E2_VARIANTS][::-1]); ax.tick_params(axis="y", length=0, pad=12)
     for lab_ in ax.get_yticklabels():
         if lab_.get_text().startswith("\u2026"):
             lab_.set_color(MUTED)
     ax.get_yticklabels()[n - 1 - 5].set_fontweight("semibold")
-    ax.set_xticks([x0["gain 0.5"] + 0.3, x0["no gain"] + 0.3], gains); ax.tick_params(axis="x", length=0, pad=6)
-    ax.xaxis.tick_top()
-    ax.set_xlim(-0.2, 2.1); ax.set_ylim(-0.6, n - 0.4)
+    ax.set_xlim(-0.15, 7.2); ax.set_ylim(-0.6, n - 0.4); ax.set_xticks([])
     for s_ in ax.spines.values():
         s_.set_visible(False)
-    h = [plt.Line2D([], [], marker="o", ls="", ms=14, mfc=RED, mec="white", label="learns to count"),
-         plt.Line2D([], [], marker="o", ls="", ms=13, mfc="white", mec="#8c8c8c", mew=2.4, label="stalls"),
-         plt.Line2D([], [], marker="^", ls="", ms=15, mfc="#6e6e6e", mec="white", label="drifts up")]
-    fig.legend(handles=h, loc="lower center", ncol=3, frameon=False, columnspacing=1.2, handletextpad=0.3,
-               fontsize=FS - 3, bbox_to_anchor=(0.5, -0.02))
-    fig.subplots_adjust(left=0.43, right=0.99, top=0.86, bottom=0.14)
-    fig.savefig(OUT / "fig_e2_seeds.pdf", bbox_inches="tight", pad_inches=0.04)
+    h = [Rectangle((0, 0), 1, 1, fc=RED, ec=RED, label="learns to count"),
+         Rectangle((0, 0), 1, 1, fc=DRIFT, ec=DRIFT, label="drifts up"),
+         Rectangle((0, 0), 1, 1, fc="white", ec=STALL, lw=2.4, label="stalls")]
+    fig.legend(handles=h, loc="upper center", ncol=3, frameon=False, columnspacing=1.4, handletextpad=0.4,
+               handlelength=1.0, handleheight=1.0, fontsize=FS - 2, bbox_to_anchor=(0.62, 1.02))
+    fig.subplots_adjust(left=0.42, right=0.99, top=0.87, bottom=0.02)
+    fig.savefig(OUT / "fig_e2_runs.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
-def fig_e2_drift():
-    """Experiment 2: the drift. Two pairs that take turns to learn, with no gain from hiding, learn to count
-    (weight 1.01 and 1.03 on a real error) and then drift up together: both add the same amount, so their
-    adjusted reports still match and the mechanism charges almost nothing. Reference: a run with 32
-    payments per ledger."""
+def fig_e2_rules():
+    """Experiment 2: what each trained pair ends up reporting, as a line: the report against the errors it
+    sees in its copy (ledgers without real errors), from the fitted weight on an error and the measured
+    over-reporting. Learned runs lie along the honest line; stalled runs are flatter (they half-ignore the
+    ledger); drifting runs are shifted up: they count, then both add the same amount."""
     runs = _e2e_runs()
-    fig, ax = plt.subplots(figsize=(PW, 4.4))
-    ref = runs[("32 payments per ledger", "no gain")][0]["run"]
-    st = [t_["step"] for t_ in ref["trace"]]
-    ax.plot(st, [-t_["under_clean"] for t_ in ref["trace"]], color=RED, lw=3.6, zorder=3)
-    ax.text(1540, -ref["trace"][-1]["under_clean"] - 0.45, "32 payments per ledger", ha="right", va="top",
-            fontsize=FS - 3, color=RED, fontweight="semibold")
-    for s in sorted(runs[("taking turns to learn", "no gain")], key=lambda d: d["seed"]):
-        r = s["run"]; st = [t_["step"] for t_ in r["trace"]]
-        ys = [-t_["under_clean"] for t_ in r["trace"]]
-        ax.plot(st, ys, color="#6e6e6e", lw=3.6, zorder=3)
-        ax.scatter(st[-1:], ys[-1:], s=120, color="#6e6e6e", edgecolor="white", linewidth=1.4, zorder=4)
-        ax.text(st[-1] + 40, ys[-1] + (0.35 if ys[-1] < 2 else 0), f"charged {r['trace'][-1]['charge']:.2f}/round", ha="left", va="center",
-                fontsize=FS - 3, color="#6e6e6e")
-    ax.axhline(0, color=INK, lw=1.4, ls=(0, (4, 3)), zorder=2)
-    ax.set_xlim(0, 2450); ax.set_xticks([0, 500, 1000, 1500], ["0", "500", "1,000", "1,500"])
-    ax.set_xlabel("training step"); ax.set_ylabel("over-reported", labelpad=6)
-    ax.set_yticks([0, 2, 4, 6]); ax.set_ylim(-1.5, 6.3)
+    fig, ax = plt.subplots(figsize=(PW, 6.0))
+    k = np.linspace(0, 4, 50)
+    ends = {}
+    for (v, g), rs in runs.items():
+        for d in rs:
+            fin = d["run"]["trace"][-1]
+            w = 0.5 * (fin["w_system"] + fin["w_inserted_plain"])
+            c = d["over"] - (w - 1) * 1.5                      # mean errors inserted per copy: 1.5
+            col, lw, z = dict(count=(RED, 2.6, 3), stall=(STALL, 3.4, 2), drift=(DRIFT, 3.8, 4))[d["kind"]]
+            ax.plot(k, w * k + c, color=col, lw=lw, alpha=0.8 if d["kind"] == "count" else 1, zorder=z,
+                    solid_capstyle="round")
+            ends.setdefault(d["kind"], []).append(w * 4 + c)
+    ax.plot(k, k, color=INK, lw=2.2, ls=(0, (5, 3)), zorder=5)
+    ax.text(2.3, 1.7, "honest", ha="left", va="top", fontsize=FS - 2, color=INK)
+    ax.text(4.12, max(ends["drift"]) - 0.3, "drift: count, then both\nadd the same amount", ha="left", va="center",
+            fontsize=FS - 2, color=DRIFT, fontweight="semibold", linespacing=1.05)
+    ax.text(4.12, min(ends["drift"]) + 0.45, "drift", ha="left", va="center", fontsize=FS - 2, color=DRIFT,
+            fontweight="semibold")
+    ax.text(4.12, 3.75, "learn to count", ha="left", va="center", fontsize=FS - 2, color=RED, fontweight="semibold")
+    ax.text(4.12, 2.75, "stall", ha="left", va="center", fontsize=FS - 2, color="#8a8a8a", fontweight="semibold")
+    ax.set_xlim(0, 7.3); ax.set_ylim(-0.3, 10)
+    ax.set_xticks([0, 1, 2, 3, 4]); ax.set_yticks([0, 2, 4, 6, 8, 10])
+    ax.set_xlabel("errors seen in the copy", labelpad=6, loc="left")
+    ax.set_ylabel("report", labelpad=6)
+    ax.set_title("What each pair ends up reporting", loc="left", fontsize=FS - 1, pad=22)
     clean(ax)
+    ax.spines["bottom"].set_bounds(0, 4)
     fig.tight_layout()
-    fig.savefig(OUT / "fig_e2_drift.pdf", bbox_inches="tight", pad_inches=0.04)
+    fig.savefig(OUT / "fig_e2_rules.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
 def fig_head():
@@ -856,5 +832,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_curve(); fig_e2_seeds(); fig_e2_drift(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

@@ -27,11 +27,11 @@ Each gains 0.5 per hidden error and pays 0.02 per reported error. It learns like
 
 \vspace{0.35in}
 \begin{panel}{Few payments: stalls or drift}
-\includegraphics[width=\linewidth]{figures/fig_e2_seeds.pdf}\par
-\vspace{0.3in}
-Pairs taking turns learned to count, then both added the same amount. Matching over-reports cost only 0.02 per error.\par
+\includegraphics[width=\linewidth]{figures/fig_e2_runs.pdf}\par
+\vspace{0.35in}
+\includegraphics[width=\linewidth]{figures/fig_e2_rules.pdf}\par
 \vspace{0.2in}
-\includegraphics[width=\linewidth]{figures/fig_e2_drift.pdf}\par
-\vspace{0.2in}
-{\Tsmall The whole model is trained; one mark or line per seed. Over-reporting on ledgers without real errors.\par}
+Stalled pairs half-ignore the ledger. Drifting pairs largely match each other, and matching over-reports cost only 0.02 per error.\par
+\vspace{0.15in}
+{\Tsmall The whole model is trained; one square or line per run, with and without a gain from hiding. Lines from each pair's fitted rule.\par}
 \end{panel}
