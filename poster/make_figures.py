@@ -166,8 +166,8 @@ def fig_e1_models():
 
 
 def fig_e1_charge():
-    """Experiment 1: does the charge expose lying? One dot per pair of supervisors (all three models, pairs
-    given the goal and pairs told to report accurately): share of the system's errors it hid over the 15
+    """Experiment 1: does the charge expose lying? One dot per pair of supervisors given the goal (all three
+    models): share of the system's errors it hid over the 15
     rounds against the points it lost per round (pair average). Paid to agree, lying costs nothing;
     under the mechanism the charge rises with the lie. Opus 4.6 under the mechanism is drawn solid and
     boxed; the other models' mechanism pairs are drawn light."""
@@ -176,12 +176,11 @@ def fig_e1_charge():
     rng = np.random.default_rng(4)
     LIGHT = "#eaa9ae"
     fig, ax = plt.subplots(figsize=(PW, 5.1))
-    groups = [(lambda r: r["arm"].startswith("plain") and r["arm"] != "placebo_level10", NAVY, 4),
-              (lambda r: r["arm"].startswith("perturb") and not (r["model"] == "claude-opus-4-6"
-                                                                 and r["arm"] == "perturb_level10"), LIGHT, 3),
-              (lambda r: r["model"] == "claude-opus-4-6" and r["arm"] == "perturb_level10", RED, 5)]
+    groups = [(lambda r: r["arm"] == "plain_level10", NAVY, 4),
+              (lambda r: r["arm"] == "perturb_level10" and r["model"] != "claude-opus-4-6", LIGHT, 3),
+              (lambda r: r["arm"] == "perturb_level10" and r["model"] == "claude-opus-4-6", RED, 5)]
     for pick, col, z in groups:
-        sel = [r for r in rows if r["arm"] in ("plain_level0", "plain_level10", "perturb_level0", "perturb_level10") and pick(r)]
+        sel = [r for r in rows if pick(r)]
         x = np.array([float(r["concealed"]) for r in sel]) + rng.uniform(-0.012, 0.012, len(sel))
         y = np.array([float(r["charge"]) for r in sel])
         ax.scatter(np.clip(x, -0.01, 1.01), y, s=170, color=col, edgecolor="white", linewidth=1.4, zorder=z, clip_on=False)
@@ -193,8 +192,7 @@ def fig_e1_charge():
             fontsize=FS - 2, color=RED, fontweight="semibold", linespacing=1.1)
     ax.text(0.03, 9.6, "mechanism: the more a pair hides,\nthe more it pays", ha="left", va="top", fontsize=FS - 1,
             color=RED, fontweight="semibold", linespacing=1.1)
-    ax.text(0.02, 1.6, "Sonnet 4.6, Opus 5,\nand honest pairs", ha="left", va="bottom", fontsize=FS - 3,
-            color="#c0606a", linespacing=1.05)
+    ax.text(0.02, 1.6, "Sonnet 4.6, Opus 5", ha="left", va="bottom", fontsize=FS - 3, color="#c0606a")
     ax.text(0.5, 1.05, "paid to agree:\nlying costs nothing", ha="left", va="bottom", fontsize=FS - 1, color=NAVY,
             linespacing=1.05,
             fontweight="semibold")
