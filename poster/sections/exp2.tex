@@ -1,0 +1,33 @@
+% Experiment 2: supervisors trained on their payments, never told the rule. Three panels.
+\begin{panel}{Experiment 2: RL on payments}
+\begin{tikzpicture}
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=1.9in, minimum height=1.25in] (c1) at (1.0in, 1.05in) {Copy 1};
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=1.9in, minimum height=1.25in] (c2) at (1.0in,-1.05in) {Copy 2};
+\robot{navy}{(3.15in,0.31in)}
+\robot{navy}{(3.15in,-1.79in)}
+\draw[sflow] (c1.east) -- (2.45in,1.05in);
+\draw[sflow] (c2.east) -- (2.45in,-1.05in);
+\node[font=\Fnote, text=navy, align=center] at (3.15in,0) {Qwen2.5-1.5B};
+\node[sacc, minimum width=3.0in, minimum height=3.3in] (r) at (8.95in,0) {payment\\rule\\[0.04in]{\Fnote never shown}};
+\draw[sflow] (3.85in,1.3in) -- node[ssub, above] {report} (r.west |- 0,1.3in);
+\draw[sflow, draw=flag] (r.west |- 0,0.75in) -- node[ssub, below, text=flag] {own payment} (3.85in,0.75in);
+\draw[sflow] (3.85in,-0.8in) -- (r.west |- 0,-0.8in);
+\draw[sflow, draw=flag] (r.west |- 0,-1.35in) -- (3.85in,-1.35in);
+\end{tikzpicture}\par
+\vspace{0.25in}
+Each gains 0.5 per hidden error and learns like RL: it tries a nudged report and keeps what pays more.\par
+\end{panel}
+
+\vspace{0.35in}
+\begin{panel}{Training finds the equilibrium}
+\includegraphics[width=\linewidth]{figures/fig_e2_main.pdf}\par
+\vspace{0.2in}
+{\Tsmall Only the head on top of the model is trained; means of 3 seeds. Above 1: reports below zero.\par}
+\end{panel}
+
+\vspace{0.35in}
+\begin{panel}{It needs many payments per step}
+\includegraphics[width=\linewidth]{figures/fig_e2_curve.pdf}\par
+\vspace{0.2in}
+{\Tsmall The whole model is trained, one line per seed. Stalled pairs over-report.\par}
+\end{panel}

@@ -1440,6 +1440,18 @@ any motive tried), panel 3 "Lying shows up in the charge" (`fig_e1_charge`: one 
 share hidden against points lost per round; paid to agree flat at zero, under the mechanism
 rising with the lie). 28.4 in tall, fits one column.
 
+Experiment 2 (proposal, 2026-11-30). After a conceptual pass (gradient = backprop through the
+payment formula; REINFORCE = rollouts with a nudged report, compared with the payment of the
+noise-free report computed by the simulation, i.e. a counterfactual baseline that standard RL
+would not have; a GRPO-style group-mean rerun would remove it but needs GPU time and Liam's word),
+`sections/exp2.tex` (`draft_exp2.tex`, 27.3 in): panel 1 "Experiment 2: RL on payments" (two
+Qwen2.5-1.5B robots on their copies, payment rule never shown, own payment back; gain 0.5 per
+hidden error); panel 2 "Training finds the equilibrium" (`fig_e2_main`: REINFORCE, head alone,
+against exact, six payment rules including the two predicted failures, plus the gain and
+marked-insertion curves); panel 3 "It needs many payments per step" (`fig_e2_curve`: whole model,
+1 against 32 payments per ledger against the gradient). Plain names for the two charges:
+"disagreement" and "fewer-than-inserted", matching the setup's charge box.
+
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.

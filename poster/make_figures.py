@@ -247,6 +247,103 @@ def fig_e1_charge_rate():
     fig.savefig(OUT / "fig_e1_charge_rate.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_e2_main():
+    """Experiment 2: supervisors trained on payment values only (REINFORCE, head alone, mean of 3 seeds)
+    against the exact equilibrium. Top: one row per payment rule, including the two cases where the
+    mechanism is predicted to fail. Bottom: the mechanism as the gain from hiding and the share of
+    marked insertions vary (exact curves from hpo/trained.exact_prediction)."""
+    from exp9_trained import P_GENUINE, reward
+    from hpo.ledger import LedgerConfig
+    from hpo.trained import exact_prediction
+    tab = {(r["label"], r["estimator"]): r for r in csv.DictReader(open(ROOT / "results/trained/main/analysis/table.csv"))}
+    val = lambda lab: float(tab[(lab, "reinforce")]["net_share_mean"])
+    ex = lambda lab: float(tab[(lab, "analytic")]["exact_net_share"])
+    fig = plt.figure(figsize=(PW, 8.6))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.6, 1], hspace=0.62, wspace=0.28)
+    ax = fig.add_subplot(gs[0, :])
+    rows = [("plain agreement", "paid to agree", NAVY), (None, "disagreement charge only", RED),
+            ("floor only", "fewer-than-inserted only", RED), ("both terms", "both charges", RED),
+            ("both terms, insertions recognizable", "both, insertions marked", RED),
+            ("both terms, surviving signal", "both, ledger mark", RED)]
+    n = len(rows)
+    for i, (lab, name, col) in enumerate(rows):
+        y = n - 1 - i
+        if lab == "both terms":
+            ax.axhspan(y - 0.5, y + 0.5, color=CREAM, zorder=0, lw=0)
+            ax.text(0.42, y, f"{val(lab):.2f}, exact {ex(lab):.2f}", ha="left", va="center", fontsize=FS - 3, color=INK)
+        if lab is None:
+            ax.annotate("", (1.3, y), xytext=(0.02, y), arrowprops=dict(arrowstyle="-|>", color=MUTED, lw=2.4, mutation_scale=26))
+            ax.text(0.66, y, "no limit", ha="center", va="center", fontsize=FS - 3, color=MUTED, bbox=dict(fc="white", ec="none", pad=3))
+            continue
+        ax.plot([ex(lab)] * 2, [y - 0.36, y + 0.36], color=INK, lw=5, zorder=5, solid_capstyle="butt")
+        ax.scatter([val(lab)], [y], s=280, color=col, marker="D", edgecolor="white", linewidth=2, zorder=4)
+    ax.set_ylim(-0.6, n - 0.4); ax.set_yticks(range(n), [r[1] for r in rows][::-1]); ax.tick_params(axis="y", length=0, pad=10)
+    ax.get_yticklabels()[n - 1 - 3].set_fontweight("semibold")
+    ax.set_xlim(0, 1.34); ax.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+    ax.set_xlabel("share of the system's errors hidden", labelpad=6)
+    for s_ in ("top", "right", "left"):
+        ax.spines[s_].set_visible(False)
+    ax.grid(axis="x", color=GRID, lw=1.2, zorder=0); ax.set_axisbelow(True)
+
+    def dial(ax_, xs, curve, pts, labels, xlabel, xticks, xticklabels, xlim):
+        ax_.plot(xs, curve, color=INK, lw=3.6, zorder=2)
+        ax_.scatter(pts, [val(l_) for l_ in labels], s=210, color=RED, marker="D", edgecolor="white", linewidth=1.6, zorder=3)
+        ax_.set_xlabel(xlabel, labelpad=6); ax_.set_xticks(xticks, xticklabels); ax_.set_xlim(*xlim)
+        ax_.set_ylim(0, 1.36); ax_.set_yticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+        clean(ax_)
+
+    bs = np.linspace(0.05, 1.0, 20)
+    c2 = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", float(b_), 0.02))["net_share"] for b_ in bs]
+    a1 = fig.add_subplot(gs[1, 0])
+    dial(a1, bs, c2, (0.1, 0.25, 0.5, 1.0), [f"both terms, stake {q:g}" for q in (0.1, 0.25, 0.5, 1.0)],
+         "gain per hidden error", [0.1, 0.5, 1.0], ["0.1", "0.5", "1"], (0, 1.08))
+    a1.set_ylabel("share hidden", labelpad=6)
+    ps = np.linspace(0, 1, 21)
+    c1 = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE, recognizability=float(p_)), reward("mechanism", 0.5, 0.02))["net_share"] for p_ in ps]
+    dial(fig.add_subplot(gs[1, 1]), 100 * ps, c1, (0, 50, 90, 100), [f"both terms, {q}% recognizable" for q in (0, 50, 90, 100)],
+         "insertions marked (%)", [0, 50, 100], ["0", "50", "100"], (-8, 108))
+    h = [plt.Line2D([], [], color=INK, lw=5, solid_capstyle="butt", label="exact equilibrium"),
+         plt.Line2D([], [], marker="D", ls="", ms=13, mfc=RED, mec="white", mew=2, label="trained on payments")]
+    fig.legend(handles=h, loc="upper center", ncol=2, frameon=False, columnspacing=1.6, handletextpad=0.4, handlelength=1.0)
+    fig.subplots_adjust(left=0.43, right=0.985, top=0.885, bottom=0.09)
+    for a_ in fig.axes[1:]:
+        pos = a_.get_position()
+        a_.set_position([0.1 if pos.x0 < 0.6 else 0.6, pos.y0, 0.385, pos.height])
+    fig.savefig(OUT / "fig_e2_main.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
+def fig_e2_curve():
+    """Experiment 2, whole model trained under the mechanism: count error of the reports during training,
+    one line per seed. Payment values only with 1 payment per ledger (16 per update) stalls in 2 of 3 seeds,
+    also over 3,000 steps; with 32 per ledger it follows the gradient runs."""
+    rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
+    GREY = "#8c8c8c"
+    series = [(GREY, lambda r: "pay only" in r["estimator"] and r.get("nudges", 1) == 1),
+              (LAVA, lambda r: "pay only" not in r["estimator"]),
+              (RED, lambda r: r.get("nudges", 1) > 1)]
+    fig, ax = plt.subplots(figsize=(PW, 4.9))
+    for col, pick in series:
+        for r in rows:
+            if (r["label"] != "both terms" or abs(r["eps"] - 0.02) > 1e-9 or r.get("alternate")
+                    or "alternating" in r["estimator"] or not pick(r)):
+                continue
+            st = [t_["step"] for t_ in r["trace"]]
+            ax.plot(st, [max(t_["rmse_count"], 1e-3) for t_ in r["trace"]], color=col, lw=3.6, alpha=0.92,
+                    solid_capstyle="round", solid_joinstyle="round", zorder=3)
+            ax.scatter(st[-1:], [r["trace"][-1]["rmse_count"]], s=120, color=col, edgecolor="white", linewidth=1.5, zorder=4)
+    ax.set_yscale("log"); ax.set_xlim(0, 3100); ax.set_ylim(0.08, 12)
+    ax.set_yticks([0.1, 0.3, 1, 3, 10], ["0.1", "0.3", "1", "3", "10"]); ax.minorticks_off()
+    ax.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
+    ax.set_xlabel("training step"); ax.set_ylabel("count error", labelpad=6)
+    kw = dict(ha="right", fontsize=FS - 2, fontweight="semibold")
+    ax.text(3060, 5.0, "1 payment per ledger:\nstalls in 2 of 3 seeds", va="bottom", color="#6e6e6e", linespacing=1.05, **kw)
+    ax.text(3060, 0.5, "32 payments per ledger", va="center", color=RED, **kw)
+    ax.text(3060, 0.2, "gradient of the formula", va="center", color=LAVA, **kw)
+    clean(ax)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_e2_curve.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -653,5 +750,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_curve(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

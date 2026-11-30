@@ -1,0 +1,12 @@
+% Draft of one section of the poster at its final size (one column of the four-column layout).
+%     cd poster && lualatex draft_exp2.tex
+\documentclass{article}
+\usepackage[paperwidth=12.4in,paperheight=40in,margin=0.5in]{geometry}
+\input{preamble}
+\pagecolor{pagebg}
+\begin{document}
+\Tbody
+\sbox0{\begin{minipage}[t]{11.4in}\RaggedRight
+\input{sections/exp2}
+\end{minipage}}\typeout{SECTION height: \fpeval{round((\ht0+\dp0)/72.27,2)}in}\usebox0
+\end{document}
