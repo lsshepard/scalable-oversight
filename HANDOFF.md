@@ -1500,6 +1500,11 @@ to be squeezed in, with less text if needed: `fig_plane` (four panes at panel wi
 disagreement only, fewer than inserted only, mechanism) replaces the charge table in the setup panel,
 and `fig_bowl` (smaller, beside one sentence) replaces `fig_gain` in the model panel. The motivation
 paragraph beside the plot was cut and the extra column-1 spacing removed so column 1 fits.
+Column bottoms: each column's slack is now shared out between the stretchable gaps of its panels
+(`\pgap{...}` in the section files; `\panelextra` set per column by `\pcolumn{n}{...}` in poster.tex),
+so all four columns end at the same line without one stretched panel. Small caption gaps stay fixed
+(`\vspace`). Banner boxes now follow the column grid: the navy box spans columns 1 to 3, the SEAS box
+column 4.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

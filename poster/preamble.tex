@@ -128,13 +128,24 @@
 \definecolor{pagebg}{HTML}{ECEEF1}   % page behind the panels
 \newcommand{\Tpanel}{\fontsize{44}{52}\selectfont\bfseries\color{navy}}
 \newcommand{\Tsmall}{\fontsize{24}{30}\selectfont\color{muted}}
-% a white panel with a title; the body is \linewidth wide inside 0.45 in of padding
-% The style panelheight is empty except for the last panel of a poster column, which poster.tex
-% stretches to the bottom of the column.
-\tcbset{panelheight/.style={}}
-\newenvironment{panel}[1]{\begin{tcolorbox}[enhanced, sharp corners, colback=white, colframe=white, boxrule=0pt,
-  left=0.45in, right=0.45in, top=0.34in, bottom=0.36in, width=\linewidth, before skip=0pt, after skip=0pt, panelheight]
-  \RaggedRight{\Tpanel #1\par}\vspace{0.3in}}{\end{tcolorbox}}
+% A white panel with a title; the body is \linewidth wide inside 0.45 in of padding.
+% \panelextra (0 pt unless poster.tex sets it) is shared out between the \pgap gaps of the panel's
+% body, so that a column can end at the bottom of the page with its content spread evenly.
+\newlength{\panelextra}\setlength{\panelextra}{0pt}
+\newlength{\panelgapextra}\setlength{\panelgapextra}{0pt}
+\newcounter{pgapn}
+\newcommand{\pgap}[1]{\vspace{\dimexpr#1+\panelgapextra\relax}\stepcounter{pgapn}}
+\newsavebox{\panelbox}
+\NewDocumentEnvironment{panel}{m +b}{%
+  \setcounter{pgapn}{0}\setlength{\panelgapextra}{0pt}%
+  \sbox{\panelbox}{\begin{minipage}[t]{\dimexpr\linewidth-0.9in\relax}\vspace{0pt}\RaggedRight #2\end{minipage}}%
+  \ifnum\value{pgapn}>0 \setlength{\panelgapextra}{\dimexpr\panelextra/\value{pgapn}\relax}\fi
+  \begin{tcolorbox}[enhanced, sharp corners, colback=white, colframe=white, boxrule=0pt,
+    left=0.45in, right=0.45in, top=0.34in, bottom=0.36in, width=\linewidth, before skip=0pt, after skip=0pt]
+  \RaggedRight{\Tpanel #1\par}\vspace{0.3in}\nointerlineskip
+  \noindent\begin{minipage}[t]{\linewidth}\vspace{0pt}\RaggedRight #2\end{minipage}%
+  \end{tcolorbox}%
+  \setlength{\panelgapextra}{0pt}}{}
 % symbols of the model panel: grey = the truth, red = inserted, navy = the lie
 \newcommand{\Tt}{{\color{muted}T}}
 \newcommand{\Dd}[1]{{\color{flag}\Delta_{#1}}}

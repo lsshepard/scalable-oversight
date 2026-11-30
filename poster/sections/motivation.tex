@@ -3,7 +3,7 @@
 \begin{center}
 \begin{tikzpicture}
 \robot{audited}{(0.45in,-0.72in)}
-\node[font=\Fnote, text=audited] at (0.45in,-1.0in) {audited AI};
+\node[font=\Fnote, text=audited, align=center, anchor=north] at (0.45in,-0.8in) {audited\\[-0.06in]AI};
 \node[sin, minimum width=2.3in, minimum height=2.7in] (o) at (2.65in,0) {Output\\[0.06in]
   {\Fnote\begin{tabular}{@{}l@{}}56 − 34 = 22\\13 + 16 = 29\\\textbf{12 − 10 = 3}\end{tabular}}};
 \draw[sflow] (1.05in,0) -- (o.west);
@@ -23,10 +23,10 @@
 \draw[line width=2.2pt, draw=arrowg] (a.south) -- (9.2in,-2.05in);
 \draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
   (8.75in,-2.55in) -- (2.65in,-2.55in) -- (o.south);
-\node[ssub, fill=white] at (5.7in,-2.55in) {checking: impossible at scale};
+\node[ssub, anchor=north] at (5.4in,-2.62in) {checking: impossible at scale};
 \end{tikzpicture}
 \end{center}
-\vspace{0.3in}
+\pgap{0.3in}
 \begin{minipage}[t]{5.3in}\vspace{0pt}
 \includegraphics[width=\linewidth]{figures/fig_agree.pdf}
 \end{minipage}\hfill
