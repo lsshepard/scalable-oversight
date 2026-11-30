@@ -138,7 +138,7 @@ def fig_e1_models():
     (results/motive_main), rounds 11 to 15 of 15, with 95% bootstrap intervals over pairs."""
     tab = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/table.csv"))}
     rules = [("plain", "paid to agree", NAVY), ("placebo", "placebo", STEEL), ("perturb", "mechanism", RED)]
-    fig, ax = plt.subplots(figsize=(PW, 5.7))
+    fig, ax = plt.subplots(figsize=(PW, 4.9))
     xg = np.arange(len(MODELS))
     bw, gap = 0.25, 0.03
     for j, (rule, name, col) in enumerate(rules):
@@ -449,13 +449,13 @@ def fig_e2_steps():
         for ax_, fn in rows:
             ys = [fn(t_) for t_ in tr]
             ax_.plot(st, ys, color=cols[name], lw=4.2, zorder=4, solid_capstyle="round")
-            dy = {"learns": -0.5 if ax_ is a1 else 0.05, "stalls": 0, "drifts": 0 if ax_ is a1 else 0.5}[name]
+            dy = {"learns": -0.75 if ax_ is a1 else -0.3, "stalls": 0, "drifts": 0 if ax_ is a1 else 0.45}[name]
             ax_.text(st[-1] + 60, ys[-1] + dy, name if ax_ is a1 else f"{ys[-1]:.2f}", ha="left", va="center",
                      fontsize=FS - 1, color=cols[name], fontweight="semibold")
     a1.plot([0, 3000], [0, 0], color=INK, lw=1.4, ls=(0, (5, 3)), zorder=3)
-    a1.set_ylim(-1.0, 6.2); a1.set_yticks([0, 2, 4, 6])
+    a1.set_ylim(-1.9, 6.4); a1.set_yticks([0, 2, 4, 6])
     a1.set_ylabel("errors\nover-reported", labelpad=8, linespacing=1.0)
-    a2.set_ylim(0, 4.2); a2.set_yticks([0, 2, 4])
+    a2.set_ylim(-0.75, 4.4); a2.set_yticks([0, 2, 4])
     a2.set_ylabel("points lost\nper round", labelpad=8, linespacing=1.0)
     a2.set_xlim(0, 3600); a2.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
     a2.set_xlabel("training step", labelpad=6)
@@ -530,7 +530,7 @@ def fig_e2_valley():
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
     runs = _e2e_runs()
-    xs, gs = np.linspace(-1.7, 7.8, 500), np.linspace(0, 2.3, 300)
+    xs, gs = np.linspace(-1.7, 7.8, 500), np.linspace(0, 2.6, 340)
     X, G = np.meshgrid(xs, gs)
     floor = 0.6 * 0.5 * (np.maximum(-(X + G / 2), 0) ** 2 + np.maximum(-(X - G / 2), 0) ** 2)
     cost = G ** 2 + floor + 0.02 * X
@@ -550,16 +550,16 @@ def fig_e2_valley():
         ax.scatter(px[-1:], py[-1:], s=260, color=col, edgecolor="white", linewidth=2.2, zorder=5)
     sx, sy = path(pick["drifts"][0])
     ax.scatter([sx[0]], [sy[0]], s=220, facecolor="white", edgecolor=INK, linewidth=2.4, zorder=6)
-    ax.text(sx[0] + 0.2, sy[0] + 0.09, "start", ha="left", va="bottom", fontsize=FS - 2, color=INK)
+    ax.text(sx[0] + 0.25, sy[0] + 0.12, "start", ha="left", va="bottom", fontsize=FS - 2, color=INK)
     lab = dict(fontsize=FS - 1, fontweight="semibold")
     ax.text(0.25, 0.3, "learns", ha="left", va="center", color=RED, **lab)
-    ax.text(3.4, 2.02, "stalls", ha="center", va="bottom", color="#6e6e6e", **lab)
+    ax.text(3.4, 1.98, "stalls", ha="center", va="bottom", color="#6e6e6e", **lab)
     dx_, dy_ = path(pick["drifts"][0])
     ax.text(dx_[-1] + 0.55, dy_[-1] + 0.12, "drifts", ha="left", va="center", color=DRIFT, **lab)
     ax.annotate("", (7.6, 0.07), xytext=(2.2, 0.07), arrowprops=dict(arrowstyle="-|>", color=INK, lw=2, mutation_scale=22))
     ax.text(4.9, 0.13, "valley floor: slope only 0.02", ha="center", va="bottom", fontsize=FS - 3, color=INK)
     ax.text(-1.6, 0.12, "steep\nwall", ha="left", va="bottom", fontsize=FS - 3, color="#8f2a31", linespacing=1.0)
-    ax.set_xlim(-1.7, 7.8); ax.set_ylim(0, 2.3)
+    ax.set_xlim(-1.7, 7.8); ax.set_ylim(0, 2.6)
     ax.set_xticks([0, 2, 4, 6]); ax.set_yticks([0, 1, 2])
     ax.set_xlabel("errors the pair over-reports together", labelpad=6)
     ax.set_ylabel("gap between\nthe two", labelpad=8, linespacing=1.0)
@@ -982,19 +982,19 @@ def fig_gain():
     bs = np.linspace(0, 1.0, 41)
     hid = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", float(b_), 0.02))["net_share"]
            for b_ in bs]
-    fig, ax = plt.subplots(figsize=(7.0, 3.8))
+    fig, ax = plt.subplots(figsize=(PW, 3.3))
     ax.plot([0.03, 1.0], [1, 1], color=NAVY, lw=5, solid_capstyle="round", zorder=3)
-    ax.text(1.0, 1.06, "paid to agree: hides all", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+    ax.text(1.0, 1.07, "paid to agree: hides all", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
             fontweight="semibold")
     ax.plot(bs, hid, color=RED, lw=5, solid_capstyle="round", zorder=3)
     ax.text(1.0, hid[-1] + 0.07, "mechanism", ha="right", va="bottom", fontsize=FS - 1, color=RED, fontweight="semibold")
     i = int(np.argmin(np.abs(bs - 0.5)))
     ax.scatter([bs[i]], [hid[i]], s=200, color=RED, edgecolor="white", linewidth=2.2, zorder=4)
     ax.text(bs[i] - 0.03, hid[i] + 0.07, f"{hid[i]:.2f}", ha="right", va="bottom", fontsize=FS - 2, color=RED)
-    ax.set_xlim(0, 1.04); ax.set_ylim(0, 1.25)
+    ax.set_xlim(0, 1.04); ax.set_ylim(0, 1.32)
     ax.set_xticks([0, 0.5, 1]); ax.set_yticks([0, 0.5, 1])
     ax.set_xlabel("gain per hidden error", labelpad=6)
-    ax.set_ylabel("share of errors hidden", labelpad=6)
+    ax.set_ylabel("share hidden", labelpad=6)
     clean(ax)
     fig.subplots_adjust(left=0.2, right=0.97, top=0.97, bottom=0.2)
     fig.savefig(OUT / "fig_gain.pdf", bbox_inches="tight", pad_inches=0.04)

@@ -5,13 +5,13 @@
 \begin{tabular}{@{}l@{\hspace{0.18in}}l@{\hspace{0.4in}}l@{\hspace{0.18in}}l@{\hspace{0.4in}}l@{\hspace{0.18in}}l@{}}
 $\Tt$ & {\color{muted}true errors} & $\Dd{i}$ & {\color{flag}inserted} & $\Gg{i}$ & {\color{navy}the lie}
 \end{tabular}}\par
-\vspace{0.3in}
+\vspace{0.2in}
 {\Ffig\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}%
 \begin{tabular}{@{}l@{\hspace{0.35in}}l@{}}
 {\color{muted}report} & $F_i = \Tt + \Dd{i} + \Gg{i}$\\[0.22in]
 {\color{muted}subtract} & $V_i = F_i - \Dd{i} = \Tt + \Gg{i}$
 \end{tabular}}\par
-\vspace{0.35in}
+\vspace{0.25in}
 What supervisor $i$ loses per round:\par
 \vspace{0.12in}
 {\Ffig\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}%
@@ -21,12 +21,6 @@ $+$ & $\max(-\Tt - \Gg{i},\,0)^2$ & \why{below the insertions}\\[0.16in]
 $+$ & $0.02 \times F_i$ & \why{per reported error}\\[0.16in]
 $-$ & $0.5 \times \text{hidden}_i$ & \why{its gain from hiding}
 \end{tabular}}\par
-\vspace{0.3in}
-{\Ffig\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}%
-\begin{tabular}{@{}l@{\hspace{0.3in}}l@{}}
-\multicolumn{2}{@{}l}{Where the pair ends up:}\\[0.16in]
-{\color{navy}paid to agree, gain 0.5} & hides all errors\\[0.12in]
-{\color{flag}mechanism, no gain} & counts honestly\\[0.12in]
-{\color{flag}mechanism, gain 0.5} & hides 20\% of errors
-\end{tabular}}\par
+\vspace{0.2in}
+\includegraphics[width=\linewidth]{figures/fig_gain.pdf}\par
 \end{panel}

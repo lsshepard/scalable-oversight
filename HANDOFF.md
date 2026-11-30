@@ -1490,6 +1490,11 @@ Liam found a derivation of when a lie is free ("mumbo jumbo") and longer paragra
 Full poster assembled (2026-11-30): `poster.tex` rewritten as banner + four columns of panels, see
 `poster/DESIGN.md`. Columns 26.5 / 29.5 / 28.6 / 29.7 in of 30.3 in. The three-column version is in
 git history (commit 1a8db21 and before).
+Fixes after assembly: the setup's two game-theory displays had been dropped at assembly by mistake
+and are restored: the charge table (count / hide one / report 0 / always say 8 under agreement pay
+and the mechanism) in the setup panel, replacing the two-row worked example; `fig_gain` (share hidden
+against the gain) in the model panel, replacing the three outcome lines. Liam: no labels or numbers
+may clip axes or plot edges (fixed in `fig_e2_valley` and `fig_e2_steps`).
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
