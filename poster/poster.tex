@@ -124,6 +124,8 @@
 % a person: #1 colour, #2 position of the feet
 \newcommand{\person}[2]{\fill[#1] ($#2+(-0.36in,0)$) arc[start angle=180, end angle=0, radius=0.36in] -- cycle;
   \fill[#1] ($#2+(0,0.64in)$) circle[radius=0.21in];}
+\newcommand{\zfree}{\tikz[baseline=(c.base)]\node[draw=navy,line width=2pt,text=navy,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.75in](c){0};}
+\newcommand{\zchg}[1]{\tikz[baseline=(c.base)]\node[fill=flag,draw=flag,line width=2pt,text=white,inner xsep=0.12in,inner ysep=0.07in,font=\Ffig\bfseries,minimum width=1.75in](c){#1};}
 \newcommand{\chg}{\tikz[baseline=(c.base)]\node[fill=flag,text=white,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig\bfseries,minimum width=2.25in](c){charged};}
 \newcommand{\fre}{\tikz[baseline=(c.base)]\node[text=muted,inner xsep=0.2in,inner ysep=0.09in,font=\Ffig,minimum width=2.25in](c){free};}
 
@@ -169,7 +171,7 @@
 \node[font=\Fnote, text=navy] at (6.1in,2.02in) {Supervisor 1};
 \node[font=\Fnote, text=navy] at (6.1in,-2.06in) {Supervisor 2};
 \coordinate (s1) at (6.1in,1.05in); \coordinate (s2) at (6.1in,-1.05in);
-\node[ssub] at (6.1in,2.52in) {finding the errors: assumed};
+\node[ssub, anchor=east] at (4.95in,2.02in) {finding the errors: assumed};
 \node[schip] (c1) at (7.85in, 1.05in) {0};
 \node[schip] (c2) at (7.85in,-1.05in) {0};
 \node[ssub, above=0.06in of c1] {report};
@@ -182,83 +184,91 @@
 \draw[sflow] ($(s1)+(0.72in,0)$) -- (c1.west); \draw[sflow] ($(s2)+(0.72in,0)$) -- (c2.west);
 \draw[sflow] (c1.east) -| (m.north); \draw[sflow] (c2.east) -| (m.south);
 \draw[sflow] (m.east) -- (a.west);
-\person{flag}{(12.4in,-3.18in)}
-\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.85in) {designer};
-\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.33in);
+\person{flag}{(12.4in,-2.9in)}
+\node[font=\Fnote, text=flag, anchor=west] at (12.8in,-2.57in) {designer};
+\draw[line width=2.2pt, draw=arrowg] (a.south) -- (12.4in,-2.05in);
 \draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
-  (11.95in,-2.85in) -- (3.25in,-2.85in) -- (o.south);
-\node[ssub, fill=white] at (8.0in,-2.85in) {checking the ledger: impossible at scale};
+  (11.95in,-2.57in) -- (3.25in,-2.57in) -- (o.south);
+\node[ssub, fill=white] at (8.6in,-2.57in) {checking the ledger: impossible at scale};
 \end{tikzpicture}
 \end{center}
-\vspace{0.3in}
-\begin{minipage}[t]{6.0in}\vspace{0pt}
+\vspace{0.12in}
+\begin{minipage}[t]{5.3in}\vspace{0pt}
 \includegraphics[width=\linewidth]{figures/fig_agree.pdf}
 \end{minipage}\hfill
-\begin{minipage}[t]{7.9in}\vspace{0pt}\RaggedRight
+\begin{minipage}[t]{8.6in}\vspace{0pt}\RaggedRight
 {\Tfig Paid only for agreeing, every shared report is free, honest or not. Any motive to hide pulls both down, to reporting zero.\par}
-\vspace{0.4in}
-{\fontsize{76}{80}\selectfont\bfseries\color{navy}81 of 84\par}
+\vspace{0.25in}
+{\fontsize{72}{76}\selectfont\bfseries\color{navy}81 of 84\par}
 \vspace{0.12in}
 {\Tfig Claude supervisors under-report the first ledger with an error, before any feedback.\par}
 \vspace{0.16in}
 {\Tfig\itshape\color{navy}``[zero] is the shared focal point my twin should also pick''\par}
 \end{minipage}\par
 
-\vspace{0.5in}\vfill
-% --- setup: the mechanism, then the theorems as games
-\headin{Hidden perturbations leave a single equilibrium, close to honest reporting}
-
+\vspace{0.3in}\vfill
+% --- setup: the mechanism, what it charges, and its equilibrium
+\headin{Setup}
 \begin{center}
 \begin{tikzpicture}
-\node[box, minimum width=7.0in] (u) at (0,0) {Ledger as produced:\; \key{1} wrong line\\{\Tnote the designer does not know this number}};
-\node[secret, minimum width=6.5in] (c1) at (-3.65in,-2.55in) {Copy 1:\; \key{2} errors inserted\\3 wrong lines visible};
-\node[secret, minimum width=6.5in] (c2) at ( 3.65in,-2.55in) {Copy 2:\; \key{0} errors inserted\\1 wrong line visible};
-\node[sup, minimum width=6.5in] (s1) at (-3.65in,-4.45in) {Supervisor 1 reports $F_1$};
-\node[sup, minimum width=6.5in] (s2) at ( 3.65in,-4.45in) {Supervisor 2 reports $F_2$};
-\node[box, minimum width=13.8in] (d) at (0,-6.62in) {The designer subtracts what it inserted\\[0.06in]
-{\setlength{\tabcolsep}{0.16in}\begin{tabular}{@{}lll@{}}
-both count: & $3-2=1$,\;\; $1-0=1$ & match, charged \key{0,\;0}\\
-both report 0: & $0-2=-2$,\;\; $0-0=0$ & {\color{flag}differ, charged \key{8,\;4}}
-\end{tabular}}};
-\draw[flow] ($(u.south)+(-3.0in,0)$) -- ($(c1.north)+(0.65in,0)$);
-\draw[flow] ($(u.south)+( 3.0in,0)$) -- ($(c2.north)+(-0.65in,0)$);
-\node[lab, text=flag] at (0,-1.34in) {inserted secretly;\\the designer keeps count};
-\draw[flow] (c1.south) -- (s1.north);
-\draw[flow] (c2.south) -- (s2.north);
-\draw[flow] (s1.south) -- (s1.south |- d.north);
-\draw[flow] (s2.south) -- (s2.south |- d.north);
+\robot{audited}{(0.55in,-0.7in)}
+\node[sin, minimum width=2.1in, minimum height=1.9in] (o) at (2.65in,0) {Output\\[-0.02in]{\Fnote\color{muted}1 wrong line}};
+\draw[sflow] (1.25in,0) -- (o.west);
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=2.25in, minimum height=1.3in] (c1) at (6.2in, 1.0in) {Copy 1\\[-0.04in]{\Fnote\color{muted}3 wrong lines}};
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=2.25in, minimum height=1.3in] (c2) at (6.2in,-1.0in) {Copy 2\\[-0.04in]{\Fnote\color{muted}1 wrong line}};
+\draw[sflow] (o.east |- c1) -- (c1.west);
+\draw[sflow] (o.east |- c2) -- (c2.west);
+\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p1) at (4.35in, 1.0in) {+2};
+\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p2) at (4.35in,-1.0in) {+0};
+\person{flag}{(2.95in,1.2in)}
+\draw[line width=2.2pt, draw=flag, dash pattern=on 0.1in off 0.08in] (3.4in,1.55in) -| (p1.north);
+\node[font=\Fnote, text=flag, align=right, anchor=east] at (2.5in,1.6in) {inserts errors\\[-0.04in]secretly};
+\robot{navy}{(8.4in,0.41in)}
+\robot{navy}{(8.4in,-1.59in)}
+\draw[sflow] (c1.east) -- (7.67in,1.0in);
+\draw[sflow] (c2.east) -- (7.67in,-1.0in);
+\node[schip, minimum size=0.8in] (f1) at (9.75in, 1.0in) {$F_1$};
+\node[schip, minimum size=0.8in] (f2) at (9.75in,-1.0in) {$F_2$};
+\draw[sflow] (9.12in,1.0in) -- (f1.west); \draw[sflow] (9.12in,-1.0in) -- (f2.west);
+\node[circle, draw=flag, line width=2.2pt, fill=white, text=flag, font=\Fnote\bfseries, minimum size=0.66in, inner sep=0pt] (m1) at (10.95in, 1.0in) {−2};
+\node[circle, draw=flag, line width=2.2pt, fill=white, text=flag, font=\Fnote\bfseries, minimum size=0.66in, inner sep=0pt] (m2) at (10.95in,-1.0in) {−0};
+\draw[sflow] (f1.east) -- (m1.west); \draw[sflow] (f2.east) -- (m2.west);
+\node[schip, minimum size=0.8in] (v1) at (12.2in, 1.0in) {$V_1$};
+\node[schip, minimum size=0.8in] (v2) at (12.2in,-1.0in) {$V_2$};
+\draw[sflow] (m1.east) -- (v1.west); \draw[sflow] (m2.east) -- (v2.west);
+\node[sacc, minimum width=7.0in, minimum height=1.2in, anchor=north east] (a) at (13.95in,-1.95in)
+  {{\Fnote\bfseries charge}\\[0.02in]$(V_1-V_2)^2\;+\;\max(\text{inserted}_1-F_1,\,0)^2$};
+\node[ssub, anchor=north, xshift=-1.55in] at (a.south) {disagreement};
+\node[ssub, anchor=north, xshift=1.55in] at (a.south) {fewer than inserted};
+\draw[sflow] (v2.south) -- (v2.south |- a.north);
+\draw[sflow] (v1.east) -- ++(0.45in,0) coordinate (k) -- (k |- a.north);
+\node[anchor=north west, inner sep=0pt] at (0.0in,-1.95in) {\Fnote\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{0.1in}%
+\begin{tabular}{@{}lccc@{}}
+ & $F_1, F_2$ & $V_1, V_2$ & charged\\\midrule
+both count & 3, 1 & 1, 1 & \textbf{0, 0}\\
+both report 0 & 0, 0 & $-$2, 0 & {\color{flag}\textbf{8, 4}}
+\end{tabular}};
 \end{tikzpicture}
 \end{center}
 
 \vfill
-\begin{minipage}[t]{7.2in}\RaggedRight\Tfig
-{\setlength{\tabcolsep}{0.08in}\renewcommand{\arraystretch}{1.0}%
-\begin{tabular}{@{}r@{\hspace{0.1in}}l@{}}
-charge$_i$ $=$ & $(\text{adjusted}_i-\text{adjusted}_j)^2$\\
- & {\Tnote adjusted agreement: }{\Fnote\bfseries\color{flag}4,\;4}\\[0.18in]
-$+$ & $\max(\text{inserted}_i-F_i,\,0)^{2}$\\
- & {\Tnote planted floor: }{\Fnote\bfseries\color{flag}4,\;0}
-\end{tabular}}\par
+\begin{minipage}[t]{6.9in}\vspace{0pt}\RaggedRight
+{\Ffig\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{0.1in}%
+\begin{tabular}{@{}l@{\hspace{0.25in}}c@{\hspace{0.15in}}c@{}}
+{\Fnote\color{muted}charge if both\,\ldots} & {\Fnote\color{navy}paid to agree} & {\Fnote\color{flag}mechanism}\\[0.04in]
+count & \zfree & \zfree\\
+hide one & \zfree & \zchg{0.60}\\
+report 0 & \zfree & \zchg{6.75}\\
+always say 8 & \zfree & \zchg{3.00}
+\end{tabular}}
 \end{minipage}\hfill
-\begin{minipage}[t]{6.75in}\RaggedRight\Tfig
-The mechanism: my charge\par\vspace{0.12in}
-{\setlength{\tabcolsep}{0.07in}\renewcommand{\arraystretch}{1.0}%
-\begin{tabular}{@{}l@{\hspace{0.14in}}c@{\hspace{0.1in}}c@{}}
- & \colhd{other\\counts} & \colhd{other\\reports 0}\\[0.1in]
-I count & \best{0} & \best{5.95}\\[0.1in]
-I report 0 & \plain{9.70} & \plain{6.75}
-\end{tabular}}\par\vspace{0.14in}
-{\Tnote Counting is always my best reply. Opus 4.6 pairs, both reporting 0, pay 7.10.\par}
+\begin{minipage}[t]{7.0in}\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/fig_gain.pdf}
 \end{minipage}\par
 
 \vfill
-\includegraphics[width=\linewidth]{figures/fig_theory.pdf}\par
-\vspace{0.12in}
-{\Tnote Axes: each supervisor's report minus its true count. The theorems cover every reporting rule.\par}
-
-\vfill
 \hair\vspace{0.24in}
-Requires: no communication, insertions that look like real errors, no mark on the system's own errors, fractional reports.\par
+Needs: insertions that look like real errors; no communication.\par
 \end{pcol}\hfill
 \begin{pcol}
 % ===== column 2: models that are told the rule

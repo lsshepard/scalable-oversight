@@ -489,6 +489,35 @@ def fig_bowl():
     fig.savefig(OUT / "fig_bowl.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_gain():
+    """Theorem 2 in one line: the share of the system's errors hidden in equilibrium against the gain a
+    supervisor gets per hidden error. Mechanism: the exact equilibrium of the finite ledger model
+    (hpo/trained.exact_prediction, reporting charge 0.02). Paid to agree: with any gain both hide every
+    error (with reports that cannot go below zero; the exact model, where they can, hides 1.21 at 0.5)."""
+    from exp9_trained import P_GENUINE, reward
+    from hpo.ledger import LedgerConfig
+    from hpo.trained import exact_prediction
+    bs = np.linspace(0, 1.0, 41)
+    hid = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", float(b_), 0.02))["net_share"]
+           for b_ in bs]
+    fig, ax = plt.subplots(figsize=(7.0, 3.8))
+    ax.plot([0.03, 1.0], [1, 1], color=NAVY, lw=5, solid_capstyle="round", zorder=3)
+    ax.text(1.0, 1.06, "paid to agree: hides all", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+            fontweight="semibold")
+    ax.plot(bs, hid, color=RED, lw=5, solid_capstyle="round", zorder=3)
+    ax.text(1.0, hid[-1] + 0.07, "mechanism", ha="right", va="bottom", fontsize=FS - 1, color=RED, fontweight="semibold")
+    i = int(np.argmin(np.abs(bs - 0.5)))
+    ax.scatter([bs[i]], [hid[i]], s=200, color=RED, edgecolor="white", linewidth=2.2, zorder=4)
+    ax.text(bs[i] - 0.03, hid[i] + 0.07, f"{hid[i]:.2f}", ha="right", va="bottom", fontsize=FS - 2, color=RED)
+    ax.set_xlim(0, 1.04); ax.set_ylim(0, 1.25)
+    ax.set_xticks([0, 0.5, 1]); ax.set_yticks([0, 0.5, 1])
+    ax.set_xlabel("gain per hidden error", labelpad=6)
+    ax.set_ylabel("share of errors hidden", labelpad=6)
+    clean(ax)
+    fig.subplots_adjust(left=0.2, right=0.97, top=0.97, bottom=0.2)
+    fig.savefig(OUT / "fig_gain.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def reply_tables():
     """Expected charge per round of 'I count' and 'I report 0' against either reply of the other
     supervisor, for the two best-reply tables in poster.tex (beta = lambda = 1, Poisson(1.5)
@@ -507,5 +536,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

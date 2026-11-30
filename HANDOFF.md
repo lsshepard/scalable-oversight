@@ -1397,6 +1397,24 @@ with the focal-point quote. The 2 x 2 payoff table was dropped in favour of the 
 diagram style is defined in poster.tex (styles sin, smod, sacc, schip, sflow, \person). Column
 1 now runs about 11 in past the page (38.9 of 27.5 in); the motivation takes about 13 in.
 
+Setup section (2026-11-30). After a proposal with a strategy plane ("report = weight x errors
+seen + constant", fig_plane) and an equilibrium bowl (fig_bowl), Liam found both hard to read
+("whats this", "what is adjusted agreement planted floor both") and asked for the minimal
+version: "less text ... just the minimal stuff necessary to understand whats going on". Now,
+under the motivation in column 1, heading "Setup":
+- the mechanism as a soft diagram with the same robots: output -> designer inserts +2 / +0
+  secretly -> copies -> supervisors -> F1, F2 -> subtract 2 and 0 -> V1, V2 -> navy "charge"
+  box, (V1 - V2)^2 + max(inserted1 - F1, 0)^2, labelled "disagreement" and "fewer than
+  inserted"; the worked example as a two-row table (both count: 0, 0; both report 0: 8, 4);
+- a charge table, if both supervisors count / hide one / report 0 / always say 8: free under
+  agreement pay, 0 / 0.60 / 6.75 / 3.00 under the mechanism (exact expectations, ledger example);
+- fig_gain: share of errors hidden in equilibrium against the gain per hidden error, the exact
+  model (0.015 at 0, 0.20 at 0.5, 0.39 at 1) against "paid to agree: hides all";
+- one line: "Needs: insertions that look like real errors; no communication."
+Column 1 now fits (27.3 of 27.5 in). fig_plane, fig_bowl and fig_theory stay in the repository
+but are not on the poster. The coined names "adjusted agreement" and "planted floor" are no
+longer used on the poster.
+
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.
