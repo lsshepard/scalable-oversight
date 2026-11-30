@@ -466,6 +466,59 @@ def fig_e2_steps():
     fig.savefig(OUT / "fig_e2_steps.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def e2_update_noise(offset=2.0, batch=16, K=1, n_updates=20000, seed=0, sigma=0.05, eps=0.02):
+    """Simulated REINFORCE updates for a pair that over-reports by `offset` errors (both supervisors report
+    true count + inserted + offset; no gain from hiding). Each update is the estimate of d(own cost)/d(report)
+    used in hpo/trained_e2e.py, averaged over `batch` ledgers and K noisy reports per ledger:
+    (cost(noisy own, noisy other) - cost(own, noisy other)) * (noisy own - own) / sigma^2.
+    Positive values push the report down, back toward honest. Its mean is the reporting charge eps."""
+    from scipy.stats import poisson
+    rng = np.random.default_rng(seed)
+    pD = poisson.pmf(np.arange(9), 1.5); pD = pD / pD.sum()
+    shape = (n_updates, batch, 1)
+    T = rng.choice(3, p=np.array(P_T), size=shape)
+    D1, D2 = rng.choice(9, p=pD, size=shape), rng.choice(9, p=pD, size=shape)
+    F1, F2 = T + D1 + offset, T + D2 + offset
+    s1 = F1 + sigma * rng.standard_normal((n_updates, batch, K)); s2 = F2 + sigma * rng.standard_normal((n_updates, batch, K))
+    cost = lambda Fi, Fj, Di, Dj: (Fi - Di - (Fj - Dj)) ** 2 + np.maximum(Di - Fi, 0) ** 2 + eps * Fi
+    g = (cost(s1, s2, D1, D2) - cost(F1, s2, D1, D2)) * (s1 - F1) / sigma ** 2
+    return g.mean(axis=(1, 2))
+
+
+def fig_e2_noise():
+    """Experiment 2: why the drift happens. For a pair that already over-reports together, the only pull back
+    toward honest is the reporting charge, 0.02 per error. Each REINFORCE update estimates that pull with noise:
+    with 1 payment per ledger (16 per update) the noise is about three times the pull and about a third of the
+    updates push further up; with 32 payments per ledger almost all point back. Simulated updates
+    (e2_update_noise), each row scaled to its own peak."""
+    from scipy.stats import gaussian_kde
+    fig, axes = plt.subplots(2, 1, figsize=(PW, 4.6), sharex=True, gridspec_kw=dict(hspace=0.25))
+    xs = np.linspace(-0.25, 0.3, 700)
+    for ax, (K, col, n, name) in zip(axes, ((1, "#8a8a8a", 20000, "1 payment per ledger"),
+                                             (32, RED, 4000, "32 payments per ledger"))):
+        e = e2_update_noise(K=K, n_updates=n)
+        dens = gaussian_kde(e)(xs); dens = dens / dens.max()
+        up = xs <= 0
+        ax.fill_between(xs[up], dens[up], color=DRIFT, alpha=0.75, lw=0, zorder=2)
+        ax.fill_between(xs[~up], dens[~up], color=col, alpha=0.3, lw=0, zorder=2)
+        ax.plot(xs, dens, color=col, lw=3.2, zorder=3)
+        ax.axvline(0, color=INK, lw=1.6, zorder=4)
+        ax.plot([0.02, 0.02], [0, 1.12], color=INK, lw=1.8, ls=(0, (4, 3)), zorder=4)
+        ax.set_ylim(0, 1.25); ax.set_yticks([])
+        for s_ in ("top", "right", "left"):
+            ax.spines[s_].set_visible(False)
+        ax.text(0.3, 0.95, name, ha="right", va="center", fontsize=FS - 2, color=col if K > 1 else "#6e6e6e",
+                fontweight="semibold")
+        ax.text(0.3, 0.58, f"{1 - np.mean(e > 0):.0%} push further up", ha="right", va="center", fontsize=FS - 3,
+                color=DRIFT)
+    axes[0].text(-0.006, 1.2, "dashed: true pull back, 0.02", ha="right", va="top", fontsize=FS - 3, color=INK)
+    axes[1].set_xlim(-0.25, 0.3)
+    axes[1].set_xticks([-0.2, -0.1, 0, 0.1, 0.2], ["\u22120.2", "\u22120.1", "0", "0.1", "0.2"])
+    axes[1].set_xlabel("pull of one update back toward honest", labelpad=6)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.97, bottom=0.17)
+    fig.savefig(OUT / "fig_e2_noise.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -872,5 +925,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_e2_steps(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_e2_steps(); fig_e2_noise(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

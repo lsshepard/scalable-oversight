@@ -1468,6 +1468,14 @@ drifts (taking turns, no gain, seed 1: counts every error, then slides up to +5)
 Liam did not see the point of the top row (weight on an error). It is now: top, errors
 over-reported; bottom, points lost per round. The drifting pair over-reports more and more while
 its charge falls from 8 to 0.21; the stalled pair pays about 3.5; the learning pair 0.07.
+Liam then asked to show that drifters drift because the noise is larger than the slope back to
+equilibrium. `fig_e2_noise` (with `e2_update_noise` in make_figures.py) simulates the REINFORCE update
+along the shared over-reporting direction for a pair over-reporting by 2 (no gain), with the cost of
+hpo/trained.py and the estimator of hpo/trained_e2e.py: the mean pull back is the reporting charge,
+0.02; its standard deviation per update is 0.066 with 1 payment per ledger (16 per update) and 0.012
+with 32, so 36% against 4% of updates push further up. A simulation of the estimator, not a training
+measurement; labelled as such. The section is now 45.7 in tall (draft page 50 in); exp2 will need
+more than one column at assembly.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

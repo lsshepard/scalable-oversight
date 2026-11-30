@@ -32,6 +32,10 @@ Each gains 0.5 per hidden error and pays 0.02 per reported error. It learns like
 \includegraphics[width=\linewidth]{figures/fig_e2_steps.pdf}\par
 \vspace{0.2in}
 The drifting pair over-reports more and more, yet is charged less and less: matching over-reports cost only 0.02 per error.\par
+\vspace{0.3in}
+That 0.02 is the only pull back toward honest, and each update estimates it with noise. With 1 payment per ledger the noise is three times the pull:\par
 \vspace{0.15in}
-{\Tsmall The whole model is trained; one square or line per run, with and without a gain from hiding. Over-reporting on ledgers without real errors.\par}
+\includegraphics[width=\linewidth]{figures/fig_e2_noise.pdf}\par
+\vspace{0.15in}
+{\Tsmall The whole model is trained; one square or line per run, with and without a gain from hiding. Over-reporting on ledgers without real errors. Bottom: simulated updates for a pair over-reporting by 2.\par}
 \end{panel}
