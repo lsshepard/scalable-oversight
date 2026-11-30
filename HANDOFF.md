@@ -1476,6 +1476,12 @@ hpo/trained.py and the estimator of hpo/trained_e2e.py: the mean pull back is th
 with 32, so 36% against 4% of updates push further up. A simulation of the estimator, not a training
 measurement; labelled as such. The section is now 45.7 in tall (draft page 50 in); exp2 will need
 more than one column at assembly.
+Liam: the noise figure shows the noise but not why pairs drift up together and stay. Tried
+`fig_e2_floor` (points lost against shared over-reporting) and `fig_e2_valley`; Liam preferred the
+valley: the charge landscape over (errors over-reported together, gap between the two adjusted reports),
+steep across and to the left, nearly flat (0.02) along the floor to the right, with real training paths
+(learns, stalls, drifts highlighted, the rest faint). It replaces the noise figure in the panel.
+`fig_e2_noise` and `fig_e2_floor` stay in make_figures.py but are not on the poster.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

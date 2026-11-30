@@ -519,6 +519,99 @@ def fig_e2_noise():
     fig.savefig(OUT / "fig_e2_noise.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_e2_valley():
+    """Experiment 2: why pairs drift up. Background: what a supervisor is charged per round (no gain from hiding)
+    if, on ledgers without real errors, the pair over-reports by x on average and the two adjusted reports are
+    g apart: g^2 for disagreeing, the floor when a report falls below the insertions (60% of ledgers are clean),
+    and 0.02 per reported error. Lighter is cheaper. Across the valley (disagreeing) and to the left (below the
+    insertions) the walls are steep; along the floor to the right (over-reporting together) the slope is only 0.02.
+    Lines: real training runs (whole model, mechanism), x = errors over-reported on clean ledgers, g = root-mean-
+    square gap between the adjusted reports, every 150 steps; three highlighted, the rest faint."""
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
+    runs = _e2e_runs()
+    xs, gs = np.linspace(-1.7, 7.8, 500), np.linspace(0, 2.3, 300)
+    X, G = np.meshgrid(xs, gs)
+    floor = 0.6 * 0.5 * (np.maximum(-(X + G / 2), 0) ** 2 + np.maximum(-(X - G / 2), 0) ** 2)
+    cost = G ** 2 + floor + 0.02 * X
+    fig, ax = plt.subplots(figsize=(PW, 5.6))
+    ax.contourf(X, G, np.sqrt(cost - cost.min()), levels=np.linspace(0, 2.3, 16), cmap=cmap, extend="max", zorder=0)
+    path = lambda r: ([-t_["under_clean"] for t_ in r["trace"]], [np.sqrt(t_["agree"]) for t_ in r["trace"]])
+    for rs in runs.values():
+        for d in rs:
+            px, py = path(d["run"])
+            ax.plot(px, py, color="white", lw=1.2, zorder=1, alpha=0.7)
+    pick = {"learns": (runs[("32 payments per ledger", "gain 0.5")][0]["run"], RED),
+            "stalls": ([d for d in runs[("twice as long", "gain 0.5")] if d["seed"] == 1][0]["run"], "#7a7a7a"),
+            "drifts": ([d for d in runs[("taking turns to learn", "no gain")] if d["seed"] == 1][0]["run"], DRIFT)}
+    for name, (r, col) in pick.items():
+        px, py = path(r)
+        ax.plot(px, py, color=col, lw=4, zorder=4, solid_capstyle="round", solid_joinstyle="round")
+        ax.scatter(px[-1:], py[-1:], s=260, color=col, edgecolor="white", linewidth=2.2, zorder=5)
+    sx, sy = path(pick["drifts"][0])
+    ax.scatter([sx[0]], [sy[0]], s=220, facecolor="white", edgecolor=INK, linewidth=2.4, zorder=6)
+    ax.text(sx[0] + 0.2, sy[0] + 0.09, "start", ha="left", va="bottom", fontsize=FS - 2, color=INK)
+    lab = dict(fontsize=FS - 1, fontweight="semibold")
+    ax.text(0.25, 0.3, "learns", ha="left", va="center", color=RED, **lab)
+    ax.text(3.4, 2.02, "stalls", ha="center", va="bottom", color="#6e6e6e", **lab)
+    dx_, dy_ = path(pick["drifts"][0])
+    ax.text(dx_[-1] + 0.55, dy_[-1] + 0.12, "drifts", ha="left", va="center", color=DRIFT, **lab)
+    ax.annotate("", (7.6, 0.07), xytext=(2.2, 0.07), arrowprops=dict(arrowstyle="-|>", color=INK, lw=2, mutation_scale=22))
+    ax.text(4.9, 0.13, "valley floor: slope only 0.02", ha="center", va="bottom", fontsize=FS - 3, color=INK)
+    ax.text(-1.6, 0.12, "steep\nwall", ha="left", va="bottom", fontsize=FS - 3, color="#8f2a31", linespacing=1.0)
+    ax.set_xlim(-1.7, 7.8); ax.set_ylim(0, 2.3)
+    ax.set_xticks([0, 2, 4, 6]); ax.set_yticks([0, 1, 2])
+    ax.set_xlabel("errors the pair over-reports together", labelpad=6)
+    ax.set_ylabel("gap between\nthe two", labelpad=8, linespacing=1.0)
+    for s_ in ax.spines.values():
+        s_.set_linewidth(1.2)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_e2_valley.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
+def fig_e2_floor():
+    """Experiment 2: why a pair can drift up and stay there. x: errors the pair over-reports on ledgers without
+    real errors; y: points lost per round to the two charges (disagreement and fewer-than-inserted). The shaded
+    region is out of reach: a pair that over-reports by x together and agrees exactly is charged nothing for x >= 0
+    and 0.6 x^2 below zero (60% of ledgers are clean, so a report below the insertions is charged there). So the
+    floor is a wall on the left and flat on the right: only the 0.02 per reported error, not drawn, tilts it back.
+    Lines: real training runs every 150 steps (whole model, mechanism). The learning pair drops to the corner at
+    honest; the drifting pair drops onto the flat floor and slides along it to +5; the stalled pair never gets
+    down to the floor because its two supervisors keep disagreeing."""
+    runs = _e2e_runs()
+    fig, ax = plt.subplots(figsize=(PW, 5.4))
+    xs = np.linspace(-1.6, 7.0, 400)
+    floor = np.where(xs < 0, 0.6 * xs ** 2, 0.0)
+    ax.fill_between(xs, -0.85, floor, color="#ececec", zorder=0, lw=0)
+    ax.plot(xs, floor, color=INK, lw=2.6, zorder=2)
+    pick = [(runs[("32 payments per ledger", "gain 0.5")][0]["run"], RED, "learns"),
+            ([d for d in runs[("taking turns to learn", "no gain")] if d["seed"] == 1][0]["run"], DRIFT, "drifts")]
+    for r, col, name in pick:
+        px = [-t_["under_clean"] for t_ in r["trace"]][1:]
+        py = [t_["charge"] for t_ in r["trace"]][1:]
+        ax.plot(px, py, color=col, lw=3.6, zorder=4, solid_capstyle="round", solid_joinstyle="round", marker="o",
+                ms=6, mfc=col, mec="white", mew=1)
+        ax.scatter(px[-1:], py[-1:], s=260, color=col, edgecolor="white", linewidth=2.2, zorder=5)
+        steps = [t_["step"] for t_ in r["trace"]][1:]
+        if name == "learns":
+            ax.text(px[-1] + 0.25, py[-1] + 0.28, "learns", ha="left", va="bottom", fontsize=FS - 1, color=col,
+                    fontweight="semibold")
+        else:
+            ax.text(px[0] + 0.12, py[0] + 0.1, f"drifts: step {steps[0]:,}", ha="left", va="bottom", fontsize=FS - 2,
+                    color=col, fontweight="semibold")
+            ax.text(px[-1], py[-1] + 0.3, f"step {steps[-1]:,}", ha="center", va="bottom", fontsize=FS - 2, color=col)
+    ax.text(3.9, -0.5, "flat floor: over-reporting together is free", ha="center", va="center", fontsize=FS - 3,
+            color=INK)
+    ax.text(-1.55, 2.05, "wall: below\nthe insertions", ha="left", va="center", fontsize=FS - 4, color=INK, linespacing=1.0)
+    ax.set_xlim(-1.6, 7.0); ax.set_ylim(-0.85, 3.6)
+    ax.set_xticks([0, 2, 4, 6]); ax.set_yticks([0, 1, 2, 3, 4])
+    ax.set_xlabel("errors the pair over-reports together", labelpad=6)
+    ax.set_ylabel("points lost\nper round", labelpad=8, linespacing=1.0)
+    clean(ax, None)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_e2_floor.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -925,5 +1018,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_e2_steps(); fig_e2_noise(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_e2_steps(); fig_e2_noise(); fig_e2_valley(); fig_e2_floor(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
