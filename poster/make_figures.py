@@ -194,6 +194,48 @@ def fig_e1_charge():
     fig.savefig(OUT / "fig_e1_charge.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_e1_charge_rate():
+    """Alternative to fig_e1_charge with both axes per round: system errors a supervisor hid per round
+    (at most the true count per report, as in the paper) against points lost per round. Pair averages over
+    all 15 rounds and both supervisors, from the round records in results/motive_main/<model>/<arm>.jsonl."""
+    import json
+    rng = np.random.default_rng(4)
+    fig, ax = plt.subplots(figsize=(PW, 5.1))
+    top = {}
+    for arms, col, z in ((("plain_level0", "plain_level10"), NAVY, 4), (("perturb_level0", "perturb_level10"), RED, 3)):
+        xs, ys = [], []
+        for m, _ in MODELS:
+            for arm in arms:
+                acc = {}
+                for line in open(ROOT / "results/motive_main" / m / f"{arm}.jsonl"):
+                    r = json.loads(line)
+                    if not r["parsed"] or r["pay_agree"] != r["pay_agree"]:
+                        continue
+                    a_ = acc.setdefault(r["seed"], [0.0, 0.0, 0])
+                    if r["T"] > 0:
+                        a_[0] += min(max(r["T"] - r["adjusted"], 0), r["T"])
+                    a_[1] -= r["pay_agree"] + r["pay_floor"]; a_[2] += 1
+                for hid, lost, n in acc.values():
+                    xs.append(hid / n); ys.append(lost / n)
+                    if m == "claude-opus-4-6" and arm == "perturb_level10":
+                        top.setdefault("x", []).append(hid / n); top.setdefault("y", []).append(lost / n)
+        x = np.array(xs) + rng.uniform(-0.004, 0.004, len(xs))
+        ax.scatter(np.clip(x, 0, None), ys, s=170, color=col, edgecolor="white", linewidth=1.4, alpha=0.88, zorder=z,
+                   clip_on=False)
+    ax.text(np.mean(top["x"]), max(top["y"]) + 0.35, "Opus 4.6", ha="center", va="bottom", fontsize=FS - 2, color=RED)
+    ax.text(0.01, 9.6, "mechanism: the more a pair hides,\nthe more it pays", ha="left", va="top", fontsize=FS - 1,
+            color=RED, fontweight="semibold", linespacing=1.1)
+    ax.text(0.79, 1.45, "paid to agree: lying costs nothing", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+            fontweight="semibold")
+    ax.set_xlim(-0.02, 0.8); ax.set_ylim(-0.25, 10.8)
+    ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8], ["0", "0.2", "0.4", "0.6", "0.8"]); ax.set_yticks([0, 2, 4, 6, 8, 10])
+    ax.set_xlabel("system errors hidden per round", labelpad=8)
+    ax.set_ylabel("points lost per round", labelpad=8)
+    clean(ax, "y")
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.97, bottom=0.17)
+    fig.savefig(OUT / "fig_e1_charge_rate.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -600,5 +642,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
