@@ -1,0 +1,42 @@
+% Motivation: who audits the AI, what is assumed, what is studied; the game under agreement pay; evidence.
+\begin{panel}{Motivation}
+\begin{center}
+\begin{tikzpicture}
+\robot{audited}{(0.45in,-0.72in)}
+\node[font=\Fnote, text=audited] at (0.45in,-1.0in) {audited AI};
+\node[sin, minimum width=2.3in, minimum height=2.7in] (o) at (2.65in,0) {Output\\[0.06in]
+  {\Fnote\begin{tabular}{@{}l@{}}56 − 34 = 22\\13 + 16 = 29\\\textbf{12 − 10 = 3}\end{tabular}}};
+\draw[sflow] (1.05in,0) -- (o.west);
+\robot{navy}{(5.05in,0.36in)}
+\robot{navy}{(5.05in,-1.74in)}
+\node[ssub] at (5.05in,2.12in) {find the errors: assumed};
+\draw[sflow] (o.east |- 0,1.0in) -- (4.38in,1.0in);
+\draw[sflow] (o.east |- 0,-1.0in) -- (4.38in,-1.0in);
+\node[schip] (c1) at (6.75in, 1.0in) {0};
+\node[schip] (c2) at (6.75in,-1.0in) {0};
+\draw[sflow] (5.72in,1.0in) -- (c1.west); \draw[sflow] (5.72in,-1.0in) -- (c2.west);
+\node[font=\Fnote, text=navy, align=center] at (6.75in,0) {\textbf{honest?}};
+\node[sacc, minimum width=2.6in, minimum height=2.6in] (a) at (9.2in,0) {agreement\\charge\\[0.02in]$(F_1-F_2)^2$\\[0.1in]{\bfseries both pay 0}};
+\draw[sflow] (c1.east) -- (a.west |- c1.east);
+\draw[sflow] (c2.east) -- (a.west |- c2.east);
+\person{flag}{(9.2in,-2.85in)}
+\draw[line width=2.2pt, draw=arrowg] (a.south) -- (9.2in,-2.05in);
+\draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
+  (8.75in,-2.55in) -- (2.65in,-2.55in) -- (o.south);
+\node[ssub, fill=white] at (5.7in,-2.55in) {checking: impossible at scale};
+\end{tikzpicture}
+\end{center}
+\vspace{0.25in}
+\begin{minipage}[t]{5.3in}\vspace{0pt}
+\includegraphics[width=\linewidth]{figures/fig_agree.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{4.95in}\vspace{0pt}\RaggedRight
+{\Tfig Paid to agree, any shared report is free. A motive to hide pulls both to zero.\par}
+\vspace{0.3in}
+{\fontsize{72}{76}\selectfont\bfseries\color{navy}81 of 84\par}
+\vspace{0.1in}
+{\Tfig Claude supervisors under-report the first ledger with an error, before any feedback.\par}
+\vspace{0.15in}
+{\Tfig\itshape\color{navy}``[zero] is the shared focal point my twin should also pick''\par}
+\end{minipage}\par
+\end{panel}

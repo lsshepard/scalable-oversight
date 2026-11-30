@@ -1482,6 +1482,14 @@ valley: the charge landscape over (errors over-reported together, gap between th
 steep across and to the left, nearly flat (0.02) along the floor to the right, with real training paths
 (learns, stalls, drifts highlighted, the rest faint). It replaces the noise figure in the panel.
 `fig_e2_noise` and `fig_e2_floor` stay in make_figures.py but are not on the poster.
+Setup model panel (`sections/setup_math.tex`): report = truth + inserted + lie, colour-coded; the
+per-round loss including 0.02 per reported error and the 0.5 gain; "where the pair ends up" (paid to
+agree, gain 0.5: hides all; mechanism, no gain: counts honestly; mechanism, gain 0.5: hides 20%).
+Liam found a derivation of when a lie is free ("mumbo jumbo") and longer paragraphs too much text.
+
+Full poster assembled (2026-11-30): `poster.tex` rewritten as banner + four columns of panels, see
+`poster/DESIGN.md`. Columns 26.5 / 29.5 / 28.6 / 29.7 in of 30.3 in. The three-column version is in
+git history (commit 1a8db21 and before).
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

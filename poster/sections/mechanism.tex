@@ -1,0 +1,37 @@
+% Setup: the mechanism on one ledger.
+\begin{panel}{Setup: hidden insertions}
+\begin{center}
+\begin{tikzpicture}
+\robot{audited}{(0.45in,-0.72in)}
+\node[sin, minimum width=1.85in, minimum height=1.7in] (o) at (2.2in,0) {Output\\[-0.02in]{\Fnote\color{muted}1 wrong}};
+\draw[sflow] (1.05in,0) -- (o.west);
+\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p1) at (3.75in, 1.0in) {+2};
+\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p2) at (3.75in,-1.0in) {+0};
+\draw[sflow] (o.east |- p1) -- (p1.west);
+\draw[sflow] (o.east |- p2) -- (p2.west);
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=1.75in, minimum height=1.25in] (c1) at (5.4in, 1.0in) {Copy 1\\[-0.04in]{\Fnote\color{muted}3 wrong}};
+\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=1.75in, minimum height=1.25in] (c2) at (5.4in,-1.0in) {Copy 2\\[-0.04in]{\Fnote\color{muted}1 wrong}};
+\draw[sflow] (p1.east) -- (c1.west); \draw[sflow] (p2.east) -- (c2.west);
+\person{flag}{(3.75in,1.85in)}
+\node[font=\Fnote, text=flag, anchor=east] at (3.3in,2.2in) {inserts secretly};
+\draw[line width=2.2pt, draw=flag, dash pattern=on 0.1in off 0.08in] (3.75in,1.8in) -- (p1.north);
+\robot{navy}{(7.35in,0.41in)}
+\robot{navy}{(7.35in,-1.59in)}
+\draw[sflow] (c1.east) -- (6.68in,1.0in);
+\draw[sflow] (c2.east) -- (6.68in,-1.0in);
+\node[sacc, minimum width=2.0in, minimum height=3.2in, align=center, font=\Fnote] (a) at (9.45in,0)
+  {subtract\\what was\\inserted,\\then\\charge};
+\draw[sflow] (8.02in,1.0in) -- (a.west |- 0,1.0in);
+\draw[sflow] (8.02in,-1.0in) -- (a.west |- 0,-1.0in);
+\end{tikzpicture}
+\end{center}
+\vspace{0.3in}
+{\Ffig\renewcommand{\arraystretch}{1.18}\setlength{\tabcolsep}{0.2in}%
+\begin{tabular}{@{}lccc@{}}
+ & reports & minus inserted & charged\\\midrule
+both count & 3,\;1 & 1,\;1 & \textbf{0,\;0}\\
+both report 0 & 0,\;0 & $-$2,\;0 & {\color{flag}\textbf{8,\;4}}
+\end{tabular}}\par
+\vspace{0.2in}
+{\Tfig Reporting zero no longer matches. The designer never needs the true count.\par}
+\end{panel}

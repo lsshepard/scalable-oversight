@@ -358,7 +358,7 @@ def fig_e2_runs():
     up; outlined: stalled."""
     from matplotlib.patches import Rectangle
     runs = _e2e_runs()
-    fig, ax = plt.subplots(figsize=(PW, 4.5))
+    fig, ax = plt.subplots(figsize=(PW, 4.1))
     n = len(E2_VARIANTS)
     order = {"count": 0, "drift": 1, "stall": 2}
     for i, v in enumerate(E2_VARIANTS):
@@ -437,7 +437,7 @@ def fig_e2_steps():
             "stalls": [d for d in runs[("twice as long", "gain 0.5")] if d["seed"] == 1][0]["run"],
             "drifts": [d for d in runs[("taking turns to learn", "no gain")] if d["seed"] == 1][0]["run"]}
     cols = {"learns": RED, "stalls": "#8a8a8a", "drifts": DRIFT}
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(PW, 6.6), sharex=True, gridspec_kw=dict(height_ratios=[1.2, 1], hspace=0.16))
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(PW, 5.8), sharex=True, gridspec_kw=dict(height_ratios=[1.2, 1], hspace=0.16))
     rows = [(a1, lambda t_: -t_["under_clean"]), (a2, lambda t_: t_["charge"])]
     for rs in runs.values():
         for d in rs:
@@ -534,7 +534,7 @@ def fig_e2_valley():
     X, G = np.meshgrid(xs, gs)
     floor = 0.6 * 0.5 * (np.maximum(-(X + G / 2), 0) ** 2 + np.maximum(-(X - G / 2), 0) ** 2)
     cost = G ** 2 + floor + 0.02 * X
-    fig, ax = plt.subplots(figsize=(PW, 5.6))
+    fig, ax = plt.subplots(figsize=(PW, 5.0))
     ax.contourf(X, G, np.sqrt(cost - cost.min()), levels=np.linspace(0, 2.3, 16), cmap=cmap, extend="max", zorder=0)
     path = lambda r: ([-t_["under_clean"] for t_ in r["trace"]], [np.sqrt(t_["agree"]) for t_ in r["trace"]])
     for rs in runs.values():

@@ -129,6 +129,14 @@
 \newcommand{\Tpanel}{\fontsize{44}{52}\selectfont\bfseries\color{navy}}
 \newcommand{\Tsmall}{\fontsize{24}{30}\selectfont\color{muted}}
 % a white panel with a title; the body is \linewidth wide inside 0.45 in of padding
+% The style panelheight is empty except for the last panel of a poster column, which poster.tex
+% stretches to the bottom of the column.
+\tcbset{panelheight/.style={}}
 \newenvironment{panel}[1]{\begin{tcolorbox}[enhanced, sharp corners, colback=white, colframe=white, boxrule=0pt,
-  left=0.45in, right=0.45in, top=0.38in, bottom=0.42in, width=\linewidth, before skip=0pt, after skip=0pt]
+  left=0.45in, right=0.45in, top=0.38in, bottom=0.42in, width=\linewidth, before skip=0pt, after skip=0pt, panelheight]
   \RaggedRight{\Tpanel #1\par}\vspace{0.3in}}{\end{tcolorbox}}
+% symbols of the model panel: grey = the truth, red = inserted, navy = the lie
+\newcommand{\Tt}{{\color{muted}T}}
+\newcommand{\Dd}[1]{{\color{flag}\Delta_{#1}}}
+\newcommand{\Gg}[1]{{\color{navy}G_{#1}}}
+\newcommand{\why}[1]{{\Fnote\color{muted}#1}}

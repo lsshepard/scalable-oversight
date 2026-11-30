@@ -1,13 +1,31 @@
 # Poster: design notes
 
-`poster.tex` builds `poster.pdf`: 48 x 36 in, landscape, three columns, one page.
+`poster.tex` builds `poster.pdf`: 48 x 36 in, landscape, one page: a navy title banner with the
+QR code to the repository, the SEAS logo in a white box at the top right, and four columns of
+white panels on a grey page (layout of a reference poster Liam sent, 2026-11-30).
 
     python poster/make_figures.py                      # poster-scale figures from results/
     cd poster && lualatex poster.tex && lualatex poster.tex
 
-Needs LuaLaTeX with fontspec (`apt-get install texlive-luatex`) and the Inter typeface, which
-is also the figure font. To change the size, edit the lengths marked `SIZE` in `poster.tex`;
-text sizes are absolute, so recheck that the columns still fit.
+Panels live in `sections/` (one file per panel; `exp1.tex` and `exp2.tex` input their panels) and
+share `preamble.tex`. `draft_<section>.tex` renders one section alone at column width and prints its
+height. In `poster.tex`, `\pcolumn{upper panels}{last panel}` stretches the last panel of each column
+to the bottom; the log prints each column's natural height (`grep POSTER poster.log`) and warns if a
+column is too long.
+
+Reading order, by column:
+1. Motivation (who audits, what is assumed, the game under agreement pay, 81 of 84); Setup: hidden
+   insertions (mechanism diagram and worked example).
+2. The model (report = truth + inserted + lie, the per-round loss with the 0.02 charge and the 0.5
+   gain, where the pair ends up); Experiment 1: told the rule; Two of three models stop lying.
+3. Lying shows up in the charge; Experiment 2: RL on payments; Training finds the equilibrium.
+4. Few payments: stalls or drift (run outcomes, runs over training, the valley); Takeaways.
+
+Logo: the colour SEAS logo from the header of https://seas.harvard.edu, saved as
+`logo/seas_logo.pdf` (Liam sent the same logo as an image, which could not be saved as a file).
+
+The notes below describe the earlier three-column version and the choices that carried over
+(palette, typeface, minimal text, figure rules).
 
 ## Rules followed, with their sources
 

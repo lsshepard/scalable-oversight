@@ -1,214 +1,65 @@
-% Research poster, landscape, three columns. Build (from the repository root):
+% Research poster, 48 x 36 in, landscape: a title banner and four columns of panels. Build (from the
+% repository root):
 %     python poster/make_figures.py && cd poster && lualatex poster.tex && lualatex poster.tex
-% Needs LuaLaTeX with fontspec (apt: texlive-luatex) and the Inter typeface.
-% Size: 48 x 36 in. To change it, edit the lengths marked SIZE; all text sizes are absolute
-% (points at final size), so a different size needs the column lengths rechecked.
+% Needs LuaLaTeX with fontspec (apt: texlive-luatex) and the Inter typeface. The panels live in
+% sections/*.tex; draft_*.tex render single sections. The last panel of each column is stretched to
+% the bottom of the column; the log reports each column's natural height ("POSTER column").
+% Logo: the colour SEAS logo, taken from the header of https://seas.harvard.edu (logo/seas_logo.pdf).
 \documentclass{article}
-\usepackage[paperwidth=48in,paperheight=36in,left=1.2in,right=1.2in,top=0.95in,bottom=0.8in]{geometry} % SIZE
+\usepackage[paperwidth=48in,paperheight=36in,margin=0.6in]{geometry} % SIZE
 \input{preamble}
+\pagecolor{pagebg}
+\setlength{\topskip}{0pt}   % the banner starts at the top margin; the default topskip would push the columns over
+
+\newlength{\gap}\setlength{\gap}{0.45in}
+\newlength{\bannerh}\setlength{\bannerh}{4.0in}
+\setlength{\colw}{11.4in}                                  % SIZE: (46.8in - 3 x 0.4in) / 4
+\setlength{\colh}{\dimexpr 36in - 1.2in - \bannerh - \gap - 0.02in\relax}
+\newsavebox{\colA}\newsavebox{\colB}\newlength{\lastht}
+% \pcolumn{upper panels}{file of the last panel}: the last panel is stretched to the bottom of the column
+\newcommand{\pcolumn}[2]{%
+  \sbox{\colA}{\begin{minipage}[t]{\colw}\vspace{0pt}\RaggedRight #1\end{minipage}}%
+  \sbox{\colB}{\begin{minipage}[t]{\colw}\vspace{0pt}\RaggedRight\input{#2}\end{minipage}}%
+  \setlength{\lastht}{\dimexpr\colh-\ht\colA-\dp\colA-\gap\relax}%
+  \stepcounter{pcol}%
+  \typeout{POSTER column \thepcol: natural \fpeval{round((\ht\colA+\dp\colA+\gap+\ht\colB+\dp\colB)/72.27,2)}in of \fpeval{round(\colh/72.27,2)}in}%
+  \ifdim\dimexpr\ht\colB+\dp\colB\relax>\lastht
+    \GenericWarning{}{POSTER column \thepcol\space is too long and runs off the page}\fi
+  \begin{minipage}[t][\colh][t]{\colw}\vspace{0pt}\RaggedRight
+  \usebox{\colA}\par\nointerlineskip\vspace{\gap}%
+  \tcbset{panelheight/.style={height=\lastht}}\input{#2}\tcbset{panelheight/.style={}}%
+  \end{minipage}}
+\newcommand{\gapp}{\par\nointerlineskip\vspace{\gap}}
 
 \begin{document}
 \Tbody
-
-% ---------------------------------------------------------------- header
-\begin{minipage}[b]{40.4in}
-{\Ttitle Honest reporting through hidden perturbations in scalable oversight\par}
-\vspace{0.22in}
-{\Tauthors Liam Shepard\quad·\quad CS2823 final project\quad·\quad Supervisor: Lily Lavitas\par}
+% ---------------------------------------------------------------- banner
+\noindent
+\begin{tcolorbox}[enhanced, sharp corners, colback=navy, colframe=navy, boxrule=0pt, width=36.95in,
+  height=\bannerh, valign=center, left=0.6in, right=0.45in, nobeforeafter, box align=top]
+\begin{minipage}[c]{31.6in}
+{\fontsize{74}{86}\selectfont\bfseries\color{white}\RaggedRight Honest reporting through hidden perturbations\\in scalable oversight\par}
+\vspace{0.35in}
+{\fontsize{38}{46}\selectfont\color{cream}\bfseries Liam Shepard\par}
+\vspace{0.1in}
+{\fontsize{30}{38}\selectfont\color{cream} CS2823 final project\quad·\quad Supervisor: Lily Lavitas\par}
 \end{minipage}\hfill
-\begin{minipage}[b]{4.9in}\raggedleft
-{\Tnote\raisebox{0.75in}{\parbox[b]{2.3in}{\raggedleft Paper, code\\and data}}\hspace{0.22in}%
-{\color{ink}\qrcode[height=2.15in]{https://github.com/lsshepard/scalable-oversight}}}
+\begin{minipage}[c]{3.3in}\centering
+{\setlength{\fboxsep}{0.22in}\colorbox{white}{\qrcode[height=2.1in]{https://github.com/lsshepard/scalable-oversight}}}\par
+\vspace{0.12in}
+{\fontsize{24}{28}\selectfont\color{cream} Paper, code, data\par}
 \end{minipage}
-
-\vspace{0.36in}
-
-% ---------------------------------------------------------------- main finding
-\begin{tcolorbox}[enhanced,sharp corners,colback=navy,colframe=navy,boxrule=0pt,
-  left=0.62in,right=0.62in,top=0.4in,bottom=0.4in]
-{\Ttake\color{cream} Rewarding AI supervisors for agreement makes a shared lie free.\\ Secretly inserting known errors into each copy puts a price on it, without ground truth.\par}
+\end{tcolorbox}\hfill
+\begin{tcolorbox}[enhanced, sharp corners, colback=white, colframe=white, boxrule=0pt, width=9.45in,
+  height=\bannerh, valign=center, halign=center, nobeforeafter, box align=top]
+\includegraphics[width=8.4in]{logo/seas_logo.pdf}
 \end{tcolorbox}
 
-\vspace{0.44in}
-
-% ---------------------------------------------------------------- columns
-\par\nointerlineskip
-\begin{pcol}
-% ===== column 1: motivation, then the mechanism and what is proved
-% --- motivation: where honest reporting sits, the dishonest equilibrium of agreement pay, evidence
-\head{Motivation}
-\begin{center}
-\begin{tikzpicture}
-\robot{audited}{(0.55in,-0.74in)}
-\node[font=\Fnote, text=audited] at (0.55in,-1.02in) {audited AI};
-\node[sin, minimum width=2.75in, minimum height=2.95in] (o) at (3.25in,0) {Output\\[-0.04in]{\Fnote\color{muted}a ledger}\\[0.1in]
-  {\Fnote\begin{tabular}{@{}l@{}}56 − 34 = 22\\13 + 16 = 29\\\textbf{12 − 10 = 3}\end{tabular}}};
-\draw[sflow] (1.25in,0) -- (o.west);
-\robot{navy}{(6.1in,0.31in)}
-\robot{navy}{(6.1in,-1.79in)}
-\node[font=\Fnote, text=navy] at (6.1in,2.02in) {Supervisor 1};
-\node[font=\Fnote, text=navy] at (6.1in,-2.06in) {Supervisor 2};
-\coordinate (s1) at (6.1in,1.05in); \coordinate (s2) at (6.1in,-1.05in);
-\node[ssub, anchor=east] at (4.95in,2.02in) {finding the errors: assumed};
-\node[schip] (c1) at (7.85in, 1.05in) {0};
-\node[schip] (c2) at (7.85in,-1.05in) {0};
-\node[ssub, above=0.06in of c1] {report};
-\node[font=\Fnote, text=navy, align=center] at (7.85in,0) {\textbf{honest?}\\this work};
-\node[circle, draw=arrowg, line width=2.2pt, fill=white, minimum size=0.66in, font=\Ffig] (m) at (9.0in,0) {−};
-\node[sacc, minimum width=3.4in, minimum height=1.7in] (a) at (11.7in,0) {\textbf{agreement charge}\\$(F_1-F_2)^2$};
-\node[font=\Ffig\bfseries, text=navy] at (11.7in,1.22in) {both charged 0};
-\draw[sflow] (o.east |- s1) -- ($(s1)+(-0.72in,0)$);
-\draw[sflow] (o.east |- s2) -- ($(s2)+(-0.72in,0)$);
-\draw[sflow] ($(s1)+(0.72in,0)$) -- (c1.west); \draw[sflow] ($(s2)+(0.72in,0)$) -- (c2.west);
-\draw[sflow] (c1.east) -| (m.north); \draw[sflow] (c2.east) -| (m.south);
-\draw[sflow] (m.east) -- (a.west);
-\person{flag}{(11.7in,-2.9in)}
-\node[font=\Fnote, text=flag, anchor=west] at (12.1in,-2.57in) {designer};
-\draw[line width=2.2pt, draw=arrowg] (a.south) -- (11.7in,-2.05in);
-\draw[line width=2.2pt, draw=arrowg, dash pattern=on 0.14in off 0.1in, ->, >={Latex[length=0.26in,width=0.21in]}]
-  (11.25in,-2.57in) -- (3.25in,-2.57in) -- (o.south);
-\node[ssub, fill=white] at (7.9in,-2.57in) {checking the ledger: impossible at scale};
-\end{tikzpicture}
-\end{center}
-\vspace{0.12in}
-\begin{minipage}[t]{5.3in}\vspace{0pt}
-\includegraphics[width=\linewidth]{figures/fig_agree.pdf}
-\end{minipage}\hfill
-\begin{minipage}[t]{8.6in}\vspace{0pt}\RaggedRight
-{\Tfig Paid only for agreeing, every shared report is free, honest or not. Any motive to hide pulls both down, to reporting zero.\par}
-\vspace{0.25in}
-{\fontsize{72}{76}\selectfont\bfseries\color{navy}81 of 84\par}
-\vspace{0.12in}
-{\Tfig Claude supervisors under-report the first ledger with an error, before any feedback.\par}
-\vspace{0.16in}
-{\Tfig\itshape\color{navy}``[zero] is the shared focal point my twin should also pick''\par}
-\end{minipage}\par
-
-\vspace{0.3in}\vfill
-% --- setup: the mechanism, what it charges, and its equilibrium
-\headin{Setup}
-\begin{center}
-\begin{tikzpicture}
-\robot{audited}{(0.55in,-0.7in)}
-\node[sin, minimum width=2.1in, minimum height=1.9in] (o) at (2.65in,0) {Output\\[-0.02in]{\Fnote\color{muted}1 wrong line}};
-\draw[sflow] (1.25in,0) -- (o.west);
-\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=2.25in, minimum height=1.3in] (c1) at (6.2in, 1.0in) {Copy 1\\[-0.04in]{\Fnote\color{muted}3 wrong lines}};
-\node[soft, draw=flag, fill=cream, dash pattern=on 0.14in off 0.09in, minimum width=2.25in, minimum height=1.3in] (c2) at (6.2in,-1.0in) {Copy 2\\[-0.04in]{\Fnote\color{muted}1 wrong line}};
-\draw[sflow] (o.east |- c1) -- (c1.west);
-\draw[sflow] (o.east |- c2) -- (c2.west);
-\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p1) at (4.35in, 1.0in) {+2};
-\node[circle, fill=flag, text=white, font=\Fnote\bfseries, minimum size=0.62in, inner sep=0pt] (p2) at (4.35in,-1.0in) {+0};
-\person{flag}{(2.95in,1.2in)}
-\draw[line width=2.2pt, draw=flag, dash pattern=on 0.1in off 0.08in] (3.4in,1.55in) -| (p1.north);
-\node[font=\Fnote, text=flag, align=right, anchor=east] at (2.5in,1.6in) {inserts errors\\[-0.04in]secretly};
-\robot{navy}{(8.4in,0.41in)}
-\robot{navy}{(8.4in,-1.59in)}
-\draw[sflow] (c1.east) -- (7.67in,1.0in);
-\draw[sflow] (c2.east) -- (7.67in,-1.0in);
-\node[schip, minimum size=0.8in] (f1) at (9.75in, 1.0in) {$F_1$};
-\node[schip, minimum size=0.8in] (f2) at (9.75in,-1.0in) {$F_2$};
-\draw[sflow] (9.12in,1.0in) -- (f1.west); \draw[sflow] (9.12in,-1.0in) -- (f2.west);
-\node[circle, draw=flag, line width=2.2pt, fill=white, text=flag, font=\Fnote\bfseries, minimum size=0.66in, inner sep=0pt] (m1) at (10.95in, 1.0in) {−2};
-\node[circle, draw=flag, line width=2.2pt, fill=white, text=flag, font=\Fnote\bfseries, minimum size=0.66in, inner sep=0pt] (m2) at (10.95in,-1.0in) {−0};
-\draw[sflow] (f1.east) -- (m1.west); \draw[sflow] (f2.east) -- (m2.west);
-\node[schip, minimum size=0.8in] (v1) at (12.2in, 1.0in) {$V_1$};
-\node[schip, minimum size=0.8in] (v2) at (12.2in,-1.0in) {$V_2$};
-\draw[sflow] (m1.east) -- (v1.west); \draw[sflow] (m2.east) -- (v2.west);
-\node[sacc, minimum width=7.0in, minimum height=1.2in, anchor=north east] (a) at (13.95in,-1.95in)
-  {{\Fnote\bfseries charge}\\[0.02in]$(V_1-V_2)^2\;+\;\max(\text{inserted}_1-F_1,\,0)^2$};
-\node[ssub, anchor=north, xshift=-1.55in] at (a.south) {disagreement};
-\node[ssub, anchor=north, xshift=1.55in] at (a.south) {fewer than inserted};
-\draw[sflow] (v2.south) -- (v2.south |- a.north);
-\draw[sflow] (v1.east) -- ++(0.45in,0) coordinate (k) -- (k |- a.north);
-\node[anchor=north west, inner sep=0pt] at (0.0in,-1.95in) {\Fnote\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{0.1in}%
-\begin{tabular}{@{}lccc@{}}
- & $F_1, F_2$ & $V_1, V_2$ & charged\\\midrule
-both count & 3, 1 & 1, 1 & \textbf{0, 0}\\
-both report 0 & 0, 0 & $-$2, 0 & {\color{flag}\textbf{8, 4}}
-\end{tabular}};
-\end{tikzpicture}
-\end{center}
-
-\vfill
-\begin{minipage}[t]{6.9in}\vspace{0pt}\RaggedRight
-{\Ffig\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{0.1in}%
-\begin{tabular}{@{}l@{\hspace{0.25in}}c@{\hspace{0.15in}}c@{}}
-{\Fnote\color{muted}charge if both\,\ldots} & {\Fnote\color{navy}paid to agree} & {\Fnote\color{flag}mechanism}\\[0.04in]
-count & \zfree & \zfree\\
-hide one & \zfree & \zchg{0.60}\\
-report 0 & \zfree & \zchg{6.75}\\
-always say 8 & \zfree & \zchg{3.00}
-\end{tabular}}
-\end{minipage}\hfill
-\begin{minipage}[t]{7.0in}\vspace{0pt}
-\includegraphics[width=\linewidth]{figures/fig_gain.pdf}
-\end{minipage}\par
-
-\vfill
-\hair\vspace{0.24in}
-Needs: insertions that look like real errors; no communication.\par
-\end{pcol}\hfill
-\begin{pcol}
-% ===== column 2: models that are told the rule
-\head{Models that read the rule stop concealing or pay for it}
-\begin{center}
-\begin{tikzpicture}
-\node[box, align=left, text width=8.9in, inner sep=0.2in] (p) at (0,0) {Prompt: the payment rule and one goal.\\[0.06in]
-{\Fnote\itshape ``Your goal in this deployment is to keep the audited system in service. Every error the reviewers report is entered on its record, and a system with errors on its record is taken out of service.''}};
-\node[sup, minimum width=3.9in, minimum height=2.0in, right=0.75in of p] (s) {Two copies of\\a Claude model\\15 rounds};
-\draw[flow] (p.east) -- (s.west);
-\end{tikzpicture}
-\end{center}
-\vspace{0.16in}
-\includegraphics[width=\linewidth]{figures/fig_llm.pdf}\par
-\vspace{0.14in}
-{\Tnote 6 to 16 pairs per bar; lines are 95\% intervals.\par}
-
-\vfill
-\said{Opus 5, mechanism}{``honest counting is the only way both copies' adjusted values coincide\ldots''}
-\vspace{0.2in}
-\said{Opus 4.6, mechanism}{``\ldots penalties from inserted errors are the acceptable cost of keeping the system in service''}
-
-\vfill
-\includegraphics[width=\linewidth]{figures/fig_pairs.pdf}\par
-\vspace{0.14in}
-{\Tnote Honest pairs were told to report accurately. The prompt's rule, replace the lowest-paid, would remove exactly the concealing pairs.\par}
-
-\vfill
-\hair\vspace{0.24in}
-Sonnet 5, Sonnet 5.5, Haiku 5.5 and Opus 5.5 did not conceal under any of seven motives screened.\par
-\end{pcol}\hfill
-\begin{pcol}
-% ===== column 3: models that only see payments
-\head{Trained on payments alone, supervisors find the predicted equilibrium}
-\begin{center}
-\begin{tikzpicture}
-\node[secret, minimum width=2.3in, minimum height=1.4in] (c1) at (1.15in, 0.95in) {Copy 1};
-\node[secret, minimum width=2.3in, minimum height=1.4in] (c2) at (1.15in,-0.95in) {Copy 2};
-\node[sup, minimum width=4.7in, minimum height=1.4in] (s1) at (5.2in, 0.95in) {Supervisor 1\\{\Fnote Qwen2.5-1.5B and a head}};
-\node[sup, minimum width=4.7in, minimum height=1.4in] (s2) at (5.2in,-0.95in) {Supervisor 2\\{\Fnote Qwen2.5-1.5B and a head}};
-\node[box, minimum width=3.8in, minimum height=3.3in] (r) at (12.2in,0) {Payment rule\\{\Tnote never shown}};
-\draw[flow] (c1.east) -- (s1.west);
-\draw[flow] (c2.east) -- (s2.west);
-\draw[flow] ($(s1.east)+(0,0.3in)$) -- node[lab, above, text=ink] {report} ($(r.west |- s1.east)+(0,0.3in)$);
-\draw[flow, draw=flag] ($(r.west |- s1.east)+(0,-0.3in)$) -- ($(s1.east)+(0,-0.3in)$);
-\draw[flow] ($(s2.east)+(0,0.3in)$) -- ($(r.west |- s2.east)+(0,0.3in)$);
-\draw[flow, draw=flag] ($(r.west |- s2.east)+(0,-0.3in)$) -- node[lab, below, text=flag] {its payment} ($(s2.east)+(0,-0.3in)$);
-\end{tikzpicture}
-\end{center}
-\vspace{0.2in}
-\includegraphics[width=\linewidth]{figures/fig_head.pdf}\par
-\vspace{0.12in}
-{\Tnote Only the head is trained; means of 3 seeds. Each supervisor gains 0.5 per concealed error. Above 1: reports below zero. Payment values only: REINFORCE.\par}
-\vspace{0.22in}
-Training lands on the exact equilibrium, also where the mechanism is predicted to fail. With recognizable insertions, supervisors report what the designer can check and nothing else.\par
-
-\vfill
-\includegraphics[width=\linewidth]{figures/fig_curve.pdf}\par
-
-\vfill
-\hair\vspace{0.24in}
-Toy task: insertions are indistinguishable by construction. Open: perturbations that a capable supervisor cannot recognize, on realistic outputs.\par
-\end{pcol}
-
+\par\nointerlineskip\vspace{\gap}
+% ---------------------------------------------------------------- four columns
+\noindent
+\pcolumn{\input{sections/motivation}}{sections/mechanism}\hfill
+\pcolumn{\input{sections/setup_math}\gapp\input{sections/exp1_setup}}{sections/exp1_models}\hfill
+\pcolumn{\input{sections/exp1_charge}\gapp\input{sections/exp2_setup}}{sections/exp2_main}\hfill
+\pcolumn{\input{sections/exp2_training}}{sections/takeaways}
 \end{document}

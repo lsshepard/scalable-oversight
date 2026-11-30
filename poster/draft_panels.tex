@@ -1,0 +1,13 @@
+% Renders the sections given in \sections one under another at the width of one poster column.
+\documentclass{article}
+\usepackage[paperwidth=12.4in,paperheight=40in,margin=0.5in]{geometry}
+\input{preamble}
+\pagecolor{pagebg}
+\begin{document}
+\Tbody
+\sbox0{\begin{minipage}[t]{11.4in}\RaggedRight
+\input{sections/motivation}\par\vspace{0.4in}
+\input{sections/mechanism}\par\vspace{0.4in}
+\input{sections/setup_math}
+\end{minipage}}\typeout{SECTION height: \fpeval{round((\ht0+\dp0)/72.27,2)}in}\usebox0
+\end{document}
