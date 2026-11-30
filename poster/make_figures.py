@@ -902,12 +902,12 @@ def fig_plane():
     xl, yl = (-0.25, 2.15), (-2.0, 9.0)
     w = np.linspace(*xl, 361); c = np.linspace(*yl, 441)
     Wg, Cg = np.meshgrid(w, c)
-    panes = [("agreement", "Agreement pay,\nno insertions", "free: every\nshared rule"),
-             ("adjusted", "Adjusted\nagreement", "free: count,\nplus a constant"),
-             ("floor", "Planted\nfloor", "free: high\nreports"),
-             ("both", "Both\ncharges", "free: count,\nor inflate")]
-    fig, axes = plt.subplots(1, 4, figsize=(W, 5.7), sharey=True)
-    small = FS - 3
+    panes = [("agreement", "paid to\nagree", "all free"),
+             ("adjusted", "disagreement\nonly", "free: count\n+ constant"),
+             ("floor", "fewer than\ninserted only", "free: high\nreports"),
+             ("both", "mechanism\n(both)", "free: count\nor inflate")]
+    fig, axes = plt.subplots(1, 4, figsize=(PW, 4.5), sharey=True)
+    small = FS - 4
     for k, (ax, (rule, title, free)) in enumerate(zip(axes, panes)):
         Z = plane_charges(Wg, Cg, rule)
         ax.contourf(Wg, Cg, np.sqrt(Z), levels=np.linspace(1e-6, 4.0, 11), cmap=cmap, extend="max", zorder=0)
@@ -918,23 +918,23 @@ def fig_plane():
             ax.plot([1, 1], [0, yl[1]], color=NAVY, lw=6, solid_capstyle="butt", zorder=2)
         for name, pw, pc in PLANE_POINTS:
             z = float(plane_charges(np.array(pw), np.array(pc), rule))
-            ax.scatter([pw], [pc], s=260, color=("white" if z < 1e-9 else RED), edgecolor=NAVY if z < 1e-9 else "white",
-                       linewidth=2.6, zorder=4, clip_on=False)
+            ax.scatter([pw], [pc], s=170, color=("white" if z < 1e-9 else RED), edgecolor=NAVY if z < 1e-9 else "white",
+                       linewidth=2.2, zorder=4, clip_on=False)
         ax.set_xlim(*xl); ax.set_ylim(*yl)
-        ax.set_xticks([0, 1, 2]); ax.set_yticks([-1, 0, 4, 8], ["\u22121", "0", "4", "8"])
+        ax.set_xticks([0, 1, 2]); ax.set_yticks([0, 4, 8], ["0", "4", "8"])
         ax.tick_params(labelsize=small, length=5, pad=4)
         ax.set_title(title, loc="left", fontsize=small, pad=8, linespacing=1.0)
         ax.set_xlabel(free, color=NAVY, fontweight="semibold", fontsize=small, labelpad=6, linespacing=1.05)
         for s_ in ax.spines.values():
             s_.set_linewidth(1.2)
-    lab = dict(fontsize=small - 1, color="white", fontweight="semibold", va="center")
-    axes[0].text(1.12, 0.25, "honest", ha="left", **lab)
-    axes[0].text(0.1, 1.0, "report 0", ha="left", **lab)
-    axes[0].text(1.12, -1.15, "hide one", ha="left", **lab)
-    axes[0].text(0.14, 8.0, "report 8", ha="left", **lab)
+    lab = dict(fontsize=small - 2, color="white", fontweight="semibold", va="center")
+    axes[0].text(1.12, 0.45, "honest", ha="left", **lab)
+    axes[0].text(-0.1, 2.7, "report 0", ha="left", **lab)
+    axes[0].text(1.12, -1.45, "hide 1", ha="left", **lab)
+    axes[0].text(0.12, 8.0, "say 8", ha="left", **lab)
     axes[0].set_ylabel("constant added", fontsize=small, labelpad=4)
-    fig.text(0.53, 0.0, "weight on the errors seen", ha="center", va="top", fontsize=small)
-    fig.subplots_adjust(left=0.07, right=0.995, top=0.86, bottom=0.25, wspace=0.12)
+    fig.text(0.55, -0.06, "weight on the errors seen", ha="center", va="top", fontsize=small)
+    fig.subplots_adjust(left=0.1, right=0.995, top=0.82, bottom=0.27, wspace=0.14)
     fig.savefig(OUT / "fig_plane.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
@@ -948,26 +948,26 @@ def fig_bowl():
     w = np.linspace(*xl, 301); c = np.linspace(*yl, 301)
     Wg, Cg = np.meshgrid(w, c)
     phi = plane_potential(Wg, Cg, 0.5)
-    fig, ax = plt.subplots(figsize=(6.6, 6.0))
+    fig, ax = plt.subplots(figsize=(4.9, 4.3))
     ax.contourf(Wg, Cg, np.sqrt(phi - phi.min()), levels=np.linspace(0, 0.75, 13), cmap=cmap, extend="max", zorder=0)
     path = [plane_equilibrium(s) for s in np.linspace(0, 1.0, 21)]
     ax.plot([p[0] for p in path], [p[1] for p in path], color=NAVY, lw=2.4, ls=(0, (4, 3)), zorder=2)
     for s_ in (0.5, 1.0):
         w_, c_, hid = plane_equilibrium(s_)
         ax.scatter([w_], [c_], s=300, color=RED if s_ == 0.5 else NAVY, edgecolor="white", linewidth=2.4, zorder=4)
-        ax.text(w_ - 0.016, c_, f"gain {s_:g}: hides {hid:.2f}", ha="right", va="center", fontsize=FS - 3,
+        ax.text(w_ - 0.016, c_, f"gain {s_:g}: {hid:.2f}", ha="right", va="center", fontsize=FS - 3,
                 color=RED if s_ == 0.5 else NAVY, fontweight="semibold")
     ax.scatter([1], [0], s=300, color=INK, edgecolor="white", linewidth=2.4, zorder=5)
     ax.text(1.012, 0.02, "honest", ha="left", va="bottom", fontsize=FS - 3, color=INK)
     ax.set_xlim(*xl); ax.set_ylim(*yl)
-    ax.set_xticks([0.7, 0.8, 0.9, 1.0, 1.1]); ax.set_yticks([-0.4, -0.2, 0, 0.2], ["\u22120.4", "\u22120.2", "0", "0.2"])
+    ax.set_xticks([0.7, 0.9, 1.1]); ax.set_yticks([-0.4, -0.2, 0, 0.2], ["\u22120.4", "\u22120.2", "0", "0.2"])
     ax.tick_params(labelsize=FS - 3)
     ax.set_xlabel("weight on the errors seen", fontsize=FS - 3)
     ax.set_ylabel("constant added", fontsize=FS - 3)
-    ax.set_title("Both charges, plus a gain from hiding", loc="left", fontsize=FS - 3, pad=8)
+    ax.set_title("mechanism + gain from hiding", loc="left", fontsize=FS - 3, pad=8)
     for s_ in ax.spines.values():
         s_.set_linewidth(1.2)
-    fig.subplots_adjust(left=0.2, right=0.98, top=0.9, bottom=0.15)
+    fig.subplots_adjust(left=0.24, right=0.97, top=0.89, bottom=0.18)
     fig.savefig(OUT / "fig_bowl.pdf", bbox_inches="tight", pad_inches=0.04)
 
 

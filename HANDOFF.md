@@ -1495,6 +1495,11 @@ and are restored: the charge table (count / hide one / report 0 / always say 8 u
 and the mechanism) in the setup panel, replacing the two-row worked example; `fig_gain` (share hidden
 against the gain) in the model panel, replacing the three outcome lines. Liam: no labels or numbers
 may clip axes or plot edges (fixed in `fig_e2_valley` and `fig_e2_steps`).
+Then Liam asked for the strategy-plane panes and the equilibrium bowl ("these were really intuitive")
+to be squeezed in, with less text if needed: `fig_plane` (four panes at panel width: paid to agree,
+disagreement only, fewer than inserted only, mechanism) replaces the charge table in the setup panel,
+and `fig_bowl` (smaller, beside one sentence) replaces `fig_gain` in the model panel. The motivation
+paragraph beside the plot was cut and the extra column-1 spacing removed so column 1 fits.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
