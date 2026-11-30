@@ -13,29 +13,25 @@ $\Tt$ & {\color{muted}true errors} & $\Dd{i}$ & {\color{flag}inserted} & $\Gg{i}
 {\Ffig\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}%
 \begin{tabular}{@{}l@{\hspace{0.35in}}l@{}}
 {\color{muted}report} & $F_i = \Tt + \Dd{i} + \Gg{i}$\\[0.22in]
-{\color{muted}subtract} & $V_i = F_i - \Dd{i} = \Tt + \Gg{i}$\\[0.22in]
-{\color{muted}charge} & $(V_i - V_j)^2 + \max(\Dd{i} - F_i,\,0)^2$\\[0.12in]
- & $=\; (\Gg{i} - \Gg{j})^2 + \max(-\Tt - \Gg{i},\,0)^2$
+{\color{muted}subtract} & $V_i = F_i - \Dd{i} = \Tt + \Gg{i}$
 \end{tabular}}\par
-\vspace{0.2in}
-{\Tnote The designer needs only reports and insertions. Rewritten, the charge falls on the lies alone.\par}
+\vspace{0.35in}
+What supervisor $i$ loses per round:\par
+\vspace{0.12in}
+{\Ffig\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.0}%
+\begin{tabular}{@{}r@{\hspace{0.12in}}l@{\hspace{0.4in}}l@{}}
+ & $(\Gg{i} - \Gg{j})^2$ & \why{the two lies differ}\\[0.16in]
+$+$ & $\max(-\Tt - \Gg{i},\,0)^2$ & \why{below the insertions}\\[0.16in]
+$+$ & $0.02 \times F_i$ & \why{per reported error}\\[0.16in]
+$-$ & $0.5 \times \text{hidden}_i$ & \why{its gain from hiding}
+\end{tabular}}\par
+\vspace{0.3in}
+The designer charges the first three lines, from reports and insertions alone. The first two fall on the lie alone. The gain is the supervisor's own motive.\par
 \vspace{0.3in}
 \hair\vspace{0.25in}
-When is a lie free?\par
-\vspace{0.18in}
-{\Ffig$(\Gg{i} - \Gg{j})^2 = 0 \;\;\Rightarrow\;\; \Gg{i} = \Gg{j} = h$\par}
-\vspace{0.04in}
-\why{each copy hides different insertions, so the lies match only if both add the same amount}\par
+Two lies match only if they ignore the copy: each copy holds different insertions. A lie that subtracts is then caught on clean ledgers. So with no gain, only counting or inflating together is free, and the 0.02 makes counting cheapest.\par
 \vspace{0.2in}
-{\Ffig$\max(-\Tt - h,\,0)^2 = 0 \;\;\Rightarrow\;\; h \ge 0$\par}
-\vspace{0.04in}
-\why{a clean ledger, $T = 0$, can always come up}\par
-\vspace{0.25in}
-Free: count ($h = 0$) or both inflate ($h > 0$). Every lie that hides is charged.\par
-\vspace{0.3in}
-\hair\vspace{0.25in}
-With a gain $b$ per hidden error, the one equilibrium hides
-{\Ffig\[ \text{hidden} \;\le\; b \times C, \]}
-\vspace{-0.1in}
-{\Tnote $C$ shrinks as insertions get harder to spot and clean outputs more common.\par}
+With the gain, the pair settles where gain and charges balance: it hides 0.20 of the errors, in proportion to the gain.\par
+\vspace{0.15in}
+{\Tsmall 0.5 and 0.02 are the values used in training (Experiment 2).\par}
 \end{panel}
