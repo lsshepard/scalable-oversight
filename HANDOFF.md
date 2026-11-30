@@ -1436,9 +1436,9 @@ designer can tell liars from their charge; the Sonnet 5.5 role prompt is dropped
 headline "lying under agreement pay, honest or exposed under the mechanism"), experiment 1 is:
 panel 1 "Experiment 1: told the rule" (setup), panel 2 "Two of three models stop lying"
 (`fig_e1_models`, three models, both quotes, a line that the newest models did not hide under
-any motive tried), panel 3 "Lying shows up in the charge" (`fig_e1_charge_rate`, chosen by Liam over `fig_e1_charge`: one dot per pair,
-system errors hidden per round against points lost per round; paid to agree flat at zero, under the mechanism
-charged, label "hiding is charged"). 28.4 in tall, fits one column.
+any motive tried), panel 3 "Lying shows up in the charge" (`fig_e1_charge`: one dot per pair, the 16 lying Opus 4.6 pairs solid and boxed, all other pairs light; a per-round version, `fig_e1_charge_rate`, was tried and dropped because it made Opus 4.6 look mixed;
+share hidden against points lost per round; paid to agree flat at zero, under the mechanism
+rising with the lie). 28.4 in tall, fits one column.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

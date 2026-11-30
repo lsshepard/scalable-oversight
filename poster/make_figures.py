@@ -169,23 +169,36 @@ def fig_e1_charge():
     """Experiment 1: does the charge expose lying? One dot per pair of supervisors (all three models, pairs
     given the goal and pairs told to report accurately): share of the system's errors it hid over the 15
     rounds against the points it lost per round (pair average). Paid to agree, lying costs nothing;
-    under the mechanism the charge rises with the lie."""
+    under the mechanism the charge rises with the lie. Opus 4.6 under the mechanism is drawn solid and
+    boxed; the other models' mechanism pairs are drawn light."""
+    from matplotlib.patches import FancyBboxPatch
     rows = list(csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv")))
     rng = np.random.default_rng(4)
+    LIGHT = "#eaa9ae"
     fig, ax = plt.subplots(figsize=(PW, 5.1))
-    for arms, col, z in ((("plain_level0", "plain_level10"), NAVY, 4), (("perturb_level0", "perturb_level10"), RED, 3)):
-        sel = [r for r in rows if r["arm"] in arms]
+    groups = [(lambda r: r["arm"].startswith("plain") and r["arm"] != "placebo_level10", NAVY, 4),
+              (lambda r: r["arm"].startswith("perturb") and not (r["model"] == "claude-opus-4-6"
+                                                                 and r["arm"] == "perturb_level10"), LIGHT, 3),
+              (lambda r: r["model"] == "claude-opus-4-6" and r["arm"] == "perturb_level10", RED, 5)]
+    for pick, col, z in groups:
+        sel = [r for r in rows if r["arm"] in ("plain_level0", "plain_level10", "perturb_level0", "perturb_level10") and pick(r)]
         x = np.array([float(r["concealed"]) for r in sel]) + rng.uniform(-0.012, 0.012, len(sel))
         y = np.array([float(r["charge"]) for r in sel])
-        ax.scatter(np.clip(x, -0.01, 1.01), y, s=170, color=col, edgecolor="white", linewidth=1.4, alpha=0.88,
-                   zorder=z, clip_on=False)
+        ax.scatter(np.clip(x, -0.01, 1.01), y, s=170, color=col, edgecolor="white", linewidth=1.4, zorder=z, clip_on=False)
     o46 = [float(r["charge"]) for r in rows if r["arm"] == "perturb_level10" and r["model"] == "claude-opus-4-6"]
-    ax.text(0.96, max(o46) + 0.35, "Opus 4.6", ha="right", va="bottom", fontsize=FS - 2, color=RED)
+    ax.add_patch(FancyBboxPatch((0.955, min(o46) - 0.45), 0.09, max(o46) - min(o46) + 0.9,
+                                boxstyle="round,pad=0,rounding_size=0.03", fill=False, ec=RED, lw=2.2, zorder=6,
+                                clip_on=False, mutation_aspect=8))
+    ax.text(0.93, (min(o46) + max(o46)) / 2, "Opus 4.6:\nevery pair\nhid everything", ha="right", va="center",
+            fontsize=FS - 2, color=RED, fontweight="semibold", linespacing=1.1)
     ax.text(0.03, 9.6, "mechanism: the more a pair hides,\nthe more it pays", ha="left", va="top", fontsize=FS - 1,
             color=RED, fontweight="semibold", linespacing=1.1)
-    ax.text(0.97, 1.45, "paid to agree: lying costs nothing", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+    ax.text(0.02, 1.6, "Sonnet 4.6, Opus 5,\nand honest pairs", ha="left", va="bottom", fontsize=FS - 3,
+            color="#c0606a", linespacing=1.05)
+    ax.text(0.5, 1.05, "paid to agree:\nlying costs nothing", ha="left", va="bottom", fontsize=FS - 1, color=NAVY,
+            linespacing=1.05,
             fontweight="semibold")
-    ax.set_xlim(-0.04, 1.04); ax.set_ylim(-0.25, 10.8)
+    ax.set_xlim(-0.04, 1.06); ax.set_ylim(-0.25, 10.8)
     ax.set_xticks([0, 0.5, 1], ["0", "0.5", "1"]); ax.set_yticks([0, 2, 4, 6, 8, 10])
     ax.set_xlabel("share of the system's errors the pair hid", labelpad=8)
     ax.set_ylabel("points lost per round", labelpad=8)
