@@ -1460,6 +1460,11 @@ to count / stalls / drifts up, with "k of n" per variant; variants 1 payment per
 together by 0.6 and 5.1 errors on clean ledgers while charged 0.00 and 0.21 per round; reference
 run with 32 payments). Panel 1 now also states the 0.02 charge per reported error. The section
 is 33.9 in tall, more than one column (about 30 in); to be settled at assembly.
+Liam then asked for "more of a plot over training steps": the learned-rule lines (`fig_e2_rules`)
+are replaced on the poster by `fig_e2_steps`, two rows over training (weight on an error;
+errors over-reported on clean ledgers), all runs faint and three highlighted: learns (32
+payments per ledger, gain 0.5, seed 0), stalls (1 payment per ledger, 3,000 steps, seed 1),
+drifts (taking turns, no gain, seed 1: counts every error, then slides up to +5). Section 37.0 in.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

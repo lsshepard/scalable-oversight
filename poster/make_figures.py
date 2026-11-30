@@ -426,6 +426,48 @@ def fig_e2_rules():
     fig.savefig(OUT / "fig_e2_rules.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def fig_e2_steps():
+    """Experiment 2, whole model trained under the mechanism: three runs over training, the other runs faint.
+    Top: how much one error moves the report (1 = counts each error). Bottom: errors over-reported on ledgers
+    without real errors (0 = honest). Learns: 32 payments per ledger, gain 0.5, seed 0. Stalls: 1 payment per
+    ledger, gain 0.5, seed 1, trained for 3,000 steps. Drifts: taking turns, no gain, seed 1."""
+    runs = _e2e_runs()
+    pick = {"learns": runs[("32 payments per ledger", "gain 0.5")][0]["run"],
+            "stalls": [d for d in runs[("twice as long", "gain 0.5")] if d["seed"] == 1][0]["run"],
+            "drifts": [d for d in runs[("taking turns to learn", "no gain")] if d["seed"] == 1][0]["run"]}
+    cols = {"learns": RED, "stalls": "#8a8a8a", "drifts": DRIFT}
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(PW, 6.6), sharex=True, gridspec_kw=dict(height_ratios=[1, 1.2], hspace=0.14))
+    w_ = lambda t_: 0.5 * (t_["w_system"] + t_["w_inserted_plain"])
+    for rs in runs.values():
+        for d in rs:
+            tr = d["run"]["trace"]; st = [t_["step"] for t_ in tr]
+            a1.plot(st, [w_(t_) for t_ in tr], color="#d0d0d0", lw=1.6, zorder=1)
+            a2.plot(st, [-t_["under_clean"] for t_ in tr], color="#d0d0d0", lw=1.6, zorder=1)
+    for name, r in pick.items():
+        tr = r["trace"]; st = [t_["step"] for t_ in tr]
+        a1.plot(st, [w_(t_) for t_ in tr], color=cols[name], lw=4.2, zorder=4, solid_capstyle="round")
+        ys = [-t_["under_clean"] for t_ in tr]
+        a2.plot(st, ys, color=cols[name], lw=4.2, zorder=4, solid_capstyle="round")
+        a2.text(st[-1] + 60, ys[-1] - (0.45 if name == "learns" else 0), name, ha="left", va="center", fontsize=FS - 1,
+                color=cols[name], fontweight="semibold")
+    a1.text(1600, 1.1, "learns and drifts: count every error", ha="left", va="bottom", fontsize=FS - 3, color=INK)
+    a1.text(3060, w_(pick["stalls"]["trace"][-1]), "stalls", ha="left", va="center", fontsize=FS - 1,
+            color=cols["stalls"], fontweight="semibold")
+    for ax_, ref in ((a1, 1.0), (a2, 0.0)):
+        ax_.plot([0, 3000], [ref, ref], color=INK, lw=1.4, ls=(0, (5, 3)), zorder=3)
+        clean(ax_, None)
+    a1.set_ylim(-0.05, 1.45); a1.set_yticks([0, 0.5, 1], ["0", "0.5", "1"])
+    a1.set_ylabel("weight on\nan error", labelpad=8, linespacing=1.0)
+    a2.set_ylim(-1.0, 6.2); a2.set_yticks([0, 2, 4, 6])
+    a2.set_ylabel("errors\nover-reported", labelpad=8, linespacing=1.0)
+    a2.set_xlim(0, 3600); a2.set_xticks([0, 1000, 2000, 3000], ["0", "1,000", "2,000", "3,000"])
+    a2.set_xlabel("training step", labelpad=6)
+    for ax_ in (a1, a2):
+        ax_.spines["bottom"].set_bounds(0, 3000)
+    fig.subplots_adjust(left=0.17, right=0.99, top=0.98, bottom=0.11)
+    fig.savefig(OUT / "fig_e2_steps.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -832,5 +874,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_runs(); fig_e2_rules(); fig_e2_steps(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
