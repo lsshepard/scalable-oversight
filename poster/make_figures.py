@@ -223,9 +223,9 @@ def fig_e1_charge_rate():
         ax.scatter(np.clip(x, 0, None), ys, s=170, color=col, edgecolor="white", linewidth=1.4, alpha=0.88, zorder=z,
                    clip_on=False)
     ax.text(np.mean(top["x"]), max(top["y"]) + 0.35, "Opus 4.6", ha="center", va="bottom", fontsize=FS - 2, color=RED)
-    ax.text(0.01, 9.6, "mechanism: the more a pair hides,\nthe more it pays", ha="left", va="top", fontsize=FS - 1,
-            color=RED, fontweight="semibold", linespacing=1.1)
-    ax.text(0.79, 1.45, "paid to agree: lying costs nothing", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
+    ax.text(0.14, 3.15, "mechanism: hiding is charged", ha="left", va="center", fontsize=FS - 1, color=RED,
+            fontweight="semibold")
+    ax.text(0.79, 0.85, "paid to agree: lying costs nothing", ha="right", va="bottom", fontsize=FS - 1, color=NAVY,
             fontweight="semibold")
     ax.set_xlim(-0.02, 0.8); ax.set_ylim(-0.25, 10.8)
     ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8], ["0", "0.2", "0.4", "0.6", "0.8"]); ax.set_yticks([0, 2, 4, 6, 8, 10])
