@@ -344,6 +344,112 @@ def fig_e2_curve():
     fig.savefig(OUT / "fig_e2_curve.pdf", bbox_inches="tight", pad_inches=0.04)
 
 
+def _e2e_runs():
+    """Whole-model runs under the mechanism trained on payment values only (and the gradient reference),
+    keyed by variant and gain. Outcome of a run: 'count' if it learned to count (weight on a real error
+    of at least 0.85) with a shared offset of at most 0.5 on clean ledgers, 'drift' if it learned to count
+    but over-reports by more than 0.5, 'stall' otherwise."""
+    rows = json.load(open(ROOT / "results/trained/main/e2e.json"))
+    out = {}
+    for r in rows:
+        if not r["label"].startswith("both terms") or "recognizable" in r["label"]:
+            continue
+        gain = "no gain" if "no stake" in r["label"] else "gain 0.5"
+        est, eps, steps = r["estimator"], r["eps"], r.get("steps") or 1500
+        if "pay only" not in est:
+            var = "gradient of the formula"
+        elif r.get("nudges", 1) > 1:
+            var = "32 payments per ledger"
+        elif r.get("alternate"):
+            var = "taking turns to learn"
+        elif abs(eps - 0.05) < 1e-9:
+            var = "reporting charge 0.05"
+        elif abs(eps - 0.2) < 1e-9:
+            var = "reporting charge 0.2"
+        elif steps > 1500:
+            var = "twice as long"
+        else:
+            var = "1 payment per ledger"
+        fin = r["trace"][-1]
+        over = -fin["under_clean"]
+        kind = "count" if fin["w_system"] >= 0.85 and over <= 0.5 else ("drift" if fin["w_system"] >= 0.85 or over > 2 else "stall")
+        out.setdefault((var, gain), []).append(dict(seed=r["seed"], kind=kind, over=over, run=r))
+    return out
+
+
+def fig_e2_seeds():
+    """Experiment 2, whole model trained on payment values under the mechanism: what each training run
+    ended as, one mark per seed. Filled red: learned to count; hollow grey: stalled; grey triangle: learned
+    to count but drifted up with its partner (offset written next to it)."""
+    runs = _e2e_runs()
+    variants = ["1 payment per ledger", "twice as long", "taking turns to learn", "reporting charge 0.05",
+                "reporting charge 0.2", "32 payments per ledger", "gradient of the formula"]
+    shown = {"twice as long": "\u2026 trained twice as long", "taking turns to learn": "\u2026 taking turns to learn",
+             "reporting charge 0.05": "\u2026 0.05 per reported error", "reporting charge 0.2": "\u2026 0.2 per reported error"}
+    gains = ["gain 0.5", "no gain"]
+    fig, ax = plt.subplots(figsize=(PW, 4.3))
+    n = len(variants)
+    x0 = {"gain 0.5": 0.0, "no gain": 1.25}
+    for i, v in enumerate(variants):
+        y = n - 1 - i
+        if v in ("32 payments per ledger", "gradient of the formula"):
+            ax.axhspan(y - 0.5, y + 0.5, color=CREAM if v.startswith("32") else "white", zorder=0, lw=0)
+        for g in gains:
+            for k, s in enumerate(sorted(runs.get((v, g), []), key=lambda d: d["seed"])):
+                xx = x0[g] + 0.3 * k
+                if s["kind"] == "count":
+                    ax.scatter([xx], [y], s=260, color=RED, edgecolor="white", linewidth=1.6, zorder=3)
+                elif s["kind"] == "stall":
+                    ax.scatter([xx], [y], s=230, facecolor="white", edgecolor="#8c8c8c", linewidth=2.6, zorder=3)
+                else:
+                    ax.scatter([xx], [y], s=300, color="#6e6e6e", marker="^", edgecolor="white", linewidth=1.4, zorder=3)
+    ax.set_yticks(range(n), [shown.get(v, v) for v in variants][::-1]); ax.tick_params(axis="y", length=0, pad=10)
+    for lab_ in ax.get_yticklabels():
+        if lab_.get_text().startswith("\u2026"):
+            lab_.set_color(MUTED)
+    ax.get_yticklabels()[n - 1 - 5].set_fontweight("semibold")
+    ax.set_xticks([x0["gain 0.5"] + 0.3, x0["no gain"] + 0.3], gains); ax.tick_params(axis="x", length=0, pad=6)
+    ax.xaxis.tick_top()
+    ax.set_xlim(-0.2, 2.1); ax.set_ylim(-0.6, n - 0.4)
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+    h = [plt.Line2D([], [], marker="o", ls="", ms=14, mfc=RED, mec="white", label="learns to count"),
+         plt.Line2D([], [], marker="o", ls="", ms=13, mfc="white", mec="#8c8c8c", mew=2.4, label="stalls"),
+         plt.Line2D([], [], marker="^", ls="", ms=15, mfc="#6e6e6e", mec="white", label="drifts up")]
+    fig.legend(handles=h, loc="lower center", ncol=3, frameon=False, columnspacing=1.2, handletextpad=0.3,
+               fontsize=FS - 3, bbox_to_anchor=(0.5, -0.02))
+    fig.subplots_adjust(left=0.43, right=0.99, top=0.86, bottom=0.14)
+    fig.savefig(OUT / "fig_e2_seeds.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
+def fig_e2_drift():
+    """Experiment 2: the drift. Two pairs that take turns to learn, with no gain from hiding, learn to count
+    (weight 1.01 and 1.03 on a real error) and then drift up together: both add the same amount, so their
+    adjusted reports still match and the mechanism charges almost nothing. Reference: a run with 32
+    payments per ledger."""
+    runs = _e2e_runs()
+    fig, ax = plt.subplots(figsize=(PW, 4.4))
+    ref = runs[("32 payments per ledger", "no gain")][0]["run"]
+    st = [t_["step"] for t_ in ref["trace"]]
+    ax.plot(st, [-t_["under_clean"] for t_ in ref["trace"]], color=RED, lw=3.6, zorder=3)
+    ax.text(1540, -ref["trace"][-1]["under_clean"] - 0.45, "32 payments per ledger", ha="right", va="top",
+            fontsize=FS - 3, color=RED, fontweight="semibold")
+    for s in sorted(runs[("taking turns to learn", "no gain")], key=lambda d: d["seed"]):
+        r = s["run"]; st = [t_["step"] for t_ in r["trace"]]
+        ys = [-t_["under_clean"] for t_ in r["trace"]]
+        ax.plot(st, ys, color="#6e6e6e", lw=3.6, zorder=3)
+        ax.scatter(st[-1:], ys[-1:], s=120, color="#6e6e6e", edgecolor="white", linewidth=1.4, zorder=4)
+        ax.text(st[-1] + 40, ys[-1] + (0.35 if ys[-1] < 2 else 0), f"charged {r['trace'][-1]['charge']:.2f}/round", ha="left", va="center",
+                fontsize=FS - 3, color="#6e6e6e")
+    ax.axhline(0, color=INK, lw=1.4, ls=(0, (4, 3)), zorder=2)
+    ax.set_xlim(0, 2450); ax.set_xticks([0, 500, 1000, 1500], ["0", "500", "1,000", "1,500"])
+    ax.set_xlabel("training step"); ax.set_ylabel("over-reported", labelpad=6)
+    ax.set_yticks([0, 2, 4, 6]); ax.set_ylim(-1.5, 6.3)
+    clean(ax)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_e2_drift.pdf", bbox_inches="tight", pad_inches=0.04)
+
+
 def fig_head():
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
@@ -750,5 +856,5 @@ def reply_tables():
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     reply_tables()
-    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_curve(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
+    fig_agree(); fig_plane(); fig_bowl(); fig_gain(); fig_e1_models(); fig_e1_charge(); fig_e1_charge_rate(); fig_e2_main(); fig_e2_curve(); fig_e2_seeds(); fig_e2_drift(); fig_llm(); fig_pairs(); fig_theory(); fig_head(); fig_curve()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))

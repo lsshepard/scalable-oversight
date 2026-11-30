@@ -1451,6 +1451,15 @@ against exact, six payment rules including the two predicted failures, plus the 
 marked-insertion curves); panel 3 "It needs many payments per step" (`fig_e2_curve`: whole model,
 1 against 32 payments per ledger against the gradient). Plain names for the two charges:
 "disagreement" and "fewer-than-inserted", matching the setup's charge box.
+Then Liam: "think the training stuff is pretty interesting too so should also include the
+stability stuff and the drift case". Panel 3 is now "Few payments: stalls or drift":
+`fig_e2_seeds` (one mark per seed and training variant, whole model under the mechanism: learns
+to count / stalls / drifts up; variants 1 payment per ledger, twice as long, taking turns,
+0.05 and 0.2 per reported error, 32 payments per ledger, gradient; gain 0.5 and no gain) and
+`fig_e2_drift` (the two taking-turns runs learn to count, weight 1.01 and 1.03, then drift up
+together by 0.6 and 5.1 errors on clean ledgers while charged 0.00 and 0.21 per round; reference
+run with 32 payments). Panel 1 now also states the 0.02 charge per reported error. The section
+is 33.9 in tall, more than one column (about 30 in); to be settled at assembly.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,

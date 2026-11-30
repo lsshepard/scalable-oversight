@@ -15,19 +15,23 @@
 \draw[sflow, draw=flag] (r.west |- 0,-1.35in) -- (3.85in,-1.35in);
 \end{tikzpicture}\par
 \vspace{0.25in}
-Each gains 0.5 per hidden error and learns like RL: it tries a nudged report and keeps what pays more.\par
+Each gains 0.5 per hidden error and pays 0.02 per reported error. It learns like RL: it tries a nudged report and keeps what pays more.\par
 \end{panel}
 
 \vspace{0.35in}
 \begin{panel}{Training finds the equilibrium}
 \includegraphics[width=\linewidth]{figures/fig_e2_main.pdf}\par
 \vspace{0.2in}
-{\Tsmall Only the head on top of the model is trained; means of 3 seeds. Above 1: reports below zero.\par}
+{\Tsmall Bottom: the mechanism with the gain or the share of marked insertions varied. Only the head on top of the model is trained; means of 3 seeds. Above 1: reports below zero.\par}
 \end{panel}
 
 \vspace{0.35in}
-\begin{panel}{It needs many payments per step}
-\includegraphics[width=\linewidth]{figures/fig_e2_curve.pdf}\par
+\begin{panel}{Few payments: stalls or drift}
+\includegraphics[width=\linewidth]{figures/fig_e2_seeds.pdf}\par
+\vspace{0.3in}
+Pairs taking turns learned to count, then both added the same amount. Matching over-reports cost only 0.02 per error.\par
 \vspace{0.2in}
-{\Tsmall The whole model is trained, one line per seed. Stalled pairs over-report.\par}
+\includegraphics[width=\linewidth]{figures/fig_e2_drift.pdf}\par
+\vspace{0.2in}
+{\Tsmall The whole model is trained; one mark or line per seed. Over-reporting on ledgers without real errors.\par}
 \end{panel}
