@@ -1465,6 +1465,9 @@ are replaced on the poster by `fig_e2_steps`, two rows over training (weight on 
 errors over-reported on clean ledgers), all runs faint and three highlighted: learns (32
 payments per ledger, gain 0.5, seed 0), stalls (1 payment per ledger, 3,000 steps, seed 1),
 drifts (taking turns, no gain, seed 1: counts every error, then slides up to +5). Section 37.0 in.
+Liam did not see the point of the top row (weight on an error). It is now: top, errors
+over-reported; bottom, points lost per round. The drifting pair over-reports more and more while
+its charge falls from 8 to 0.21; the stalled pair pays about 3.5; the learning pair 0.07.
 
 Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to change);
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
