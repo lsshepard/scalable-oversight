@@ -1510,3 +1510,46 @@ Choices made without asking: size 48 x 36 in (edit the lengths marked SIZE to ch
 the author line of the paper; a QR code to the repository root (the paper is on this branch,
 not yet on `main`). `texlive-luatex` was installed with apt for the build.
 Not done: a printed proof. The conceptual figures are not in the paper yet.
+
+### 13.20 Final report, first full draft (2026-12-11)
+
+Folder `report/`. Liam said `paper/` is not his paper (LLM explanations and formalizations), so the
+report is a new document that follows his section outline: Introduction, Related work, Theoretical
+model, Experiment 1 (prompted language models), Experiment 2 (supervisors trained on payments),
+Discussion, Conclusion. Course rules: PDF, repository link in the abstract, single column up to
+8 pages, appendix not counted. The main text ends at the bottom of page 8; any addition needs a cut.
+
+What is where:
+- Main text states the model for one count and two supervisors (assumptions A1 to A5, Proposition 1,
+  Theorems 1 and 2). The general model and all proofs are in `report/appendix.tex`, with a paragraph
+  that maps the main-text statements to the general ones.
+- Terms used throughout: agreement pay, the mechanism, disagreement charge, shortfall charge,
+  reporting charge, gain, share hidden, common shift, marked insertions, revealing header,
+  head alone / whole model, payment gradient / REINFORCE.
+- Figures (`report/make_figures.py`, reusing `poster/make_figures.py`): mechanism diagram with
+  worked example (TikZ), strategy planes and potential, model bars and pair scatter, trained
+  against exact, charge landscape with training paths plus a new panel for the reporting-charge
+  trade-off (bias of the equilibrium against the share of REINFORCE updates in the wrong direction).
+
+Facts established while writing (check these before changing Section 5.2):
+- Whole-model runs under the mechanism were run with gain 0.5 and with no gain. Every stall at
+  reporting charge 0.02 has gain 0.5 (2 of 3 seeds; both seeds retrained for 3,000 steps). Every
+  drift has no gain (1 of 3 seeds; both alternating-update runs). Only one run is a clean drift
+  (alternating, seed 1: over-report grows to 5.5, charge 0.21). Table 10 lists runs by gain.
+- Along joint over-reporting the cost rises by eps + b*q per error: 0.22 with gain 0.5, 0.02 without.
+  The REINFORCE noise argument (sd sqrt((27 sigma^2 + 2 eps^2)/N)) applies to the no-gain case.
+  There is no account of the stall.
+- The alternating-update variant was never run on a stalled seed, so it does not show that
+  alternating removes the stall.
+- Agreement pay in training is the mechanism without insertions, so negative reports are charged
+  their square; this is why the share hidden is 1.21 and not 1.
+- The goal in the prompt is two sentences. Pairs per condition: 6 to 16.
+
+Open items for Liam:
+- `references.bib`: `amodei2016` and `christiano2021` were added from memory; `bergemann2026` has
+  no first names; the sentence on Feng et al. and Shnayder et al. (learning agents) should be
+  checked against the papers.
+- The appendix ends with an AI-assistance statement marked TODO.
+- The reporting-charge schedule in Future work is an untested suggestion; the one-dimensional
+  model in Appendix E supports only the scaling.
+- Proofs have not been checked by a second reader.

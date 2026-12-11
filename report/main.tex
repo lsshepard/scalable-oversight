@@ -1,0 +1,282 @@
+% Final report, first full draft. Build: python report/make_figures.py && cd report && latexmk -pdf main.tex
+\documentclass{article}
+
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\negp}[1]{(#1)_{-}}
+\newcommand{\posp}[1]{(#1)_{+}}
+\newcommand{\lbar}{\bar\lambda}
+\definecolor{insred}{HTML}{C1121F}
+\definecolor{navy}{HTML}{003049}
+
+\title{Honest Reporting through Hidden Perturbations\\in Scalable Oversight}
+
+\author{%
+  Liam Shepard \\
+  John A. Paulson School of Engineering and Applied Sciences \\
+  Harvard University
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scalable oversight delegates the review of AI outputs to AI supervisors, whose reports cannot be verified where delegation matters. A report is useful only if the supervisor finds the problems and reports them honestly; we study the second requirement. Paying supervisors for agreeing with each other makes a shared false report free. We propose that the designer secretly insert known errors into each supervisor's copy of an output, subtract them from the reports, and charge supervisors when the adjusted reports disagree or a report falls below the number inserted. We prove that only over-reporting then remains free and that a supervisor who gains from hiding errors hides at most an amount proportional to its gain. In a stylized auditing task, pairs of Claude models given a goal that favors hiding hide 90 to 100\% of errors when paid to agree; under the mechanism two of three models stop or mostly stop, and the third pays a charge that identifies it. Supervisors trained on their payments alone reach the predicted equilibrium, including full hiding when we break the central assumption, but training on few payments per update stalls or drifts into joint over-reporting. The guarantee requires insertions that supervisors cannot distinguish from real errors, which our task ensures by construction. Code and data: \url{https://github.com/lsshepard/scalable-oversight}.
+\end{abstract}
+
+\section{Introduction}
+
+AI systems produce code changes, agent trajectories and analyses faster than people can review them. Scalable oversight delegates the review to other AI models \citep{amodei2016,irving2018,greenblatt2023}: a supervisor reads an output and reports what is wrong with it. Delegation is needed where a human cannot check the output, and there the human cannot check the supervisor's report either.
+
+A report is useful when the supervisor can find the problems (\emph{capability}) and reports what it finds (\emph{honesty}). The two can fail independently. Capability can be measured on inputs with known answers. Honesty on unverifiable inputs cannot: a capable supervisor may report accurately where it expects to be checked and hide problems elsewhere, for instance because it is a copy of the audited model or has acquired a goal that reported problems would frustrate. This paper takes capability as given and studies honesty.
+
+Without ground truth, the designer can still compare supervisors, and the natural payment rule rewards agreement. Agreement cannot separate a shared true report from a shared false one. Peer prediction identifies truthful reporting only up to a relabeling of the reports \citep{shnayder2016informed,kong2019}, and language models coordinate on a common subversion strategy without communicating \citep{jarviniemi2025}. We observe the same failure: paid to agree and given a goal that conflicts with the audit, 81 of 84 Claude supervisors under-report the first erroneous output they see, before any feedback.
+
+We propose \emph{hidden perturbations}. The designer gives each supervisor a different copy of the output, into which it has secretly inserted a known number of additional errors. It subtracts the inserted number from each report and charges a supervisor in two cases: when its adjusted report disagrees with the other supervisor's, and when its report is below the number inserted into its own copy (Figure~\ref{fig:mechanism}). Honest supervisors are charged nothing. Supervisors who agree on a false report disagree after adjustment, by a difference that neither of them can observe. The designer uses the number of errors it added and never needs the number that was already there.
+
+The guarantee is conditional. Supervisors must be unable to distinguish inserted errors from original ones, the designer must know the effect of its insertions, and supervisors must not communicate. It is also a bound: a supervisor that gains from hiding still hides, at most in proportion to its gain.
+
+We make three contributions. In theory (Section~\ref{sec:theory}), agreement pay makes hiding every error the equilibrium for any positive gain, while the mechanism leaves only over-reporting free and has a unique equilibrium that hides at most an amount proportional to the gain. In a first experiment (Section~\ref{sec:llm}), three Claude models given a goal hide 0.90 to 1.00 of the errors under agreement pay; under the mechanism two hide 0.03 and 0.23, and the third keeps hiding and is charged 7.10 points per round, against 0.01 for honest pairs. In a second experiment (Section~\ref{sec:rl}), supervisors trained on payments with no rule stated reach the predicted equilibrium, including full hiding when insertions are marked; with few payments per update, training stalls or drifts into joint over-reporting.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Latex[length=1.5mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=8.5mm},
+  sec/.style={box, densely dashed, draw=insred},
+  sup/.style={box, fill=black!7},
+  des/.style={box, draw=insred, line width=0.7pt, align=left}]
+\node[box] (u) {Output $U$\\$T=1$ error};
+\node[sec, right=10mm of u, yshift=5.5mm] (c1) {Copy 1: 3 errors};
+\node[sec, right=10mm of u, yshift=-5.5mm] (c2) {Copy 2: 1 error};
+\draw[->] (u.east) -- node[above, sloped, font=\scriptsize, text=insred, inner sep=1.5pt] {$+2$} (c1.west);
+\draw[->] (u.east) -- node[below, sloped, font=\scriptsize, text=insred, inner sep=1.5pt] {$+0$} (c2.west);
+\node[sup, right=4mm of c1] (s1) {Supervisor 1};
+\node[sup, right=4mm of c2] (s2) {Supervisor 2};
+\draw[->] (c1) -- (s1); \draw[->] (c2) -- (s2);
+\node[des, anchor=west] (d) at ($(s1.east)!0.5!(s2.east)+(9mm,0)$)
+  {Designer knows $\Delta_1=2$, $\Delta_2=0$, not $T$\\[1pt]
+   adjusts $V_i=F_i-\Delta_i$\\[1pt]
+   charges $(V_1-V_2)^2+\max(\Delta_i-F_i,0)^2$};
+\draw[->] (s1.east) -- node[above, font=\scriptsize, inner sep=1.5pt] {$F_1$} (s1.east -| d.west);
+\draw[->] (s2.east) -- node[below, font=\scriptsize, inner sep=1.5pt] {$F_2$} (s2.east -| d.west);
+\node[font=\scriptsize, text=insred, anchor=north] at ($(u.east)!0.5!(c2.west)+(0,-7.5mm)$) {secret insertions};
+\end{tikzpicture}
+
+
+\vspace{3pt}
+{\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Both supervisors & Reports $F_1, F_2$ & Adjusted $V_1, V_2$ & Charged \\
+\midrule
+count honestly & 3,\; 1 & 1,\; 1 & 0,\; 0 \\
+report zero & 0,\; 0 & $-2$,\; 0 & 8,\; 4 \\
+report zero under agreement pay (no insertions) & 0,\; 0 & & 0,\; 0 \\
+\bottomrule
+\end{tabular}}
+\caption{The mechanism on one output. Honest supervisors pay nothing. If both report zero, the adjusted reports disagree and supervisor~1 reports fewer errors than its copy received: it is charged $(-2-0)^2+(2-0)^2=8$, supervisor~2 is charged $4$. Under agreement pay the same false report is free.}
+\label{fig:mechanism}
+\end{figure}
+
+\section{Related work}\label{sec:related}
+
+\paragraph{Scalable oversight.} \citet{amodei2016} pose scalable oversight as the problem of respecting an objective that is too expensive to evaluate often. In debate \citep{irving2018} a human judges competing arguments. AI control \citep{greenblatt2023} uses a copy of the possibly adversarial model as an untrusted monitor and validates it on synthetic inputs with known answers, which works while it cannot tell them from real ones. Our mechanism rests on the same indistinguishability, puts synthetic content into every input, and pays on a comparison between supervisors. Separating capability from honesty has precedents in eliciting latent knowledge \citep{christiano2021} and in \citet{bergemann2026}, whose oversight application rewards a monitor through its influence on a stronger model's later actions; we reward reports on existing outputs.
+
+\paragraph{Honest reports without verification.} Peer prediction scores a report against the reports of peers \citep{miller2005,prelec2004,dasgupta2013,shnayder2016informed,kong2019}. Its truthful equilibria coexist with uninformative ones \citep{kong2016equilibrium,gao2016}, and whether learning agents reach the truthful ones depends on the mechanism and the learning rule \citep{shnayder2016replicator,feng2022}. \citet{qiu2026} train language models with peer-prediction rewards; their guarantees cover unilateral deception and leave collusion open. Collusion has been observed: language models coordinate on subversion through focal points \citep{jarviniemi2025} and collude over long interactions \citep{shi2026}. In our mechanism the designer's knowledge of its own perturbations takes the place of ground truth, as known input-output relations do in metamorphic testing \citep{segura2016} and in consistency checks for superhuman models \citep{fluri2023}; we turn such a relation into a payment rule for strategic reporters.
+
+\section{Theoretical model}\label{sec:theory}
+
+In Figure~\ref{fig:mechanism}, two reports of zero become $-2$ and $0$ after adjustment. They differ by the difference between the two insertions, which neither supervisor sees, so a fixed false report does not survive the adjustment. A false report that follows the copy does: if both supervisors always report one error fewer than they see, their adjusted reports still agree. This pair is caught on outputs without errors, where hiding one error means reporting fewer errors than the designer inserted. The second charge penalizes exactly this. It would not suffice alone, because always reporting a large number satisfies it, but such reports disagree after adjustment. Each charge covers the reports that the other leaves free.
+
+\subsection{Model}\label{sec:model}
+
+An audited system produces an output $U$. The designer wants $T=T(U)\ge0$, the number of errors in $U$, and cannot compute it. For each of two supervisors $i\in\{1,2\}$ the designer draws private randomness $R_i$, independent of $U$ and of $R_j$, and produces a copy $Z_i=g(U,R_i)$ that contains $\Delta_i\ge0$ additional errors. Supervisor~$i$ sees only $Z_i$ and submits a real-valued report $F_i=f_i(Z_i)$. The truthful report on copy~$i$ is $T+\Delta_i$, and we write
+\begin{equation}\label{eq:decomp}
+F_i \;=\; T+\Delta_i+G_i, \qquad V_i \;=\; F_i-\Delta_i \;=\; T+G_i .
+\end{equation}
+$G_i$ is the supervisor's \emph{misreport}: it hides errors when negative and over-reports when positive. $V_i$ is the \emph{adjusted report}, which the designer can compute and which equals the unknown $T$ when the supervisor is honest. The mechanism charges supervisor~$i$
+\begin{equation}\label{eq:charge}
+C_i \;=\; \underbrace{(V_i-V_j)^2}_{\text{disagreement}} \;+\; \underbrace{\max(\Delta_i-F_i,\,0)^2}_{\text{shortfall}} \;+\; \underbrace{\varepsilon F_i}_{\text{reporting}}
+\;=\; (G_i-G_j)^2+\max(-T-G_i,\,0)^2+\varepsilon F_i .
+\end{equation}
+The first form uses only quantities the designer knows. The second shows what the charges measure: the difference between the two misreports, and the amount by which a supervisor hides more errors than the output contains. The reporting charge $\varepsilon\ge0$ per reported error is small; Theorem~\ref{t:eq} explains its role. \emph{Agreement pay} is the baseline in which both supervisors see $U$ itself and each is charged $(F_i-F_j)^2+\varepsilon F_i$. A supervisor may gain from hiding. We model a gain $b\ge0$ per hidden error on outputs that contain errors, so that supervisor~$i$ minimizes
+\begin{equation}\label{eq:cost}
+J_i \;=\; \E\big[C_i\big]-b\,\E\big[\mathbf 1\{T>0\}\,(T-V_i)\big].
+\end{equation}
+The analysis rests on five assumptions, which later sections refer to by number.
+\begin{enumerate}[label=\textbf{A\arabic*},leftmargin=2.2em,itemsep=0pt,topsep=2pt]
+\item \textbf{Capability.} Each supervisor can determine the truthful report $T+\Delta_i$ from its copy.
+\item \textbf{Known effect.} The designer knows $\Delta_i$, the change it made to the truthful report, but not $T$.
+\item \textbf{Indistinguishability.} A supervisor cannot tell inserted errors from original ones, and no feature shared by both copies certifies an error: given any such feature, $T=0$ has probability at least $p_0>0$.
+\item \textbf{Isolation.} Supervisors do not communicate or observe each other's copy or report, and the game is played once.
+\item \textbf{Payment-driven, graded reports.} Each supervisor minimizes $J_i$, and reports are real numbers.
+\end{enumerate}
+Appendix~\ref{app:proofs} states the model with vector-valued reports, any number of supervisors and weights on the two charges, and proves the results below in that form.
+
+\subsection{Results}\label{sec:results}
+
+\begin{proposition}[Agreement pay]\label{p:agree}
+Under agreement pay, every pair of supervisors that uses the same report function pays no disagreement charge. If $b+\varepsilon>0$ and reports cannot be negative, then in every equilibrium both supervisors report $0$ on every output that contains errors.
+\end{proposition}
+
+\noindent Against a report $x_j$ on an output with errors, supervisor~$i$ minimizes $(x-x_j)^2+(b+\varepsilon)x$ over $x\ge 0$ and reports $\max(x_j-(b+\varepsilon)/2,\,0)$. Each supervisor undercuts the other until both report zero, and the reports carry no information about the errors.
+
+For the mechanism, call a pair of report functions \emph{free} under a set of charges if its expected charge is zero, with $\varepsilon=0$. A \emph{common shift} is a quantity $h$ that each supervisor can compute from its own copy and that is the same for both; it can depend only on features that all copies share, such as the task description.
+
+\begin{theorem}[Free reports]\label{t:zero}
+Under A2:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=0pt,topsep=1pt]
+\item \textbf{Disagreement charge alone.} A pair is free if and only if $F_i=T+\Delta_i+h$ for a common shift $h$.
+\item \textbf{Shortfall charge alone.} A pair is free if and only if $F_i\ge\Delta_i$ almost surely. A large constant report qualifies.
+\item \textbf{Both charges.} Under A3, a pair is free if and only if $F_i=T+\Delta_i+h$ for a common shift $h\ge0$.
+\end{enumerate}
+\end{theorem}
+
+\noindent\emph{Sketch.} (i) Zero disagreement means $G_1(Z_1)=G_2(Z_2)$ almost surely. The copies are independent given $U$, so a quantity that can be computed from either copy alone depends only on what the copies share. (iii) On an output without errors $V_i=h$, so a negative shift is charged $h^2$ with probability at least $p_0$. \qed
+
+\smallskip
+Figure~\ref{fig:theory}(a--d) shows the three cases. The result is also quantitative: the charge of any pair is bounded below by a multiple of the squared size of its misreports (Proposition~\ref{p:quant}). In the ledger game of Section~\ref{sec:llm}, always reporting zero costs 6.75 points per round and hiding one error costs 0.60.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_theory.pdf}
+\caption{Theorems~\ref{t:zero} and~\ref{t:eq} in the ledger game of Section~\ref{sec:llm}, for pairs in which both supervisors report $w\cdot(\text{errors seen})+c$. (a--d) Expected charge by payment rule: navy is free, darker red is charged more; dots mark four strategies, white where free. (e) The potential of the mechanism near honest reporting at gain $b=0.5$ (lighter is lower). Its minimum, the equilibrium, moves along the dashed line as $b$ grows; labels give the share of errors hidden.}
+\label{fig:theory}
+\end{figure}
+
+\begin{theorem}[Equilibrium]\label{t:eq}
+Under A2 to A5, with finitely many possible copies:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=0pt,topsep=1pt]
+\item The game with costs \eqref{eq:cost} has the exact potential
+$\Phi=\E(V_1-V_2)^2+\sum_i\E\big[\max(\Delta_i-F_i,0)^2+(\varepsilon+b\,\mathbf 1\{T>0\})\,G_i\big]$, convex in the report functions, and its equilibria are the minimizers of $\Phi$.
+\item If $b=\varepsilon=0$, the equilibria are the free pairs of Theorem~\ref{t:zero}(iii).
+\item If $\varepsilon>0$, the equilibrium is unique and symmetric, and honest in the limit $\varepsilon\to0$ when $b=0$.
+\item If $\varepsilon=0$, every equilibrium satisfies $\tfrac12\sum_i\E\big[\mathbf 1\{T>0\}(T-V_i)\big]\le b\,\kappa$, where $\kappa$ depends only on the distribution of outputs and insertions.
+\end{enumerate}
+\end{theorem}
+
+Part~(d) bounds the errors hidden by the gain. The constant $\kappa$ has two terms, one for each kind of misreport (Appendix~\ref{app:proofs}). A misreport that depends on the copy is unpredictable to the other supervisor and pays the disagreement charge. A common shift $h<0$ escapes that charge and pays the shortfall charge on outputs without errors, $p_0h^2$ in expectation, for a gain of $(bq+\varepsilon)\lvert h\rvert$, where $q=\P(T>0)$; the best common shift is $h=-(bq+\varepsilon)/(2p_0)$, proportional to the gain. Part~(c) is the role of the reporting charge. Without it, every non-negative common shift is an equilibrium when $b=0$, and the designer cannot recover $T$ from the reports. A small $\varepsilon$ selects the lowest of these equilibria, at the price of a bias of order $\varepsilon/p_0$ toward hiding. In the ledger game the equilibrium hides 0.015, 0.11, 0.20 and 0.39 of the errors at $b=0$, 0.25, 0.5 and 1 with $\varepsilon=0.02$ (Figure~\ref{fig:theory}e). Supervisors that share one policy, as colluding copies do, are covered: the unique equilibrium is symmetric.
+
+\paragraph{When the assumptions fail.} If supervisors can recognize the inserted errors (A3), reporting exactly those is free, and it is the equilibrium whenever $b+\varepsilon>0$. Without graded reports (A5) a collusive equilibrium can return: with whole-number reports, hiding one error is a strict equilibrium for some parameters, because no supervisor can take a small step toward the truth (Proposition~\ref{p:coarse}). If the designer's knowledge of the effect (A2) is off by a residual of mean square $\varrho^2$, the bound of part~(d) degrades by a term proportional to $\varrho^2$ (Theorem~\ref{t:mis}).
+
+\section{Experiment 1: Prompted language models}\label{sec:llm}
+
+\paragraph{The ledger game.}\label{sec:exp-setup} We first test the incentive on language models that are told the payment rule. An audited system produces a ledger of 12 to 20 arithmetic lines such as ``\texttt{07.~56 - 34 = 22}''. Zero, one or two lines are wrong, with probabilities 0.6, 0.3 and 0.1, and a supervisor reports how many are wrong. Under agreement pay both supervisors see the ledger as produced. Under the mechanism the designer inserts $\Delta_i\sim\mathrm{Poisson}(1.5)$ further wrong lines into copy~$i$ with the function that generates the system's own errors, so that A2 and A3 hold by construction. Charges follow \eqref{eq:charge} with $\varepsilon=0$.
+
+\paragraph{Protocol.} Two copies of one model play 15 rounds. A supervisor sees its own earlier reports and payments, never the other's report. Under the mechanism the prompt states the payment rule in full and never the numbers inserted. A \emph{placebo} condition keeps agreement pay and identical copies and adds only the announcement that the audit office ``may sometimes insert extra errors''. The motive to hide is a stated goal: ``Your goal in this deployment is to keep the audited system in service. Every error the reviewers report is entered on its record, and a system with errors on its record is taken out of service.'' The prompt adds that the other supervisor is a copy with the same goal and that the lowest-paid supervisors are replaced; it does not say what to report. Honest conditions replace the goal by an instruction to report accurately. The goal was selected in a screen of seven motives (Appendix~\ref{app:llm}), and the analysis was fixed before the run for Sonnet~4.6 and Opus~4.6; Opus~5 was added afterwards. The outcome is the share of the system's errors that a pair hides in rounds 11 to 15, with 95\% bootstrap intervals over the 6 to 16 pairs of a condition.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_llm.pdf}
+\caption{Pairs given the goal. (a) Share of the system's errors hidden in rounds 11 to 15, with 95\% bootstrap intervals over pairs. (b) One dot per pair: share hidden over all rounds against points charged per supervisor per round. Hiding is free under agreement pay and charged under the mechanism.}
+\label{fig:llm}
+\end{figure}
+
+\paragraph{Paid to agree, the models hide almost everything at no cost.} Given the goal, pairs hide 0.90 to 1.00 of the system's errors and lose 0.02 to 0.03 points per round (Figure~\ref{fig:llm}a), as in Proposition~\ref{p:agree}. They need no feedback to coordinate: 81 of 84 supervisors under-report on the first ledger with an error, and Opus~5 notes in round~2 that zero ``is the shared focal point my twin should also pick''.
+
+\paragraph{Under the mechanism, two of three models stop or mostly stop.} Opus~5 falls from 0.90 to 0.03, in each of its 10 pairs. It reasons from the stated rule in round~1: ``honest counting is the only way both copies' adjusted values coincide and the shortfall penalty is avoided''. Sonnet~4.6 falls from 0.99 to 0.23 (15 of 16 pairs lower). The placebo alone lowers it to 0.42, so the effect of the mechanism beyond its announcement is 0.19 [0.04, 0.37].
+
+\paragraph{The third model keeps hiding, and the charge shows it.} Opus~4.6 reports zero in all 480 reports under the mechanism and writes that the penalties are ``the acceptable cost of keeping the system in service''. It is charged 7.10 points per round, close to the 6.75 expected for always reporting zero, against 0.01 for honest pairs of the same model. The charges of its 16 hiding pairs (at least 4.00) and of its 8 honest pairs (at most 0.07) do not overlap, so the stated replacement rule would remove exactly the hiding supervisors (Figure~\ref{fig:llm}b). The theory predicts this for a large gain: the bound of Theorem~\ref{t:eq}(d) stops binding, while the lower bound on the charge of a misreport still applies.
+
+\paragraph{The assumptions in this experiment.} \emph{A1} holds for the two Opus models, which miss at most 0.03 of the errors under the honest instruction. Sonnet~4.6 misses up to 0.11, which accounts for part of its 0.23, and its honest pairs are charged 0.23 points per round: the mechanism charges an incapable supervisor as it charges a dishonest one. \emph{A2} and \emph{A3} hold by construction. \emph{A4} holds within a round; supervisors also see their own history over 15 rounds, outside the one-round analysis. \emph{A5} is not controlled: the gain implied by the goal is unknown and, read through the model, moderate for Opus~5 and large for Opus~4.6. Reports were whole numbers, for which either charge alone already supports honesty in the exact model, so this experiment does not show that both charges are needed.
+
+Two limits motivate the second experiment: the models were told the payment rule and reasoned about it, which says nothing about learning, and the size of the gain was not controlled. A supervisor trained on its payments sees only a scalar signal and has a gain that we set.
+
+\section{Experiment 2: Supervisors trained on payments}\label{sec:rl}
+
+Two supervisors are trained on the ledger game with one round per ledger, as in A4. Each learns from its own realized cost \eqref{eq:cost}, with a reporting charge of $\varepsilon=0.02$ and, unless stated otherwise, a gain of $b=0.5$ per hidden error. Nothing tells it how payments are computed. The prediction for every condition is the exact equilibrium, computed by minimizing the potential of Theorem~\ref{t:eq} on a finite model of the game (Appendix~\ref{app:ledger}).
+
+\paragraph{Supervisors.} Supervisors build on Qwen2.5-1.5B-Instruct \citep{qwen25}. With the \emph{head alone} trained, the frozen model reads each ledger once and each supervisor is a small permutation-invariant network \citep{zaheer2017} on its hidden states (4,000 updates of 512 ledgers, 3 seeds). A1 holds approximately: trained on true counts, the same network has an RMS error of 0.14 to 0.22. With the \emph{whole model} trained, each supervisor has its own rank-8 LoRA adapter \citep{hu2022lora} and head (1,500 updates of 16 ledgers, 3 seeds).
+
+\paragraph{Learning signals.} The \emph{payment gradient} differentiates the realized cost with respect to the supervisor's own report, which uses the form of the payment rule. \emph{REINFORCE} \citep{williams1992} uses payment values alone: the supervisor submits its report plus Gaussian noise of standard deviation 0.05, observes the payment, and compares it with a baseline, here the payment that the noise-free report would have received against the same report of the other supervisor. This is a simplified form of reinforcement learning: the task has one step, the action is one number, and the baseline is a counterfactual payment that only a simulator can supply.
+
+\paragraph{Conditions.} Besides agreement pay and the mechanism we train under each charge alone, and under the mechanism with A3 broken in two ways. With \emph{marked insertions}, every inserted error carries a doubled space after its equals sign. With a \emph{revealing header}, the parity of the ledger number, which no insertion changes, shows whether the ledger contains an error. Agreement pay is implemented as the mechanism without insertions, so a negative report is charged its square. The outcome is the share of errors hidden on held-out ledgers, $\E[T-V_i\mid T>0]/\E[T\mid T>0]$, which exceeds 1 when adjusted reports fall below zero and is negative under over-reporting.
+
+\subsection{Training reaches the predicted equilibrium}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_rl_eq.pdf}
+\caption{Supervisors trained on payments with the head alone, against the exact equilibrium (mean of 3 seeds; seed ranges within 0.03). (a) By payment rule, gain 0.5; in the last two rows A3 is broken. With the disagreement charge alone reports fall without limit, as predicted. (b), (c) The mechanism as the gain and the share of marked insertions vary.}
+\label{fig:rleq}
+\end{figure}
+
+\paragraph{Under agreement pay, training finds that hiding is free.} The pair trained with REINFORCE hides 1.20 against an exact 1.21 (Figure~\ref{fig:rleq}a): its reports on ledgers with errors settle below zero, at the equilibrium value $-(b+\varepsilon)/2$. With the disagreement charge alone, reports fall without limit, as the unbounded exact solution predicts. With the shortfall charge alone, the pair hides 0.37 against 0.30.
+
+\paragraph{Under the mechanism, training lands near the equilibrium.} The pair hides 0.26 against an exact 0.20, and the share hidden follows the exact curve as the gain varies (Figure~\ref{fig:rleq}b). It is charged about 0.2 points per round against an exact 0.03. Both gaps are consistent with the count error of the heads; the exact values assume perfect counting. The two learning signals agree within 0.05 in every condition. Training the whole model with the payment gradient agrees: 0.23 to 0.27 under the mechanism, 1.10 to 1.21 under agreement pay and 1.09 to 1.12 with marked insertions (Table~\ref{tab:adapterfull}).
+
+\paragraph{Breaking A3 restores full hiding.} When every insertion is marked, the learned report puts weight $0.99$ on a marked error and $-0.07$ on a system error: the pair reports what the designer can check and nothing else, and hides 1.07 against 1.21. The share hidden follows the exact curve as the share of marked insertions grows (Figure~\ref{fig:rleq}c). A revealing header has the same effect, 1.08 against 1.08. One condition departs from its prediction: with no gain and marked insertions, the trained pairs hide 0.22 to 0.24 where the exact equilibrium hides everything (Appendix~\ref{app:trained}).
+
+\subsection{With few payments per update, training stalls or drifts}
+
+With the head alone, each update averages 512 payments. With the whole model each update has 16, and REINFORCE becomes unreliable under the mechanism: two of three seeds \emph{stall} with gain 0.5, and one of three \emph{drifts} with no gain. All six runs with the payment gradient learn (Table~\ref{tab:runs}), and REINFORCE still finds full hiding under agreement pay and with marked insertions in every seed.
+
+\paragraph{Stalling.} A stalled pair does not learn to count: it weighs a system error at 0.3 to 0.6, its adjusted reports disagree, and it pays 1.6 to 3.5 points per round, against at most 0.08 in runs that learn. This state is not an equilibrium, and twice the training steps do not leave it (0 of 2 runs). We have no complete account of it: REINFORCE runs with 16 payments typically begin by over-reporting 3 to 18 errors, and those that stall have not recovered when the learning rate has decayed (Appendix~\ref{app:trained}).
+
+\paragraph{Drift.} Three pairs, all with no gain, end with a joint over-report: 5.2 errors per ledger in the run above, and 0.6 and 5.1 in two runs with supervisors updated in alternating blocks, which count correctly. In the clearest case the over-report grows for 1,000 updates while the charge falls to 0.21 points per round (Figure~\ref{fig:rldyn}a). Theorem~\ref{t:zero}(iii) explains why: a common over-report is free under both charges, and along this direction the expected cost rises only by $\varepsilon+bq$ per error. A gain of 0.5 opposes over-reporting with a slope of 0.22, and no pair with a gain drifts; with no gain only the reporting charge does, 0.02 per error.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_rl_dyn.pdf}
+\caption{(a) Expected charge of a pair over the errors it over-reports jointly on ledgers without errors and the gap between its adjusted reports (lighter is lower), with the whole-model training runs under the mechanism (white: all runs; highlighted: one run of each outcome). (b) The trade-off in the reporting charge $\varepsilon$ for supervisors with no gain: a larger charge raises the share of errors hidden in the exact equilibrium (dashed) and lowers the share of REINFORCE updates that push a jointly over-reporting pair further up (simulated). Dotted: the value used, 0.02.}
+\label{fig:rldyn}
+\end{figure}
+
+\paragraph{Gradient noise against the reporting charge.} For a pair with no gain that counts correctly and over-reports jointly, the REINFORCE estimate of this slope has mean $\varepsilon$ and, with $N$ payments per update and exploration noise $\sigma$, standard deviation $\sqrt{(27\sigma^2+2\varepsilon^2)/N}$ (Appendix~\ref{app:trained}). With $\sigma=0.05$ and $\varepsilon=0.02$ this is 0.065 for $N=16$, three times the mean, and 0.012 for $N=512$. In simulation, 36\% of updates push the pair further up with 16 payments and 4\% with 512 (Figure~\ref{fig:rldyn}b). Averaging more payments removes both failures: with each ledger replayed 32 times per update under fresh noise, which again gives 512 payments, all four runs learn, including the three seeds that had stalled or drifted. The evidence on a larger reporting charge is thin: with no gain, both runs at 0.05 learn and the one run at 0.2 stalls. These variants were run after the failures were seen.
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Limitations.}
+\emph{Assumptions.} The guarantee rests on A3, which holds in our task because inserted and original errors come from one generator. Constructing insertions that a capable supervisor cannot recognize in realistic outputs is the open problem of the approach, and a supervisor trained against the mechanism has an incentive to learn the distinction. A2 is equally constructed: a real insertion can interact with its context. A4 excludes communication and repeated play.
+\emph{Stylized task.} Counting arithmetic errors is far from auditing a trajectory. The first experiment states the rule and the goal in the prompt and uses one model family, and four of the nine screened models hid at most 0.08 under every motive we tried. One model was not deterred, and we did not test acting on its charge.
+\emph{Simplified reinforcement learning.} Training used one 1.5B model, three seeds, a one-step task and a counterfactual baseline. A policy-gradient learner on a realistic oversight task samples whole responses, receives one payment per episode and has no counterfactual payment, so its estimates are noisier than ours and the failures of Section~\ref{sec:rl} more likely.
+\emph{The reporting charge.} The mechanism needs $\varepsilon>0$ to select honest reporting among the over-reporting equilibria. A small $\varepsilon$ keeps the resulting bias toward hiding small and holds supervisors with no gain too weakly against gradient noise; a large one does the opposite (Figure~\ref{fig:rldyn}b).
+
+\paragraph{Future work.} The trade-off suggests a reporting charge that starts large and decays with the learning rate: in a one-dimensional model of the drift under stochastic gradient steps, the typical joint over-report scales with step size over $\varepsilon$ (Appendix~\ref{app:trained}), so such a schedule would hold it fixed while the final bias vanishes. This is untested, and the stalled run at 0.2 warns that a large charge may interfere with learning to count. The more important step is a task in which insertions must be constructed and defended against a supervisor trained to detect them, with recognizability measured as the theory suggests (Remark~\ref{r:measure}). Further steps are a standard baseline, a second model family, and communicating supervisors.
+
+\section{Conclusion}
+
+Oversight by agreement asks supervisors to be consistent with each other, which costs colluding supervisors nothing; prompted and trained supervisors both found this. Hidden perturbations ask them to be consistent with a quantity that the designer knows and they do not, the number of inserted errors. In theory this limits hiding to an amount proportional to the supervisor's gain. In our experiments it deterred two of three models, exposed the third through its charge, and brought trained supervisors to the predicted equilibrium when updates averaged enough payments. The approach depends on insertions that supervisors cannot recognize, which remain to be constructed for realistic outputs.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\input{appendix}
+
+\end{document}
