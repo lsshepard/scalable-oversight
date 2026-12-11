@@ -1558,3 +1558,48 @@ Later the same day: `report/main.tex` was made one file at Liam's request. The a
 reference list (the BibTeX output, pasted as `thebibliography`) are inside it; `appendix.tex`,
 `references.bib` and `main.bbl` were removed from `report/`. It builds with `pdflatex` alone from
 `main.tex`, `neurips_2025.sty` and `figures/*.pdf`. A new reference is added by hand as a `\bibitem`.
+
+### 13.21 Final report, second draft after Liam's review (2026-12-11)
+
+Liam reviewed the first draft by dictation. The main text of `report/main.tex` was rewritten in
+response; the appendix changed only where it refers to the main text. What changed and why:
+
+- **Motivation and red thread.** The introduction starts from knowing whether a system is aligned
+  (as distinct from making it aligned) as systems gain capability, autonomy and control, and the
+  conclusion returns to it. The supervisor is "an earlier or a separately trained model" with goals
+  misaligned in the same direction; the text no longer says "a copy" except where the experiment
+  uses copies.
+- **General principle first.** Hidden perturbations are stated as: modify each copy in a way whose
+  effect on the truthful report the designer knows, remove the effect, charge disagreement and
+  reports below the known effect. Inserting errors and counting them is "the leading case, which we
+  test".
+- **General model in the main text.** Section 3 states the model for a report in R^d with a known
+  additive effect (it was the count model before). The theory does hold at this generality (it is
+  the appendix model with n = 2). It does not cover a single yes/no verdict, where the effect of an
+  insertion depends on the unknown truth; Section 3.1 says so after the assumptions.
+- **The ledger game has its own section (4)** between the theory and the experiments, so the model
+  no longer refers to a game that is introduced later. Sections: 1 Introduction, 2 Related work,
+  3 Theory, 4 A stylized instance: the ledger game, 5 Experiment 1, 6 Experiment 2, 7 Discussion,
+  8 Conclusion.
+- **The guarantee is stated as controllable.** The bound on hiding is proportional to the gain
+  divided by the scale of the charges. In the ledger game this is exact: with both weights times c
+  the equilibrium share hidden is divided by c (gain 0.5: 0.2016, 0.1008, 0.0504, 0.0202 at
+  c = 1, 2, 4, 10), computed as `exact_prediction(cfg, reward("mechanism", b/c, 0.02/c))`.
+  Caveats that the text keeps: the gain is the supervisor's and unknown to the designer, and larger
+  weights also raise what an honest but imperfect supervisor pays.
+- **Related work.** Amodei et al. (2016) introduced the term for objectives too expensive to
+  evaluate often; the sense "supervising systems that exceed the supervisor" is cited to Bowman et
+  al. (2022), amplification and debate. The contrast with AI control is validation before
+  deployment on synthetic inputs against a check that runs on every deployed output.
+  Two references were added by hand and checked on arXiv: `bowman2022` (2211.03540) and
+  `christiano2018` (1810.08575).
+- **Length.** To stay within 8 pages the figure with the charge landscape and training paths
+  (`fig_rl_dyn.pdf`, label `fig:rldyn`) moved to Appendix E, and the analysis of failed training in
+  Section 6 is one paragraph. Whether that figure returns to the main text is Liam's call; it
+  costs about a third of a page.
+- **Layout.** `\textfloatsep` is set to 12pt in the preamble; this removed the large gap under
+  Figure 1 that Liam pointed out.
+
+The main text ends on the last lines of page 8. Any addition needs an equal cut. Open items from
+13.20 still stand, except that `amodei2016` and `christiano2021` have now been checked against
+arXiv 1606.06565 and the ARC report (December 2021).
