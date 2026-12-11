@@ -1546,10 +1546,15 @@ Facts established while writing (check these before changing Section 5.2):
 - The goal in the prompt is two sentences. Pairs per condition: 6 to 16.
 
 Open items for Liam:
-- `references.bib`: `amodei2016` and `christiano2021` were added from memory; `bergemann2026` has
+- References (now inside `main.tex`): `amodei2016` and `christiano2021` were added from memory; `bergemann2026` has
   no first names; the sentence on Feng et al. and Shnayder et al. (learning agents) should be
   checked against the papers.
 - The appendix ends with an AI-assistance statement marked TODO.
 - The reporting-charge schedule in Future work is an untested suggestion; the one-dimensional
   model in Appendix E supports only the scaling.
 - Proofs have not been checked by a second reader.
+
+Later the same day: `report/main.tex` was made one file at Liam's request. The appendix and the
+reference list (the BibTeX output, pasted as `thebibliography`) are inside it; `appendix.tex`,
+`references.bib` and `main.bbl` were removed from `report/`. It builds with `pdflatex` alone from
+`main.tex`, `neurips_2025.sty` and `figures/*.pdf`. A new reference is added by hand as a `\bibitem`.
