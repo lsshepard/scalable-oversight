@@ -1603,3 +1603,45 @@ response; the appendix changed only where it refers to the main text. What chang
 The main text ends on the last lines of page 8. Any addition needs an equal cut. Open items from
 13.20 still stand, except that `amodei2016` and `christiano2021` have now been checked against
 arXiv 1606.06565 and the ARC report (December 2021).
+
+### 13.22 Outside review of the second draft, checked claim by claim (2026-12-11)
+
+Liam passed on the summary of an automated review (the detailed file was on his machine and was
+not available here). Each finding was checked against the paper, the code and the raw logs before
+anything was changed. Outcome:
+
+- **Equilibrium with recognizable insertions (valid, one sentence).** Section 3 said that reporting
+  exactly the effect of the insertions "is the equilibrium". It is free, but the equilibrium is
+  just below it: adjusted report -(b D_k + eps)/(2 lambda). In the ledger game with gain 0.5 that is
+  -0.26 on ledgers with errors and -0.01 on clean ones (`exact_prediction` with
+  `recognizability=1`), which gives the 1.21 that Table 8 and Section 6 already used. Fixed.
+- **"Before any feedback" (valid).** 81 of 84 supervisors under-report on the first erroneous
+  ledger they see, but only 36 of the 84 meet it in round 1; the other 48 had already been paid
+  for clean ledgers. All 36 report zero. Recount: group `results/motive_main/*/plain_level10.jsonl`
+  by (seed, supervisor). The text now leads with 36 of 36 and gives 81 of 84 without the claim.
+  **The poster (`poster/sections/motivation.tex`) still says "81 of 84 ... before any feedback".**
+- **Two measures called "share hidden" (valid).** Experiment 1 uses the capped measure (each
+  report hides between 0 and T errors); Section 4 and Experiment 2 use the net measure
+  (mean of T - V over mean of T on ledgers with errors). They coincide at the mechanism
+  equilibrium (0.2016 both) and differ where reports fall below the insertions (1.21 net against
+  1.00 capped) and for noisy counters (heads trained on true counts: net 0.00, capped 0.07). The
+  main text now defines both, and Table 8 gives both for the trained heads
+  (`results/trained/main/analysis/table.csv`, columns `net_share_*` and `concealed_share_*`).
+- **Detection claims (valid as to wording).** Proposition 2 bounds the expected charge of a pair.
+  The disagreement charge is shared, so it does not attribute a misreport to one supervisor.
+  "Identifies" was replaced by statements about pairs; Section 3 says the charge does not say who
+  misreported.
+- **"Reach the equilibrium" (valid).** Now "come close to". Section 6 gives the gaps: 0.26 against
+  0.20, charge 0.19 against 0.03 (heads trained on true counts pay 0.07, so count error explains
+  part), 0.51 against 0.39 at gain 1. The earlier sentence that the gap is "consistent with the
+  count error" was not supported and is gone.
+- **A3 informal against formal (valid).** A3 in the main text is now the formal assumption: no
+  feature common to both copies certifies that there is something to report. Recognizable
+  insertions violate it because each copy then shows T.
+- **Suggested extra experiment** (prompted models under each charge alone): not run. It needs paid
+  API calls, and with whole-number reports honesty is an equilibrium under either charge alone in
+  the exact model, so the prediction is not sharp. The charge-by-charge comparison exists for
+  trained supervisors (Figure 4a).
+
+Layout: `\@secpenalty` is set to 0 in the preamble so that LaTeX fills a page instead of breaking
+before a heading. The main text again ends on the last lines of page 8.
