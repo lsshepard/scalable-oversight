@@ -1771,3 +1771,7 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   rate as training converges, with one clause of reasoning and no reference to the random-walk
   model. That model remains in the supplement only.
 - Still 19 pages, main text ends at the bottom of page 8.
+- Later the same day, at Liam's request, the author block of the paper got a fourth line,
+  "CS 2823R Final Project" (paper only; the supplement is unchanged). To stay within page 8 the
+  future-work sentence was shortened to "Future work could lower epsilon together with the
+  learning rate as training converges, so that the bias fades as the steps shrink."
