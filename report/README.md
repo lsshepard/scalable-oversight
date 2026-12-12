@@ -11,6 +11,10 @@ Build:
     pdflatex main.tex && pdflatex main.tex && pdflatex main.tex
     pdflatex supplement.tex && pdflatex supplement.tex      # after main.tex: it reads main.aux
 
+The author block names the course. For a copy without that line (three passes as above):
+
+    pdflatex -jobname=main_no_course "\def\nocourse{}\input{main}"
+
 - `main.tex`: the paper in one file: main text, references (written out, no `.bib`) and appendix.
   It needs only `neurips_2025.sty` and the PDFs in `figures/`.
 - `supplement.tex`: material cut from the appendix: the overlap bound, item-level reports, further

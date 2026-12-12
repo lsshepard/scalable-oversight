@@ -1785,3 +1785,7 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   He asked for the email explicitly; before this it was kept out of the paper. It is in the paper
   only, not in the supplement or the poster.
 - 19 pages, main text ends on page 8.
+- Liam then asked for a version without the course line. `report/main.tex` has a switch for it
+  (`\ifdefined\nocourse`); `report/README.md` gives the command. The committed `main.pdf` keeps
+  the course line. The copy without it was built outside the repository and sent to him; it is
+  not committed, so rebuild it after any later change to the paper.
