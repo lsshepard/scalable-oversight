@@ -1775,3 +1775,13 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   "CS 2823R Final Project" (paper only; the supplement is unchanged). To stay within page 8 the
   future-work sentence was shortened to "Future work could lower epsilon together with the
   learning rate as training converges, so that the bias fades as the steps shrink."
+
+### 13.28 Title "Truth by Falsehoods", email, one line for course and date (2026-12-12)
+
+- At Liam's request the title is now "Truth by Falsehoods: Honest Reporting through Hidden
+  Perturbations in Scalable Oversight" (paper and supplement).
+- The author block of the paper has three lines: name and his Harvard email (not bold, typewriter,
+  separated by a centered dot), the affiliation, and "CS 2823R Final Project · December 2026".
+  He asked for the email explicitly; before this it was kept out of the paper. It is in the paper
+  only, not in the supplement or the poster.
+- 19 pages, main text ends on page 8.
