@@ -281,12 +281,33 @@ def fig_rl_eq():
     save(fig, "fig_rl_eq")
 
 
-def wrong_way(eps, n_pay, sigma=0.05):
-    """Share of REINFORCE updates that push a pair which over-reports together further up, for a
-    reporting charge eps and n_pay payments per update (simulation of the estimator, no gain)."""
+def pair_update_noise(batch=16, K=1, n_updates=20000, seed=0, sigma=0.05, eps=0.02, offset=2.0):
+    """REINFORCE estimates of d(own cost)/d(report) for BOTH supervisors of a pair that counts correctly
+    and over-reports by `offset` errors (no gain), each averaged over `batch` ledgers and K noisy reports per
+    ledger. The two estimates use the same noise draws and are negatively correlated. The pair's joint
+    over-report moves with their average. Same estimator as poster.e2_update_noise, which returns one side."""
+    from scipy.stats import poisson
+    rng = np.random.default_rng(seed)
+    pD = poisson.pmf(np.arange(9), 1.5); pD = pD / pD.sum()
+    shape = (n_updates, batch, 1)
+    T = rng.choice(3, p=np.array(pm.P_T), size=shape)
+    D1, D2 = rng.choice(9, p=pD, size=shape), rng.choice(9, p=pD, size=shape)
+    F1, F2 = T + D1 + offset, T + D2 + offset
+    s1 = F1 + sigma * rng.standard_normal((n_updates, batch, K)); s2 = F2 + sigma * rng.standard_normal((n_updates, batch, K))
+    cost = lambda Fi, Fj, Di, Dj: (Fi - Di - (Fj - Dj)) ** 2 + np.maximum(Di - Fi, 0) ** 2 + eps * Fi
+    g1 = (cost(s1, s2, D1, D2) - cost(F1, s2, D1, D2)) * (s1 - F1) / sigma ** 2
+    g2 = (cost(s2, s1, D2, D1) - cost(F2, s1, D2, D1)) * (s2 - F2) / sigma ** 2
+    return g1.mean(axis=(1, 2)), g2.mean(axis=(1, 2))
+
+
+def wrong_way(eps, n_pay, sigma=0.05, n_updates=None):
+    """Share of REINFORCE updates that push a jointly over-reporting pair further up: the average of the two
+    supervisors' estimates is <= 0 (reporting charge eps, n_pay payments per update, no gain). Also returns
+    the mean and sd of that average, and the share for one supervisor's estimate alone."""
     k = max(1, n_pay // 16)
-    e = pm.e2_update_noise(K=k, n_updates=20000 if k == 1 else 3000, eps=eps, sigma=sigma, seed=1)
-    return float(np.mean(e <= 0)), float(e.mean()), float(e.std())
+    g1, g2 = pair_update_noise(K=k, n_updates=n_updates or (20000 if k == 1 else 3000), eps=eps, sigma=sigma, seed=1)
+    avg = (g1 + g2) / 2
+    return float(np.mean(avg <= 0)), float(avg.mean()), float(avg.std()), float(np.mean(g1 <= 0))
 
 
 def fig_rl_dyn():
@@ -386,7 +407,7 @@ def fig_rl_steps():
     save(fig, "fig_rl_steps")
 
 
-def drift_model(n=400000, s_=0.065, seed=0):
+def drift_model(n=400000, s_=0.035, seed=0):
     """One-dimensional model of joint over-reporting (appendix): h <- max(h - eta*(eps + s*xi), 0).
     Prints the simulated stationary mean against eta*s^2/(2*eps)."""
     rng = np.random.default_rng(seed)
@@ -400,11 +421,15 @@ def drift_model(n=400000, s_=0.065, seed=0):
 def checks():
     """Numbers quoted in the text that are computed here."""
     out = {}
-    for n_pay in (16, 512):
-        out[n_pay] = wrong_way(0.02, n_pay)
-    print("wrong-way share, mean pull, sd per update at eps = 0.02:", {k: tuple(round(x, 3) for x in v) for k, v in out.items()})
-    sd1 = np.sqrt(27 * 0.05 ** 2 + 2 * 0.02 ** 2)
-    print("closed form sd per update: 16 payments %.3f, 512 payments %.3f" % (sd1 / 4, sd1 / np.sqrt(512)))
+    from scipy.stats import norm
+    for n_pay, n_up in ((16, 400000), (512, 40000)):
+        out[n_pay] = wrong_way(0.02, n_pay, n_updates=n_up)
+    print("pair average at eps = 0.02 (wrong-way share, mean, sd, wrong-way share of one supervisor):",
+          {k: tuple(round(x, 4) for x in v) for k, v in out.items()})
+    sd1 = np.sqrt(27 * 0.05 ** 2 + 2 * 0.02 ** 2); sdp = np.sqrt(7.5 * 0.05 ** 2 + 0.02 ** 2)
+    print("closed form sd, one supervisor: 16 payments %.3f, 512 payments %.3f" % (sd1 / 4, sd1 / np.sqrt(512)))
+    print("closed form sd, pair average:   16 payments %.4f, 512 payments %.4f; normal wrong-way share %.4f, %.5f"
+          % (sdp / 4, sdp / np.sqrt(512), norm.cdf(-0.02 / (sdp / 4)), norm.cdf(-0.02 / (sdp / np.sqrt(512)))))
     for b in (0.0, 0.5, 1.0):
         print("linear-rule equilibrium, gain", b, [round(float(x), 3) for x in pm.plane_equilibrium(b)])
     for name, w_, c_ in pm.PLANE_POINTS:

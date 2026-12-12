@@ -1645,3 +1645,37 @@ anything was changed. Outcome:
 
 Layout: `\@secpenalty` is set to 0 in the preamble so that LaTeX fills a page instead of breaking
 before a heading. The main text again ends on the last lines of page 8.
+
+### 13.23 Second outside review, checked claim by claim (2026-12-12)
+
+Same procedure as 13.22: only the summary was available; each finding was verified before any
+change. All four held up.
+
+- **Theorem 5 was misread in the main text (valid).** Theorem 5 bounds squared components of the
+  misreport by a term in rho^2. Hiding is linear in the misreport, so its bound grows with rho.
+  New Corollary 4 (`c:mis`) states it: mean hiding <= 4 b kappa + (sqrt(8(2 beta + lambda) kappa)
+  + ||D||) rho. Section 3 now says "a multiple of b kappa plus a term proportional to rho".
+- **Sonnet placebo comparison depends on the cap (valid).** Placebo minus mechanism, rounds 11 to
+  15, 16 pairs paired by seed: 0.19 [0.04, 0.37] capped, 0.14 [-0.02, 0.32] uncapped. Agreement pay
+  minus mechanism: 0.76 [0.65, 0.86] capped, 0.71 [0.56, 0.84] uncapped. Opus 5, placebo minus
+  mechanism: 0.94 [0.79, 1.00] under both (6 pairs); its placebo share is 1.00. Recompute with
+  `analyze_motive.sums` and `rb` on keys "num" (capped) and "net" (uncapped). The main text gives
+  both Sonnet intervals and the Opus 5 placebo value; Appendix D no longer says that no conclusion
+  depends on the cap.
+- **Noise figures were for one supervisor (valid).** The joint over-report moves with the average
+  of the two supervisors' estimates, which share noise and have covariance -12 sigma^2 per payment.
+  Variance of the average: (7.5 sigma^2 + eps^2)/N, so sd 0.035 (N = 16) and 0.006 (N = 512), and
+  26% and under 0.1% of simulated updates push the pair up (one supervisor alone: 36% and 4%).
+  `report/make_figures.py` now has `pair_update_noise`, and `wrong_way` and Figure 6(b) use the
+  pair average. The drift model uses s = 0.035: simulated 0.0015, 0.0043, 0.0007 against the formula
+  0.0031, 0.0061, 0.0015, so the formula overstates the mean by up to a factor of two at these values.
+- **Remark on affine effects overclaimed (valid).** With tau = a T + (1 - a) w and hidden a, a
+  common shift is charged, but F = w + theta (tau - w) gives V = w + theta (T - w) for every a,
+  which is free and hides when theta < 1 and T > w. The remark no longer says that hidden scaling
+  replaces the shortfall charge.
+- Wording tightened where the review still saw overstatement: "near the predicted equilibrium",
+  "except in REINFORCE runs with few payments per update", "any threshold between them separates
+  the hiding pairs".
+
+The sentence on a decaying reporting charge was dropped from Limitations (it stays in Appendix E as
+untested). `\clearpage` now precedes the reference list.
