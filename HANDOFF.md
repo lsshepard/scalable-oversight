@@ -1760,3 +1760,14 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   epsilon = 0.02 and varies only the gain b, but the caption does not state epsilon, and the dot
   labelled "honest" sits at (1, 0) while the b = 0 end of the dashed line is at (0.998, -0.014)
   with 0.015 hidden. A fix was proposed (state epsilon in the panel title, label the b = 0 end).
+
+### 13.27 No references to the supplement in the paper (2026-12-12)
+
+- Liam: "dont refefecne the supplement troughout the paper". All six mentions in `report/main.tex`
+  are removed (one in Section 6, five in appendices A, C and D). `report/supplement.tex` and its
+  PDF stay in the repository, unreferenced by the paper; `report/README.md` still describes them.
+- Liam on the decaying reporting charge: "you can just state it as a possible idea for future
+  exploration". Section 6 now says future work could lower epsilon together with the learning
+  rate as training converges, with one clause of reasoning and no reference to the random-walk
+  model. That model remains in the supplement only.
+- Still 19 pages, main text ends at the bottom of page 8.
