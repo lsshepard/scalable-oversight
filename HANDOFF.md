@@ -1735,8 +1735,9 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   the value used labelled.
 - Appendix "Compute and cost" removed at his request (the totals stay in this file, section 13).
   The run time of a whole-model run went back into the paragraph on the whole model.
-- Appendix "Use of AI assistance" (now Appendix E) is still in the paper. He asked to remove it
-  "unless I'm missing something"; it was kept and flagged to him because it is the AI-use
-  disclosure and the only place that says the proofs were not checked by a second reader. His call.
+- Appendix "Use of AI assistance" removed on Liam's decision ("just remove it for now, theres no
+  obligation to have this"), after he was told it was the AI-use disclosure and the only place in
+  the paper that says the proofs were not checked by a second reader. The paper now has appendices
+  A to D. The removed text is in git history (commit c6ecd98, end of `report/main.tex`).
 - Affiliation is now one line: "Harvard John A. Paulson School of Engineering and Applied
   Sciences" (paper and supplement; the poster was not touched).
