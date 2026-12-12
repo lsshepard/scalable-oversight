@@ -304,16 +304,16 @@ def fig_rl_dyn():
     clean ledgers and the gap between the two adjusted reports, with whole-model training runs under
     the mechanism (every 150 steps). (b) The floor of the landscape in cross-section for two reporting
     charges: the charge sets its slope and moves its minimum to -eps/(2*lam*p0); bands show the slope as
-    one REINFORCE update from 16 payments estimates it (one standard deviation). (c) The trade-off: the
-    share hidden in the exact equilibrium with no gain rises with the charge, and the share of REINFORCE
-    updates that push an over-reporting pair further up falls with it (simulated, 16 and 512 payments)."""
-    from exp9_trained import P_GENUINE, reward
-    from hpo.ledger import LedgerConfig
-    from hpo.trained import exact_prediction
+    one REINFORCE update from 16 payments estimates it (one standard deviation). (c) The share of
+    REINFORCE updates that push an over-reporting pair further up, against the reporting charge
+    (simulated, 16 and 512 payments per update)."""
+    from exp9_trained import P_GENUINE
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
     runs = pm._e2e_runs()
-    fig, (ax, a2, a3) = plt.subplots(1, 3, figsize=(TW, 1.62), gridspec_kw=dict(width_ratios=[1.3, 1, 1], wspace=0.42))
+    fig = plt.figure(figsize=(TW, 1.62))
+    y0, hh = 0.21, 0.69
+    ax = fig.add_axes([0.07, y0, 0.3, hh]); a2 = fig.add_axes([0.455, y0, 0.235, hh]); a3 = fig.add_axes([0.805, y0, 0.19, hh])
 
     xs, gs_ = np.linspace(-1.7, 7.8, 500), np.linspace(0, 2.6, 340)
     X, G = np.meshgrid(xs, gs_)
@@ -367,20 +367,16 @@ def fig_rl_dyn():
 
     eps = np.array([0.0, 0.005, 0.01, 0.02, 0.035, 0.05, 0.075, 0.1, 0.15, 0.2])
     for n_pay, col in ((16, STALL), (512, RED)):
-        a3.plot(eps, [wrong_way(e_, n_pay)[0] for e_ in eps], color=col, lw=1.4, marker="o", ms=2.3, zorder=3)
-    bias = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", 0.0, float(e_)))["net_share"] for e_ in eps]
-    a3.plot(eps, bias, color=NAVY, lw=1.4, ls=(0, (4, 2)), zorder=3)
+        a3.plot(eps, [wrong_way(e_, n_pay)[0] for e_ in eps], color=col, lw=1.4, marker="o", ms=2.3, zorder=3, clip_on=False)
     a3.axvline(0.02, color=INK, lw=0.5, ls=(0, (1, 2)), zorder=1)
-    a3.text(0.205, 0.60, "updates that push\nfurther up, with", ha="right", va="top", fontsize=FS - 1, color=INK, linespacing=1.1)
-    a3.text(0.205, 0.455, "16 payments", ha="right", va="top", fontsize=FS - 1, color="#5e5e5e")
-    a3.text(0.205, 0.385, "512 payments", ha="right", va="top", fontsize=FS - 1, color=RED)
-    a3.text(0.205, 0.175, "errors hidden\nin equilibrium", ha="right", va="bottom", fontsize=FS - 1, color=NAVY, linespacing=1.1)
+    a3.text(0.027, 0.33, "value\nused", ha="left", va="center", fontsize=FS - 1.5, color=INK, linespacing=1.05)
+    a3.text(0.205, 0.585, "16 payments", ha="right", va="top", fontsize=FS - 1, color="#5e5e5e")
+    a3.text(0.205, 0.515, "512 payments", ha="right", va="top", fontsize=FS - 1, color=RED)
     a3.set_xlim(-0.006, 0.207); a3.set_ylim(0, 0.6)
-    a3.set_xticks([0.02, 0.1, 0.2], ["0.02", "0.1", "0.2"]); a3.set_yticks([0, 0.25, 0.5])
-    a3.set_xlabel(r"reporting charge $\varepsilon$"); a3.set_ylabel("share")
+    a3.set_xticks([0.02, 0.1, 0.2], ["0.02", "0.1", "0.2"]); a3.set_yticks([0, 0.25, 0.5], ["0", "0.25", "0.5"])
+    a3.set_xlabel(r"reporting charge $\varepsilon$"); a3.set_ylabel("updates that push\nfurther up (share)", linespacing=1.05)
     clean(a3, grid=None)
-    tag(a3, "c", dx=-0.3)
-    fig.subplots_adjust(left=0.07, right=0.995, top=0.9, bottom=0.21)
+    tag(a3, "c", dx=-0.5)
     save(fig, "fig_rl_dyn")
 
 

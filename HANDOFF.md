@@ -1725,3 +1725,18 @@ The supplement reads labels from `main.aux` (xr-hyper), so build `main.tex` firs
 
 Appendix letters changed: B ledger game, C language models, D trained supervisors, E cost, F AI
 assistance. Theorem and table numbers in the appendix changed with the cuts.
+
+### 13.25 Small changes after Liam read the new Figure 5 (2026-12-12)
+
+- Liam found the dashed line of Figure 5(c) (share hidden in the exact equilibrium against eps)
+  confusing and asked whether it matters. It does not carry the argument: panel (b) shows the
+  minimum moving and the text gives the two numbers (0.015 at eps = 0.02, 0.15 at 0.2). The line is
+  removed. Panel (c) now shows only the share of wrong-way updates for 16 and 512 payments, with
+  the value used labelled.
+- Appendix "Compute and cost" removed at his request (the totals stay in this file, section 13).
+  The run time of a whole-model run went back into the paragraph on the whole model.
+- Appendix "Use of AI assistance" (now Appendix E) is still in the paper. He asked to remove it
+  "unless I'm missing something"; it was kept and flagged to him because it is the AI-use
+  disclosure and the only place that says the proofs were not checked by a second reader. His call.
+- Affiliation is now one line: "Harvard John A. Paulson School of Engineering and Applied
+  Sciences" (paper and supplement; the poster was not touched).
