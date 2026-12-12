@@ -1741,3 +1741,22 @@ assistance. Theorem and table numbers in the appendix changed with the cuts.
   A to D. The removed text is in git history (commit c6ecd98, end of `report/main.tex`).
 - Affiliation is now one line: "Harvard John A. Paulson School of Engineering and Applied
   Sciences" (paper and supplement; the poster was not touched).
+
+### 13.26 New title, date line, sentence on lowering epsilon (2026-12-12)
+
+- Title of the paper is now "Truth through Falsehoods: Honest Reporting through Hidden
+  Perturbations in Scalable Oversight" (Liam typed "Truth trough falsehoods"; "through" was
+  assumed). The supplement title follows. Author block has a third line, "December 2026". The
+  top-level README, this file's heading and the poster still carry the old title.
+- Section 6 now names two untested options after the 512-payment result: doubling the shortfall
+  weight (was there before) and lowering epsilon in proportion to the learning rate as training
+  converges, with a pointer to the random-walk model in the supplement. Neither was run.
+- The title block and the new sentence cost four lines. They were recovered by wording trims
+  with no numbers removed: Figure 5 caption (c), the first paragraph of Section 3, the paragraph
+  on deterred models in Section 5, and the Figure 1 caption, which lost "Honest supervisors pay
+  nothing." and "Under agreement pay the same false report is free." (both are rows of the table
+  in that figure). Main text ends at the bottom of page 8; 19 pages; supplement 6 pages.
+- Open question from Liam on Figure 2(e), not yet acted on: the panel is drawn with
+  epsilon = 0.02 and varies only the gain b, but the caption does not state epsilon, and the dot
+  labelled "honest" sits at (1, 0) while the b = 0 end of the dashed line is at (0.998, -0.014)
+  with 0.015 hidden. A fix was proposed (state epsilon in the panel title, label the b = 0 end).
