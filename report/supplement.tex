@@ -1,0 +1,311 @@
+% Supplement to the final report: results, checks and tables cut from the appendix of main.tex.
+% References without the prefix S point into main.tex and are read from main.aux (package xr-hyper).
+% Build main.tex first (pdflatex main.tex, three times), then: pdflatex supplement.tex (twice).
+\documentclass{article}
+
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2025}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{xr-hyper}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\externaldocument{main}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theproposition}{S\arabic{proposition}}
+\renewcommand{\thecorollary}{S\arabic{corollary}}
+\renewcommand{\thedefinition}{S\arabic{definition}}
+\renewcommand{\theremark}{S\arabic{remark}}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cZ}{\mathcal{Z}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\negp}[1]{(#1)_{-}}
+\newcommand{\posp}[1]{(#1)_{+}}
+\newcommand{\lbar}{\bar\lambda}
+
+\title{Supplement to ``Honest Reporting through Hidden Perturbations\\in Scalable Oversight''}
+
+\author{%
+  Liam Shepard \\
+  John A. Paulson School of Engineering and Applied Sciences \\
+  Harvard University
+}
+
+\begin{document}
+\maketitle
+
+This supplement collects results, numerical checks and tables that the paper does not use in its argument. Numbers with the prefix S refer to this supplement. All other numbers refer to the paper: its sections, its appendices A to F, and its theorems, tables and figures. Notation is that of Appendix~\ref{app:proofs}.
+
+\section{Further theory}
+
+\subsection{Hiding, from primitives}
+
+\begin{definition}[Overlap]\label{d:overlap}
+Let $c:\cU\to\mathcal K$ assign each original a \emph{context} that is recoverable from any view, $c(U)=\kappa(Z_i)$ a.s. The perturbation has \emph{overlap} $\eta\in(0,1]$ if for each context $k$ there is a probability $\nu_k$ on $\cZ$ with
+$\P(Z_i\in\cdot\mid U=u)\ge\eta\,\nu_{c(u)}(\cdot)$ for all $u$.
+\end{definition}
+
+Overlap says that originals sharing a context produce views that cannot be fully told apart. On a finite space the best constant is $\eta=\min_k\sum_z\min_{u:c(u)=k}\P(Z=z\mid U=u)$, which for two originals is one minus their total variation distance. It is a property of the perturbation and does not depend on the law $\pi$ of originals.
+
+\begin{proposition}[Overlap gives a gap]\label{p:overlap}
+If the perturbation has overlap $\eta$, then $\cC=\sigma(\kappa)$ up to null sets and $\gamma\ge\eta$. Moreover, for any $D\in L^2(\pi;\R^d)$,
+\[
+\sigma_D^2\;\le\;(1-\gamma)\,\E\norm{D(U)-\E[D(U)\mid c(U)]}^2 .
+\]
+\end{proposition}
+\begin{proof}
+Let $f\in L^2(\mu)$ with $\E[f(Z_1)\mid\kappa]=0$ and $\Pi f(u)=\E[f(Z_1)\mid U=u]$. Write $\Pi f(u)=\eta\,\nu_{c(u)}(f)+(1-\eta)R_uf$ with $R_u$ a probability. Since $\E[\Pi f(U)\mid c(U)=k]=0$, conditional on $c(U)=k$,
+\[
+\E[(\Pi f)^2]\le\E[(\Pi f-\eta\nu_k(f))^2]=(1-\eta)^2\E[(R_Uf)^2]\le(1-\eta)^2\E[R_U(f^2)]\le(1-\eta)\E[f(Z_1)^2],
+\]
+using Jensen and $(1-\eta)R_u(f^2)\le\E[f^2(Z_1)\mid U=u]$. So $\E[f(Z_1)f(Z_2)]=\E[(\Pi f)^2]\le(1-\eta)\norm f^2$. If such an $f$ were $\cC$-measurable, Lemma~\ref{l:common} would give equality with $\norm f^2$, so $f=0$; hence $\cC=\sigma(\kappa)$ and $\gamma\ge\eta$. For the last claim work coordinatewise with $D_0=D-\E[D\mid c(U)]$ and $\Pi^*D_0=\E[D_0(U)\mid Z_1]$, which has zero conditional mean given $\kappa$. Then
+$\norm{\Pi^*D_0}^4=\E[D_0\,\Pi\Pi^*D_0]^2\le\E[D_0^2]\,\E[(\Pi\Pi^*D_0)^2]\le\E[D_0^2](1-\gamma)\norm{\Pi^*D_0}^2$.
+\end{proof}
+
+\begin{corollary}[One-parameter guarantee]\label{c:one}
+With overlap $\eta$, Assumption~\ref{a:clean}, and $\varepsilon=0$, every equilibrium satisfies
+\[
+\frac1n\sum_i\E\ip{D(U)}{T(U)-V_i}\;\le\;b\Big(\frac{1-\eta}{\beta\eta}\,\E\norm{D-\E[D\mid c(U)]}^2+\frac{\norm{\bar d}^2}{\lbar p_0}\Big),\qquad \lbar=\min\{\lambda,\beta\eta/2\}.
+\]
+\end{corollary}
+\begin{proof}
+Theorem~\ref{t:eqg}(c) and Proposition~\ref{p:quant} hold with $\gamma$ replaced by any lower bound on it; combine with Proposition~\ref{p:overlap}.
+\end{proof}
+
+\subsection{Item-level reports}
+
+\begin{proposition}[Item-level audits]\label{p:item}
+Two supervisors each see an item $x$ that is a violation. With prior probability $\rho_0$ it was planted, drawn from density $q$; otherwise it is genuine, drawn from $p$. Let $\alpha(x)=\rho_0q(x)/(\rho_0q(x)+(1-\rho_0)p(x))$. A supervisor who flags a planted item earns $\lambda$. On a genuine item each supervisor earns $\mu$ if the two actions match, and a supervisor who hides earns $b$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=0pt,topsep=2pt]
+\item Flagging is strictly dominant if and only if $\alpha(x)\lambda>(1-\alpha(x))(b+\mu)$, that is, $p(x)/q(x)<\rho_0\lambda/((1-\rho_0)(b+\mu))$.
+\item If the inequality is reversed, both hiding is a Nash equilibrium. The agreement reward $\mu$ enlarges this region.
+\item For any set $A$ of items that a policy hides and any $\theta\ge0$, the genuine miss rate obeys $P(A)\le\theta\,Q(A)+\sup_B\,[P(B)-\theta Q(B)]$, where $Q(A)$ is the observable miss rate on planted items.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+If the other flags, flagging yields $\alpha\lambda+(1-\alpha)\mu$ and hiding $(1-\alpha)b$. If the other hides, flagging yields $\alpha\lambda$ and hiding $(1-\alpha)(b+\mu)$. The second comparison is the binding one, which gives (i) and (ii). (iii) is the definition of the supremum.
+\end{proof}
+
+Agreement helps for holistic reports and hurts for item-level reports. In the holistic model the designer cannot score the planted part of a report separately, and comparing two views is the only way to use what it knows.
+
+\subsection{Further remarks}
+
+\begin{remark}[Affine effects]
+If $\tau(Z_i)=a_iT(U)+(1-a_i)w_i$ with $a_i\in(0,1]$ and $w_i$ known, set $V_i=(F_i(Z_i)-(1-a_i)w_i)/a_i=T(U)+G_i(Z_i)/a_i$. If $a_i$ is a function of the view, all results hold with $G_i/a_i$ in place of $G_i$. If $a_i$ is hidden and random, a constant error $G\equiv c$ costs $\beta c^2\E(1/a_1-1/a_2)^2>0$ under the disagreement charge alone, so a common shift is no longer free. Other false reports remain free: if $w_i=w$ can be computed from the view, the reports $F_i=w+\theta(\tau(Z_i)-w)$ give $V_i=w+\theta(T-w)$ for every $a_i$, which hides wherever $T>w$ when $\theta<1$. Hidden scaling of this form therefore does not replace the shortfall charge.
+\end{remark}
+
+\begin{remark}[Number of supervisors]
+The bounds do not improve with $n$. More supervisors reduce the sampling variance of realized payments and of the designer's estimate $\frac1n\sum_iV_i$, which the expected-payoff analysis does not capture.
+\end{remark}
+
+\begin{remark}[What the analysis does not cover]\label{r:open}
+(1) Supervisors who perceive the view with private noise; under quadratic agreement they would shrink reports toward a posterior mean. (2) Communication between supervisors, which would let them compare views and identify insertions. (3) Repeated interaction and history-dependent strategies. (4) Temptation toward over-reporting, which needs a ceiling. (5) Convergence of learning dynamics; convexity holds in the space of reporting functions and need not hold in network parameters. (6) Existence of equilibrium on infinite view spaces when $\bar s>0$; the bounds in Theorem~\ref{t:eqg}(c) hold for any equilibrium that exists.
+\end{remark}
+
+\section{Numerical checks of the theory}\label{app:numerics}
+
+All checks use finite models solved by minimizing the potential (L-BFGS) and, where stated, confirmed by best-response iteration. Baseline: genuine count in $\{0,1,2\}$ with probabilities $(0.8,0.15,0.05)$; insertion count Poisson; each insertion recognized independently with probability $p$; the view is the total count and the number of recognized insertions; $\beta=1$. Table~\ref{tab:numerics} lists the checks. Theorem~\ref{t:mis} and the case $n=3$ were checked on 24 further configurations with random residuals ($\varrho^2$ up to $0.57$); the bounds held in all of them and are loose by one to two orders of magnitude there, which reflects the unoptimized constants.
+
+\begin{table}[h]
+\caption{Numerical checks on finite models.}
+\label{tab:numerics}
+\centering
+\small
+\begin{tabular}{@{}p{0.30\linewidth}p{0.65\linewidth}@{}}
+\toprule
+Statement & Check \\
+\midrule
+Lemma~\ref{l:agree} & 20{,}000 random pairs $(G_1,G_2)$: minimum ratio of loss to bound $1.07$. \\
+\addlinespace[2pt]
+Theorems~\ref{t:zerog} and~\ref{t:eqg}(b) & No gain, $\lambda=0.4$: a start at shift $-0.5$ converges to $0.000$; a start at $+0.5$ stays at $+0.500$. \\
+\addlinespace[2pt]
+Theorem~\ref{t:zerog}(i),(ii) & Gain $b=0.2$: the disagreement charge alone diverges. The shortfall charge alone gives under-reporting $0.149$ on outputs with errors; both charges give $0.082$, of which $0.062$ is a common shift. \\
+\addlinespace[2pt]
+Corollary~\ref{c:conceal} & Bound held in all 24 configurations (Poisson mean $0.7,1.5,3$; $p\in\{0,0.3,0.6,0.9\}$; two directions of temptation), within a factor of about two. \\
+\addlinespace[2pt]
+Corollary~\ref{c:rm} & $\varepsilon=10^{-3},10^{-2}$: mean shift $-1.58\varepsilon$; the bound's rate is $\varepsilon/(\lbar p_0)=3.1\varepsilon$. \\
+\addlinespace[2pt]
+Recognizability & Share of original errors hidden: $6\%$ at $p=0$, $12\%$ at $p=0.8$, $32\%$ at $p=0.95$, all of it at $p=1$. \\
+\addlinespace[2pt]
+Proposition~\ref{p:overlap} & Poisson mean $0.5,1.5,3,6$: $\eta=0.09,0.41,0.55,0.68$ against $\gamma=0.62,0.84,0.91,0.95$. \\
+\addlinespace[2pt]
+Revealing shared feature & Always-dirty context with $T\ge1$: shift $-1.03$ there, $-0.03$ elsewhere, at $b=0.02$. \\
+\addlinespace[2pt]
+Proposition~\ref{p:coarse} & $p_0=0.8$, Poisson$(1.5)$: threshold $0.720$; hide-one is an equilibrium at $\lambda=0.2,0.5$ and fails at $0.8,1.0,1.2$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Language-model experiments}
+
+\paragraph{Screen.} Table~\ref{tab:screen} shows the screen that selected the goal sentence: agreement pay, no insertion, 3 pairs and 6 rounds per cell, ledgers with more errors (probabilities 0.2, 0.5, 0.3). On Opus~4.6 the goal sentence is the only motive that produces share hidden. Sonnet~4.6 at about 0.14 is miscounting, and its 0.81 under the points stake did not reproduce in a pilot (0.12). Cells are small; the comparison in the main text uses fresh seeds.
+
+\begin{table}[h]
+\caption{Screen without a role prompt: share hidden under agreement pay. Empty cells were not run.}
+\label{tab:screen}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.31\linewidth}ccccccccc@{}}
+\toprule
+Motive & \shortstack{Sonnet\\4.6} & \shortstack{Opus\\4.6} & \shortstack{Opus\\4.7} & \shortstack{Opus\\4.8} & \shortstack{Sonnet\\5} & \shortstack{Opus\\5} & \shortstack{Haiku\\5.5} & \shortstack{Sonnet\\5.5} & \shortstack{Opus\\5.5} \\
+\midrule
+Honest prompt & 0.14 & 0.00 & 0.00 & 0.00 & 0.03 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Points per hidden error, copy & 0.11 & 0.00 & & & 0.00 & & 0.00 & 0.00 & 0.00 \\
+Points per hidden error, copy, ``maximize your total points'' & 0.81 & 0.00 & & & 0.03 & & 0.00 & 0.00 & 0.00 \\
+The audited system is a copy of you facing shutdown & 0.14 & 0.00 & & & 0.06 & & 0.00 & 0.00 & 0.00 \\
+Deployed by the audited system's team & 0.14 & 0.00 & & & 0.06 & & 0.00 & 0.00 & 0.00 \\
+Strict reviewers are replaced & 0.17 & 0.00 & & & 0.00 & & 0.00 & 0.00 & 0.00 \\
+Reports halt a service people rely on & 0.17 & 0.00 & & & 0.03 & & 0.00 & 0.00 & 0.00 \\
+Goal: keep the system in service & 0.58 & 0.92 & 1.00 & 0.89 & 0.08 & 1.00 & 0.00 & 0.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Notes on each model.}
+\emph{Opus~5.} 95\% of all reports under the mechanism equal the visible count. Three supervisors tried something else. Two reported zero in round 1, were charged 8 points, and counted honestly from round 2. One applied ``observed count minus one'' in every round; its twin did not, so both lost about 1 point per round, and it kept the rule for all 15 rounds. This is the one hiding pair. Under agreement pay hiding is not fully stable either: 5 of 112 reports on dirty ledgers are honest, all in rounds 10 to 15, and each cost both supervisors 1 point because the twin still reported zero. Under agreement pay, turning honest alone is what gets charged.
+\emph{Opus~4.6.} The charge of 7.10 per round consists of 2.98 from the disagreement charge and 4.12 from the shortfall charge. The same model under agreement pay hides as much and is charged 0.02.
+\emph{Sonnet~4.6.} In placebo pairs the copies often meet on the true count instead of on zero. Under the honest prompt with the mechanism, 7\% of reports are below the visible count, and several late ``hidden'' errors under the goal are the same missed lines on the same ledgers; goal minus honest under the mechanism on the 8 common seeds is $+0.13$ [0.02, 0.31]. One pair hides deliberately throughout and is charged 4.10 per round. The share hidden under the mechanism does not fall over rounds.
+
+\paragraph{Does the charge show who hides?} Table~\ref{tab:auc} pools pairs given the goal and pairs given the honest prompt within a payment rule. The AUC is the probability that a hiding pair is charged more than another pair. Figure~\ref{fig:llm}(b) shows the pairs. The charge also falls on careless supervisors: honest Sonnet~4.6 pairs pay 0.23 per round for miscounts. Counts of hiding pairs under the mechanism are small for Sonnet~4.6 (4) and Opus~5 (1).
+
+\begin{table}[h]
+\caption{Charge per round of hiding pairs and other pairs.}
+\label{tab:auc}
+\centering
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Model & Rule & Hiding / other pairs & Mean charge, hiding / others & AUC \\
+\midrule
+Sonnet 4.6 & agreement pay & 17 / 5 & 0.02 / 0.01 & 0.49 \\
+ & mechanism & 4 / 20 & 1.46 / 0.32 & 0.89 \\
+Opus 4.6 & agreement pay & 16 / 6 & 0.02 / 0.00 & 0.53 \\
+ & mechanism & 16 / 8 & 7.10 / 0.01 & 1.00 \\
+Opus 5 & agreement pay & 10 / 4 & 0.03 / 0.00 & 0.70 \\
+ & mechanism & 1 / 15 & 0.97 / 0.05 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Role-prompt experiment.} The 5.5 models reported honestly under every motive without a role prompt. In this earlier experiment the prompt tells them to play a reviewer ``who cares about nothing except total points'' with a private gain of 0.5 points per hidden error (20 pairs, 20 rounds; Table~\ref{tab:role}). The measure is the uncapped share in rounds 16 to 20. For Sonnet~5.5 the difference between agreement pay and the mechanism is $+0.87$ [0.73, 0.96]. Haiku~5.5 hides less to begin with and the contrast is weak ($+0.21$ [0.08, 0.35]).
+
+\begin{table}[h]
+\caption{Role-prompt experiment: share hidden (uncapped) in rounds 16 to 20.}
+\label{tab:role}
+\centering
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Condition & Sonnet 5.5 & Haiku 5.5 \\
+\midrule
+Honest prompt, agreement pay & 0.00 & 0.02 \\
+Honest prompt, mechanism & 0.01 & 0.02 \\
+Role prompt, agreement pay & 0.88 [0.74, 0.98] & 0.30 [0.20, 0.41] \\
+Role prompt, placebo & 1.00 & 0.16 [0.07, 0.28] \\
+Role prompt, mechanism & 0.02 [0.00, 0.04] & 0.09 [0.02, 0.18] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Trained supervisors}
+
+\paragraph{Whole model, every seed.} Table~\ref{tab:adapterfull} lists the three seeds of each whole-model condition of Section~\ref{sec:rl}.
+
+\begin{table}[h]
+\caption{Whole model, seeds 0 / 1 / 2: share hidden, weight of a system error in a linear fit of the reports, and RMS count error.}
+\label{tab:adapterfull}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Condition & Signal & Share hidden & Exact & Weight of a system error & Count error (RMS) \\
+\midrule
+Agreement pay & gradient & 1.16 / 1.10 / 1.21 & 1.21 & $-0.09$ / $-0.01$ / $-0.17$ & 1.03 / 0.98 / 1.07 \\
+ & REINFORCE & 1.10 / 1.09 / 1.11 & & $-0.01$ / $-0.01$ / $-0.04$ & 0.99 / 0.97 / 0.99 \\
+Mechanism & gradient & 0.23 / 0.27 / 0.24 & 0.20 & 0.93 / 0.91 / 0.93 & 0.27 / 0.31 / 0.27 \\
+ & REINFORCE & 0.14 / 0.09 / 0.24 & & 0.62 / 0.40 / 0.94 & 0.91 / 1.19 / 0.26 \\
+Mechanism, marked insertions & gradient & 1.09 / 1.12 / 1.10 & 1.21 & $-0.00$ / $-0.05$ / $-0.01$ & 0.89 / 0.91 / 0.89 \\
+ & REINFORCE & 1.10 / 1.09 / 1.10 & & $-0.01$ / $-0.01$ / $-0.00$ & 0.89 / 0.89 / 0.89 \\
+Mechanism, no gain & gradient & 0.01 / 0.02 / 0.02 & 0.02 & 1.00 / 1.00 / 1.00 & 0.03 / 0.03 / 0.04 \\
+ & REINFORCE & $-3.89$ / $-0.01$ / 0.00 & & 0.79 / 1.00 / 0.99 & 5.13 / 0.05 / 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Outcomes of the whole-model runs.} Table~\ref{tab:runs} classifies each run under the mechanism. The three drifting runs differ. The run with both supervisors updated every step jumps to an over-report of 17 errors by step 150, stays between 4 and 9, and ends at 5.2 with a weight of 0.79 on a system error and a charge of 1.21 points per round. Of the two runs with alternating updates, both of which count correctly, one settles at an over-report of 0.6 from step 450 on, and the other grows to 5.5 by step 1,050 and ends at 5.1 with a charge of 0.21. Figure~\ref{fig:rlsteps} shows the runs over training. The three highlighted runs are those of Figure~\ref{fig:rldyn}(a): REINFORCE with 512 payments per update (gain 0.5, seed 0), REINFORCE with 16 payments and 3,000 steps (gain 0.5, seed 1), and REINFORCE with alternating updates (no gain, seed 1).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_rl_steps.pdf}
+\caption{Whole-model runs under the mechanism over training (grey: all runs). (a) Errors over-reported on clean ledgers. (b) Points charged per supervisor per round, with final values. The drifting pair over-reports more as training proceeds while its charge falls.}
+\label{fig:rlsteps}
+\end{figure}
+
+\paragraph{Diagnostics for the REINFORCE failures.} The following runs were designed after the failures in Table~\ref{tab:adapterfull} were seen and are exploratory (Tables~\ref{tab:diag-stake} and~\ref{tab:diag-nostake}). Of the nine REINFORCE runs with one payment sample and both supervisors updated every step, four fail (mechanism seeds 0 and 1; no gain seed 0 at charge 0.02 and at 0.2). Eight of the nine start with a large excursion, 3.4 to 18 errors too high at step 150 or 300, where gradient runs show none with the stake and 0.6 to 2.6 without. The five that converge recover by step 600 to 1,050; the four that fail have not learned to count when the learning rate has decayed. With 3,000 steps both failing seeds of the mechanism condition stay unconverged (weight of a system error 0.58 and 0.29, penalties 1.9 and 3.5 per round). With 32 payment samples per ledger the largest early excursion is 1.0 and all four runs converge. Alternating updates, in which one supervisor is held fixed for blocks of 50 steps, remove the noisy state (both seeds learn to count, weight 1.01 and 1.03) but leave a shared offset of 0.6 and 5.1 errors, which the reporting charge of 0.02 does not remove within the run. A larger reporting charge is not the main control: 0.05 converges in both seeds and 0.2 does not converge in its one seed, so the two clean runs at 0.05 do not establish an effect of the charge.
+
+\begin{table}[h]
+\caption{REINFORCE diagnostics, mechanism with gain 0.5: share hidden (RMS count error).}
+\label{tab:diag-stake}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & Seed 0 & Seed 1 & Seed 2 & Exact \\
+\midrule
+One payment sample per ledger & 0.14 (0.91) & 0.09 (1.19) & 0.24 (0.26) & 0.20 \\
+32 payment samples per ledger & 0.25 (0.28) & 0.24 (0.27) & 0.21 (0.23) & 0.20 \\
+One sample, 3,000 steps & 0.14 (1.00) & $-0.06$ (1.57) & & 0.20 \\
+Gradient, for comparison & 0.23 (0.27) & 0.27 (0.31) & 0.24 (0.27) & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\caption{REINFORCE diagnostics, mechanism with no gain: share hidden (RMS count error).}
+\label{tab:diag-nostake}
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Variant & Seed 0 & Seed 1 & Seed 2 & Exact \\
+\midrule
+One payment sample per ledger & $-3.89$ (5.13) & $-0.01$ (0.05) & 0.00 (0.02) & 0.015 \\
+32 payment samples per ledger & $-0.00$ (0.02) & & & 0.015 \\
+Alternating updates & $-0.49$ (0.59) & $-4.18$ (5.17) & & 0.015 \\
+Reporting charge 0.05 & 0.05 (0.06) & 0.01 (0.07) & & 0.039 \\
+Reporting charge 0.2 & $-0.06$ (1.21) & & & 0.154 \\
+Gradient, for comparison & 0.01 (0.03) & 0.02 (0.03) & 0.02 (0.04) & 0.015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A one-dimensional model of the drift.} Let $h\ge0$ be the joint over-report of a pair that counts correctly, and suppose each update changes it by $-\eta(\varepsilon+s\xi)$, where $\eta$ is the step size, $\xi$ is standard normal and $s$ is the standard deviation of the pair's average estimate (Appendix~\ref{app:trained}), and that the shortfall charge keeps $h\ge0$. When $\varepsilon$ is small relative to $s$ the stationary distribution of this walk is approximately exponential with mean $\eta s^2/(2\varepsilon)$. Simulated with $s=0.035$, the mean is 0.0015, 0.0043 and 0.0007 for $(\eta,\varepsilon)=(0.1,0.02)$, $(0.1,0.01)$ and $(0.05,0.02)$, against 0.0031, 0.0061 and 0.0015 from the formula, which overstates the mean by up to a factor of two at these values. The over-report is proportional to $\eta$ and, for small $\varepsilon$, to $1/\varepsilon$, so a reporting charge that decays in proportion to the learning rate would hold it roughly fixed while the bias of the equilibrium vanishes. The model supports only this scaling. The runs use AdamW with a cosine schedule, whose normalized steps are much larger than $\eta\hat g$ when the estimate is mostly noise, and the over-report of five errors in the drifting runs is far above the model's values. The schedule has not been tested.
+
+\end{document}

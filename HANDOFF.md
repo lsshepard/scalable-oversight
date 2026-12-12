@@ -1679,3 +1679,49 @@ change. All four held up.
 
 The sentence on a decaying reporting charge was dropped from Limitations (it stays in Appendix E as
 untested). `\clearpage` now precedes the reference list.
+
+### 13.24 More figures in the main text, shorter appendix, supplement (2026-12-12)
+
+Liam: "too much text and too little figures"; figures should move up from the appendix, and the
+appendix "doesn't seem to need to be this long. a lot of stuff is in the repo". He approved a plan
+and asked for the charge-landscape figure in the main text, with the instability and the trade-off
+between slope, equilibrium and stability "really" explained.
+
+**Main text (still 8 pages, 5 figures).**
+- Figure 3 (`fig_llm`): panel (b) is now three per-model panels with pairs given the goal (filled)
+  and the honest instruction (open). The text cited the old panel for the non-overlap of hiding and
+  honest Opus 4.6 pairs, which it did not show. `fig_llm_pairs` is gone.
+- New Figure 5 (`fig_rl_dyn`, three panels) in Section 6: (a) the charge landscape with the
+  whole-model runs, (b) the floor of the landscape for eps = 0.02 and 0.2 with the band eps +- sd
+  of one update from 16 payments, (c) wrong-way updates and equilibrium hiding against eps.
+- Section 6 has two paragraphs on failed training. The second states the trade-off: the floor
+  rises by eps per jointly over-reported error; 16 payments estimate that slope with sd 0.035
+  (26% of updates go the wrong way), 512 with sd 0.006 (under 0.1%); a gain adds b P(T>0) = 0.2.
+  Raising eps moves the minimum of the floor to -eps/(2 lam p0) errors per ledger: at eps = 0.2 a
+  pair with no gain hides 0.15 of the errors in the exact equilibrium, against 0.015 at 0.02.
+  More payments per update avoid that cost. New, from the exact solver and untested in training:
+  the exact share hidden with no gain at eps = 0.02 is 0.0154, 0.0082, 0.0043 for lam = 1, 2, 4
+  (0.1545, 0.0819, 0.0432 at eps = 0.2), while the slope stays eps. `make_figures.checks()` prints
+  these.
+- Stated limits of that argument, in the text: it concerns single updates, the runs with a larger
+  eps do not settle it (two at 0.05 learn, the one at 0.2 stalls), the stall has no account, and
+  all variants were run after the failures.
+- Corrected while rewriting: the two stalled pairs of the main runs pay 1.6 and 2.2 points per
+  round. The old "1.6 to 3.5" included the 3,000-step reruns of the same seeds (1.9 and 3.5).
+- Cut to pay for the figure: Discussion paragraph "What the experiments support", the trade-off
+  sentence in Limitations, most of "The assumptions in this experiment" (now "Caveats"), about a
+  third of the Setup paragraph, and single sentences elsewhere.
+
+**Appendix (15 pages to 10) and `report/supplement.tex` (6 pages).** Moved to the supplement, text
+unchanged apart from cross-references: overlap definition, proposition and corollary; item-level
+reports; remarks on affine effects, number of supervisors, and what the analysis does not cover;
+numerical checks; screen table; notes on each model; charge of hiding and other pairs (AUC);
+role-prompt experiment; per-seed table of the whole-model runs; training curves (`fig_rl_steps`);
+REINFORCE diagnostics; one-dimensional drift model. The appendix keeps the proofs of everything the
+main text states, the remark on measuring recognizability (cited in the Discussion), the prompt,
+the all-conditions, paired and first-ledger tables, the head-alone table, the runs-by-outcome
+table and the noise derivation, and gains a short paragraph deriving the floor and its minimum.
+The supplement reads labels from `main.aux` (xr-hyper), so build `main.tex` first.
+
+Appendix letters changed: B ledger game, C language models, D trained supervisors, E cost, F AI
+assistance. Theorem and table numbers in the appendix changed with the cuts.

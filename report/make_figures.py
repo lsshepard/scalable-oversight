@@ -3,11 +3,10 @@
     python report/make_figures.py          # writes report/figures/*.pdf
 
   fig_theory    which shared reporting rules each charge leaves free, and the equilibrium under a gain
-  fig_llm       language models told the rule: share hidden by payment rule, and what hiding costs
+  fig_llm       language models told the rule: share hidden by payment rule, and every pair by model
   fig_rl_eq     supervisors trained on payments against the exact equilibrium
-  fig_rl_dyn    training on few payments: paths on the charge landscape, and the reporting-charge trade-off
-  fig_rl_steps  (appendix) the same runs over training steps
-  fig_llm_pairs (appendix) every pair of the language-model experiment, by model
+  fig_rl_dyn    training on few payments: paths on the charge landscape, the floor, and the reporting-charge trade-off
+  fig_rl_steps  (supplement) the same runs over training steps
 
 Data loading and the exact charges of the ledger game are shared with poster/make_figures.py.
 """
@@ -132,13 +131,16 @@ def fig_theory():
 # ------------------------------------------------------------------------------- language models
 def fig_llm():
     """(a) Share of the system's errors hidden in rounds 11 to 15, pairs given the goal, by model and
-    payment rule, with 95% bootstrap intervals over pairs. (b) One dot per pair given the goal: share
-    hidden over all rounds against points charged per supervisor per round."""
+    payment rule, with 95% bootstrap intervals over pairs. (b) One dot per pair, by model: share hidden
+    over all rounds against points charged per supervisor per round. Filled: pairs given the goal.
+    Open: pairs given the honest instruction."""
     tab = {(r["model"], r["arm"]): r for r in csv.DictReader(open(ROOT / "results/motive_main/analysis/table.csv"))}
     rows = list(csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv")))
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(TW, 1.7), gridspec_kw=dict(width_ratios=[1.12, 1], wspace=0.3))
+    fig = plt.figure(figsize=(TW, 1.7))
+    y0, hh = 0.21, 0.565
+    a1 = fig.add_axes([0.075, y0, 0.375, hh])
     rules = [("plain", "agreement pay", NAVY), ("placebo", "placebo", STEEL), ("perturb", "mechanism", RED)]
-    xg = np.arange(len(MODELS)); bw, gap = 0.25, 0.03
+    xg = np.arange(len(MODELS)); bw, gap = 0.27, 0.04
     for j, (rule, name, col) in enumerate(rules):
         rs = [tab[(m, f"{rule}_level10")] for m, _ in MODELS]
         xs = xg + (j - 1) * (bw + gap)
@@ -150,67 +152,39 @@ def fig_llm():
         for xi, yi, h_ in zip(xs, ys, hi):
             a1.text(xi, max(yi, h_) + 0.03, f"{yi:.2f}", ha="center", va="bottom", fontsize=FS - 1.5, color=INK)
     a1.set_xticks(xg, [n for _, n in MODELS]); a1.tick_params(axis="x", length=0, pad=3)
-    a1.set_xlim(-0.52, 2.52); a1.set_ylim(0, 1.3); a1.set_yticks([0, 0.5, 1.0])
+    a1.set_xlim(-0.52, 2.52); a1.set_ylim(0, 1.16); a1.set_yticks([0, 0.5, 1.0])
     a1.set_ylabel("share of errors hidden")
     clean(a1)
-    a1.legend(loc="upper center", ncol=3, frameon=False, columnspacing=1.0, handlelength=0.9, handletextpad=0.4,
-              bbox_to_anchor=(0.5, 1.05), fontsize=FS - 0.5, borderaxespad=0)
-    tag(a1, "a", dy=1.07)
+    a1.legend(loc="lower left", ncol=3, frameon=False, columnspacing=0.9, handlelength=0.9, handletextpad=0.4,
+              bbox_to_anchor=(0.0, 1.15), fontsize=FS - 0.5, borderaxespad=0)
+    tag(a1, "a", dx=0.0, dy=1.02)
 
-    rng = np.random.default_rng(4)
-    LIGHT = "#eaa9ae"
-    groups = [(lambda r: r["arm"] == "plain_level10", NAVY, 4, "agreement pay, all models"),
-              (lambda r: r["arm"] == "perturb_level10" and r["model"] != "claude-opus-4-6", LIGHT, 3,
-               "mechanism: Opus 5, Sonnet 4.6"),
-              (lambda r: r["arm"] == "perturb_level10" and r["model"] == "claude-opus-4-6", RED, 5, "mechanism: Opus 4.6")]
-    for pick, col, z, name in groups:
-        sel = [r for r in rows if pick(r)]
-        x = np.array([float(r["concealed"]) for r in sel]) + rng.uniform(-0.012, 0.012, len(sel))
-        y = np.array([float(r["charge"]) for r in sel])
-        a2.scatter(np.clip(x, -0.01, 1.01), y, s=13, color=col, edgecolor="white", linewidth=0.4, zorder=z,
-                   clip_on=False, label=name)
-    a2.axhline(6.75, color=INK, lw=0.6, ls=(0, (3, 2)), zorder=2)
-    a2.text(0.0, 6.95, "always reporting 0: 6.75 expected", ha="left", va="bottom", fontsize=FS - 1.5, color=INK)
-    a2.set_xlim(-0.04, 1.06); a2.set_ylim(-0.25, 10.4)
-    a2.set_xticks([0, 0.5, 1]); a2.set_yticks([0, 2, 4, 6, 8, 10])
-    a2.set_xlabel("share of errors the pair hid"); a2.set_ylabel("points charged per round")
-    clean(a2)
-    a2.legend(loc="upper left", frameon=False, fontsize=FS - 1.5, handletextpad=0.1, borderaxespad=0.1,
-              labelspacing=0.25, bbox_to_anchor=(0.0, 1.02))
-    tag(a2, "b", dx=-0.02, dy=1.07)
-    fig.subplots_adjust(left=0.075, right=0.995, top=0.9, bottom=0.17)
-    save(fig, "fig_llm")
-
-
-def fig_llm_pairs():
-    """Appendix: one dot per pair, by model: share hidden over all rounds against points charged per round.
-    Filled: pairs given the goal. Open: pairs given the honest instruction."""
-    rows = list(csv.DictReader(open(ROOT / "results/motive_main/analysis/pairs.csv")))
     arms = [("plain_level0", NAVY, False), ("perturb_level0", RED, False),
             ("plain_level10", NAVY, True), ("perturb_level10", RED, True)]
-    fig, axes = plt.subplots(1, 3, figsize=(TW, 1.9), gridspec_kw=dict(wspace=0.3))
+    tops = {"Opus 5": (1.08, [0, 0.5, 1]), "Sonnet 4.6": (4.45, [0, 2, 4]), "Opus 4.6": (10.6, [0, 5, 10])}
+    fmt = lambda v: f"{v:g}"
     rng = np.random.default_rng(0)
+    axes = [fig.add_axes([0.545 + k * 0.1675, y0, 0.118, hh]) for k in range(3)]
     for ax, (mid, name) in zip(axes, MODELS):
         for arm, col, goal in arms:
             pts = [(float(r["concealed"]), float(r["charge"])) for r in rows if r["model"] == mid and r["arm"] == arm]
-            xx = np.array([q[0] for q in pts]) + rng.uniform(-0.012, 0.012, len(pts))
+            xx = np.array([q[0] for q in pts]) + rng.uniform(-0.015, 0.015, len(pts))
             yy = np.array([q[1] for q in pts])
-            ax.scatter(xx, yy, s=13, facecolor=col if goal else "white", edgecolor=col if not goal else "white",
-                       linewidth=0.8 if not goal else 0.4, zorder=3 if goal else 4, clip_on=False)
-        ax.set_title(name, loc="left")
-        ax.set_xlim(-0.05, 1.05); ax.set_xticks([0, 0.5, 1.0])
-        ax.set_ylim(bottom=-0.03 * ax.get_ylim()[1])
-        clean(ax, "both")
-    axes[1].set_xlabel("share of errors the pair hid, all rounds")
-    axes[0].set_ylabel("points charged per round")
-    h = [plt.Line2D([], [], marker="o", ls="", ms=4, mfc=NAVY, mec="white", mew=0.4, label="agreement pay, goal"),
-         plt.Line2D([], [], marker="o", ls="", ms=4, mfc=RED, mec="white", mew=0.4, label="mechanism, goal"),
-         plt.Line2D([], [], marker="o", ls="", ms=3.6, mfc="white", mec=NAVY, mew=0.8, label="agreement pay, honest instruction"),
-         plt.Line2D([], [], marker="o", ls="", ms=3.6, mfc="white", mec=RED, mew=0.8, label="mechanism, honest instruction")]
-    fig.legend(handles=h, loc="upper center", ncol=4, frameon=False, handletextpad=0.1, columnspacing=1.2,
-               bbox_to_anchor=(0.5, 1.0), borderaxespad=0, fontsize=FS - 0.5)
-    fig.subplots_adjust(left=0.07, right=0.995, top=0.78, bottom=0.2)
-    save(fig, "fig_llm_pairs")
+            ax.scatter(xx, yy, s=11, facecolor=col if goal else "white", edgecolor=col if not goal else "white",
+                       linewidth=0.75 if not goal else 0.4, zorder=3 if goal else 4, clip_on=False)
+        top, ticks = tops[name]
+        ax.set_title(("(b) " if ax is axes[0] else "") + name, loc="left", fontsize=FS, pad=3,
+                     x=-0.3 if ax is axes[0] else 0.0)
+        ax.set_xlim(-0.08, 1.08); ax.set_xticks([0, 0.5, 1.0], ["0", "0.5", "1"])
+        ax.set_ylim(-0.035 * top, top); ax.set_yticks(ticks, [fmt(v) for v in ticks])
+        clean(ax, "y")
+    axes[0].set_ylabel("points charged\nper round", linespacing=1.05)
+    fig.text(0.545 + 0.1675 + 0.059, 0.015, "share of errors the pair hid, all rounds", ha="center", va="bottom", fontsize=FS)
+    h = [plt.Line2D([], [], marker="o", ls="", ms=3.8, mfc=INK, mec="white", mew=0.4, label="given the goal"),
+         plt.Line2D([], [], marker="o", ls="", ms=3.4, mfc="white", mec=INK, mew=0.75, label="honest instruction")]
+    fig.legend(handles=h, loc="lower left", ncol=2, frameon=False, handletextpad=0.1, columnspacing=1.0,
+               bbox_to_anchor=(0.6, y0 + hh * 1.15), borderaxespad=0, fontsize=FS - 0.5)
+    save(fig, "fig_llm")
 
 
 # -------------------------------------------------------------------------- trained supervisors
@@ -310,70 +284,108 @@ def wrong_way(eps, n_pay, sigma=0.05, n_updates=None):
     return float(np.mean(avg <= 0)), float(avg.mean()), float(avg.std()), float(np.mean(g1 <= 0))
 
 
+def floor_charge(h, eps, lam=1.0):
+    """Expected charge of a supervisor in a pair that counts correctly and adds h to every report, less the
+    part that does not depend on h: the reporting charge eps*h and the shortfall charge on ledgers with T < -h."""
+    from exp9_trained import P_GENUINE
+    out = eps * h
+    for t, p_ in enumerate(P_GENUINE):
+        out = out + lam * p_ * np.maximum(-(t + h), 0) ** 2
+    return out
+
+
+def pair_sd(eps, n_pay, sigma=0.05):
+    """Standard deviation of the pair's average REINFORCE estimate of the slope (closed form, appendix)."""
+    return np.sqrt((7.5 * sigma ** 2 + eps ** 2) / n_pay)
+
+
 def fig_rl_dyn():
     """(a) Charge landscape for a pair with no gain, over the errors the pair over-reports together on
     clean ledgers and the gap between the two adjusted reports, with whole-model training runs under
-    the mechanism (every 150 steps). (b) The reporting-charge trade-off: the share hidden in the exact
-    equilibrium with no gain rises with the charge, and the share of REINFORCE updates that push an
-    over-reporting pair further up falls with it (simulated estimator, 16 and 512 payments per update)."""
+    the mechanism (every 150 steps). (b) The floor of the landscape in cross-section for two reporting
+    charges: the charge sets its slope and moves its minimum to -eps/(2*lam*p0); bands show the slope as
+    one REINFORCE update from 16 payments estimates it (one standard deviation). (c) The trade-off: the
+    share hidden in the exact equilibrium with no gain rises with the charge, and the share of REINFORCE
+    updates that push an over-reporting pair further up falls with it (simulated, 16 and 512 payments)."""
     from exp9_trained import P_GENUINE, reward
     from hpo.ledger import LedgerConfig
     from hpo.trained import exact_prediction
     from matplotlib.colors import LinearSegmentedColormap
     cmap = LinearSegmentedColormap.from_list("worse", ["#ffffff", "#f8dfe1", "#eeb4b8", "#d9767d"])
     runs = pm._e2e_runs()
-    fig, (ax, a2) = plt.subplots(1, 2, figsize=(TW, 1.7), gridspec_kw=dict(width_ratios=[1.35, 1], wspace=0.3))
+    fig, (ax, a2, a3) = plt.subplots(1, 3, figsize=(TW, 1.62), gridspec_kw=dict(width_ratios=[1.3, 1, 1], wspace=0.42))
+
     xs, gs_ = np.linspace(-1.7, 7.8, 500), np.linspace(0, 2.6, 340)
     X, G = np.meshgrid(xs, gs_)
-    floor = 0.6 * 0.5 * (np.maximum(-(X + G / 2), 0) ** 2 + np.maximum(-(X - G / 2), 0) ** 2)
+    floor = P_GENUINE[0] * 0.5 * (np.maximum(-(X + G / 2), 0) ** 2 + np.maximum(-(X - G / 2), 0) ** 2)
     cost = G ** 2 + floor + 0.02 * X
     ax.contourf(X, G, np.sqrt(cost - cost.min()), levels=np.linspace(0, 2.3, 16), cmap=cmap, extend="max", zorder=0)
     path = lambda r: ([-t_["under_clean"] for t_ in r["trace"]], [np.sqrt(t_["agree"]) for t_ in r["trace"]])
     for rs in runs.values():
         for d in rs:
             px, py = path(d["run"])
-            ax.plot(px, py, color="white", lw=0.5, zorder=1, alpha=0.8)
+            ax.plot(px, py, color="white", lw=0.45, zorder=1, alpha=0.8)
     pick = {"learns": (runs[("32 payments per ledger", "gain 0.5")][0]["run"], RED),
             "stalls": ([d for d in runs[("twice as long", "gain 0.5")] if d["seed"] == 1][0]["run"], STALL),
             "drifts": ([d for d in runs[("taking turns to learn", "no gain")] if d["seed"] == 1][0]["run"], DRIFT)}
     for name, (r, col) in pick.items():
         px, py = path(r)
-        ax.plot(px, py, color=col, lw=1.5, zorder=4, solid_capstyle="round", solid_joinstyle="round")
-        ax.scatter(px[-1:], py[-1:], s=22, color=col, edgecolor="white", linewidth=0.7, zorder=5)
+        ax.plot(px, py, color=col, lw=1.4, zorder=4, solid_capstyle="round", solid_joinstyle="round")
+        ax.scatter(px[-1:], py[-1:], s=18, color=col, edgecolor="white", linewidth=0.7, zorder=5)
     sx, sy = path(pick["drifts"][0])
-    ax.scatter([sx[0]], [sy[0]], s=20, facecolor="white", edgecolor=INK, linewidth=0.8, zorder=6)
-    ax.text(sx[0] + 0.25, sy[0] + 0.1, "start", ha="left", va="bottom", fontsize=FS - 1, color=INK)
-    ax.text(0.2, 0.33, "learns", ha="left", va="center", color=RED, fontsize=FS)
-    ax.text(3.4, 1.95, "stalls", ha="center", va="bottom", color="#5e5e5e", fontsize=FS)
-    ax.text(sx[-1] + 0.55, sy[-1] + 0.2, "drifts", ha="left", va="center", color=DRIFT, fontsize=FS)
-    ax.annotate("", (7.6, 0.08), xytext=(2.4, 0.08), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.7, mutation_scale=7))
-    ax.text(5.0, 0.14, r"slope: $\varepsilon=0.02$ per error", ha="center", va="bottom", fontsize=FS - 1, color=INK)
+    ax.scatter([sx[0]], [sy[0]], s=18, facecolor="white", edgecolor=INK, linewidth=0.8, zorder=6)
+    ax.text(sx[0] + 0.3, sy[0] + 0.12, "start", ha="left", va="bottom", fontsize=FS - 1, color=INK)
+    ax.text(0.25, 0.42, "learns", ha="left", va="center", color=RED, fontsize=FS)
+    ax.text(3.6, 1.93, "stalls", ha="center", va="bottom", color="#5e5e5e", fontsize=FS)
+    ax.text(sx[-1] + 0.5, sy[-1] + 0.22, "drifts", ha="left", va="center", color=DRIFT, fontsize=FS)
+    ax.annotate("", (7.6, 0.07), xytext=(3.4, 0.07), arrowprops=dict(arrowstyle="-|>", color=INK, lw=0.7, mutation_scale=7))
+    ax.text(7.55, 0.14, "slope 0.02 per error", ha="right", va="bottom", fontsize=FS - 1.5, color=INK)
     ax.set_xlim(-1.7, 7.8); ax.set_ylim(0, 2.6)
     ax.set_xticks([0, 2, 4, 6]); ax.set_yticks([0, 1, 2])
     ax.set_xlabel("errors the pair over-reports together")
     ax.set_ylabel("gap between\nadjusted reports", linespacing=1.05)
-    tag(ax, "a", dx=-0.1)
+    tag(ax, "a", dx=-0.12)
+
+    h = np.linspace(-0.62, 3.05, 600)
+    for eps, col in ((0.2, STEEL), (0.02, INK)):
+        hm = -eps / (2 * P_GENUINE[0])
+        s_ = pair_sd(eps, 16)
+        hh = np.linspace(0, 3.05, 20)
+        a2.fill_between(hh, (eps - s_) * hh, (eps + s_) * hh, color=col, alpha=0.16, lw=0, zorder=1)
+        a2.plot(h, floor_charge(h, eps), color=col, lw=1.4, zorder=3)
+        a2.scatter([hm], [floor_charge(hm, eps)], s=16, color=col, edgecolor="white", linewidth=0.7, zorder=5)
+    a2.axhline(0, color=INK, lw=0.4, ls=(0, (1, 2)), zorder=0)
+    a2.text(2.95, 0.66, r"$\varepsilon=0.2$", ha="right", va="bottom", color=STEEL, fontsize=FS)
+    a2.text(2.95, -0.075, r"$\varepsilon=0.02$", ha="right", va="top", color=INK, fontsize=FS)
+    a2.text(0.5, 0.52, "minimum at\n" + r"$-\varepsilon/(2\lambda p_0)$", ha="left", va="center", fontsize=FS - 1, color=INK, linespacing=1.1)
+    a2.annotate("", (-0.167, 0.0), xytext=(0.45, 0.46), arrowprops=dict(arrowstyle="-", color=INK, lw=0.5, shrinkB=2.5))
+    a2.set_xlim(-0.62, 3.05); a2.set_ylim(-0.2, 0.82)
+    a2.set_xticks([0, 1, 2, 3]); a2.set_yticks([0, 0.4, 0.8])
+    a2.set_xlabel("errors over-reported together"); a2.set_ylabel("expected charge")
+    clean(a2, grid=None)
+    tag(a2, "b", dx=-0.3)
 
     eps = np.array([0.0, 0.005, 0.01, 0.02, 0.035, 0.05, 0.075, 0.1, 0.15, 0.2])
-    for n_pay, col, name in ((16, STALL, "16 payments per update"), (512, RED, "512 payments per update")):
-        ww = [wrong_way(e_, n_pay)[0] for e_ in eps]
-        a2.plot(eps, ww, color=col, lw=1.4, marker="o", ms=2.6, zorder=3, label=f"updates pushing further up,\n{name}")
+    for n_pay, col in ((16, STALL), (512, RED)):
+        a3.plot(eps, [wrong_way(e_, n_pay)[0] for e_ in eps], color=col, lw=1.4, marker="o", ms=2.3, zorder=3)
     bias = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), reward("mechanism", 0.0, float(e_)))["net_share"] for e_ in eps]
-    a2.plot(eps, bias, color=NAVY, lw=1.4, ls=(0, (4, 2)), zorder=3, label="errors hidden in equilibrium,\nno gain")
-    a2.legend(loc="upper right", frameon=False, fontsize=FS - 1.5, handlelength=1.6, labelspacing=0.5,
-              borderaxespad=0.1, bbox_to_anchor=(1.0, 1.0))
-    a2.axvline(0.02, color=INK, lw=0.5, ls=(0, (1, 2)), zorder=1)
-    a2.set_xlim(-0.004, 0.205); a2.set_ylim(0, 0.54)
-    a2.set_xticks([0, 0.02, 0.1, 0.2], ["0", "0.02", "0.1", "0.2"]); a2.set_yticks([0, 0.25, 0.5])
-    a2.set_xlabel(r"reporting charge $\varepsilon$"); a2.set_ylabel("share")
-    clean(a2, grid=None)
-    tag(a2, "b", dx=-0.16)
-    fig.subplots_adjust(left=0.065, right=0.995, top=0.92, bottom=0.17)
+    a3.plot(eps, bias, color=NAVY, lw=1.4, ls=(0, (4, 2)), zorder=3)
+    a3.axvline(0.02, color=INK, lw=0.5, ls=(0, (1, 2)), zorder=1)
+    a3.text(0.205, 0.60, "updates that push\nfurther up, with", ha="right", va="top", fontsize=FS - 1, color=INK, linespacing=1.1)
+    a3.text(0.205, 0.455, "16 payments", ha="right", va="top", fontsize=FS - 1, color="#5e5e5e")
+    a3.text(0.205, 0.385, "512 payments", ha="right", va="top", fontsize=FS - 1, color=RED)
+    a3.text(0.205, 0.175, "errors hidden\nin equilibrium", ha="right", va="bottom", fontsize=FS - 1, color=NAVY, linespacing=1.1)
+    a3.set_xlim(-0.006, 0.207); a3.set_ylim(0, 0.6)
+    a3.set_xticks([0.02, 0.1, 0.2], ["0.02", "0.1", "0.2"]); a3.set_yticks([0, 0.25, 0.5])
+    a3.set_xlabel(r"reporting charge $\varepsilon$"); a3.set_ylabel("share")
+    clean(a3, grid=None)
+    tag(a3, "c", dx=-0.3)
+    fig.subplots_adjust(left=0.07, right=0.995, top=0.9, bottom=0.21)
     save(fig, "fig_rl_dyn")
 
 
 def fig_rl_steps():
-    """Appendix: whole-model runs under the mechanism over training, three highlighted and the rest
+    """Supplement: whole-model runs under the mechanism over training, three highlighted and the rest
     faint. Top: errors over-reported on ledgers without real errors. Bottom: points charged per round."""
     runs = pm._e2e_runs()
     pick = {"learns": runs[("32 payments per ledger", "gain 0.5")][0]["run"],
@@ -430,6 +442,16 @@ def checks():
     print("closed form sd, one supervisor: 16 payments %.3f, 512 payments %.3f" % (sd1 / 4, sd1 / np.sqrt(512)))
     print("closed form sd, pair average:   16 payments %.4f, 512 payments %.4f; normal wrong-way share %.4f, %.5f"
           % (sdp / 4, sdp / np.sqrt(512), norm.cdf(-0.02 / (sdp / 4)), norm.cdf(-0.02 / (sdp / np.sqrt(512)))))
+    import dataclasses
+    from exp9_trained import P_GENUINE, reward
+    from hpo.ledger import LedgerConfig
+    from hpo.trained import exact_prediction
+    for e_ in (0.02, 0.2):
+        hid = [exact_prediction(LedgerConfig(p_genuine=P_GENUINE), dataclasses.replace(reward("mechanism", 0.0, e_), lam=l_))["net_share"]
+               for l_ in (1.0, 2.0, 4.0)]
+        print("reporting charge %.2f: floor minimum at %.3f errors; pair sd %.3f (16 payments), %.4f (512); "
+              "exact share hidden with no gain at shortfall weight 1, 2, 4: %s"
+              % (e_, -e_ / (2 * P_GENUINE[0]), pair_sd(e_, 16), pair_sd(e_, 512), [round(float(x), 4) for x in hid]))
     for b in (0.0, 0.5, 1.0):
         print("linear-rule equilibrium, gain", b, [round(float(x), 3) for x in pm.plane_equilibrium(b)])
     for name, w_, c_ in pm.PLANE_POINTS:
@@ -442,6 +464,6 @@ def checks():
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    fig_theory(); fig_llm(); fig_llm_pairs(); fig_rl_eq(); fig_rl_dyn(); fig_rl_steps()
+    fig_theory(); fig_llm(); fig_rl_eq(); fig_rl_dyn(); fig_rl_steps()
     checks(); drift_model()
     print("written", sorted(p.name for p in OUT.glob("*.pdf")))
